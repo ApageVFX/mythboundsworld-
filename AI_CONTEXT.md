@@ -1,0 +1,149 @@
+# AI_CONTEXT — przekazanie projektu Kostka Forge
+
+## Jednozdaniowy opis
+
+Kostka Forge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim edytorem modeli, data-driven systemem postaci i celem działania na Intel UHD 620.
+
+## Stan repozytorium
+
+- Lokalne repo Git.
+- Gałąź `main`.
+- Brak remote i brak publikacji.
+- Narzędzia webowe działają lokalnie.
+- Godot nie jest zainstalowany; kod GDScript nie przeszedł jeszcze testu w silniku.
+- Tracker Excel istnieje w `tracking/`.
+
+## Co działa
+
+### Centrum danych
+
+- CRUD dla 13 kategorii danych.
+- Autozapis localStorage.
+- Import/eksport całego projektu JSON.
+- Walidacja ID i referencji.
+- Starter o spójnych powiązaniach.
+- Generator promptu dla AI.
+- Generator postaci.
+
+### Modeler
+
+- siatki 8/16/24/32;
+- 32 warstwy wysokości;
+- dodawanie, usuwanie, pobieranie koloru, malowanie i wypełnianie;
+- symetria X/Z;
+- paleta i własny kolor;
+- undo/redo;
+- podgląd izometryczny;
+- presety postaci, drzewa i platformy;
+- autozapis;
+- JSON i OBJ + MTL.
+
+### Dane startera
+
+- 5 ras;
+- 7 klas;
+- 14 specjalizacji;
+- 14 małych drzewek;
+- 29 traitów;
+- 48 umiejętności;
+- 2 przedmioty;
+- 1 stworzenie;
+- 1 biom;
+- 1 loot table;
+- 1 receptura;
+- 1 quest;
+- 1 zestaw animacji.
+
+### Godot bridge
+
+`kostka_database.gd` potrafi:
+
+- wczytać i zindeksować paczkę JSON;
+- pobierać rekordy po typie i ID;
+- parsować listy CSV;
+- naliczać traity;
+- obliczać XP;
+- składać postać z rasy, płci, klasy, specjalizacji i poziomu;
+- losować loot.
+
+Nie wiadomo jeszcze, czy skrypt przechodzi parser aktualnej wersji Godota.
+
+## System postaci
+
+Postać = rasa + wariant male/female + klasa + opcjonalna specjalizacja + poziom + sprzęt + traity.
+
+Rasy:
+
+- Człowiek — Adaptacja;
+- Elf — Sokoli wzrok;
+- Krasnolud — Kamienna skóra;
+- Ork — Wojenny zapał;
+- Lunari — Księżycowy przepływ.
+
+Klasy:
+
+- Shaman;
+- Priest;
+- Mage;
+- Warrior;
+- Berserker;
+- Ninja;
+- Hunter.
+
+Każda klasa ma 2 specjalizacje. Specjalizacja odblokowuje się domyślnie na poziomie 10. Ma własną pasywkę, aktywną umiejętność i drzewko maksymalnie 5 punktów.
+
+## Techniczne priorytety
+
+1. Zainstalować Godot.
+2. Utworzyć minimalny projekt Compatibility.
+3. Skopiować addon i naprawić ewentualne błędy parsera.
+4. Wczytać dane startera.
+5. Zbudować scenę testową postaci.
+6. Zbudować kontroler TPP.
+7. Dodać testowego slime’a i atak.
+8. Zmierzyć FPS.
+9. Dopiero później generator chunków.
+
+## Czego nie robić teraz
+
+- multiplayera;
+- nieskończonego świata;
+- kompletnej fabuły;
+- setek przedmiotów;
+- rozbudowanego skill tree;
+- zaawansowanych shaderów;
+- lokalnego modelu AI;
+- migracji do C#;
+- publikacji repo bez zgody.
+
+## Znane ryzyka
+
+- Zintegrowana grafika ogranicza draw calle, cienie i zasięg widzenia.
+- Naiwny voxel mesh może mieć zbyt wiele ścian i materiałów.
+- OBJ z osobnym materiałem dla każdego koloru może wymagać optymalizacji.
+- Proceduralny świat może blokować główny wątek.
+- Specjalizacje mogą stać się wyłącznie modyfikatorami liczb zamiast zmieniać styl.
+- Ręczne utrzymanie JSON i Excela może doprowadzić do rozjazdu danych.
+
+## Najbliższe decyzje
+
+- struktura sceny postaci;
+- sposób składania sztywnych części modelu;
+- format chunków i mesh generation;
+- pierwsza grywalna klasa;
+- kierunek kamery i sterowania;
+- czy Excel pozostaje trackerem, czy powstaje synchronizator JSON ↔ XLSX.
+
+## Definicja pionowego wycinka
+
+Gracz uruchamia grę, wybiera Człowieka male/female i klasę Warrior, porusza się po małej Zielonej Łące, zabija slime’a, podnosi gałąź lub miecz, zdobywa XP i awansuje. Całość utrzymuje akceptowalny FPS na laptopie docelowym.
+
+## Pliki obowiązkowe przed zmianą
+
+- `README.md` — szybki obraz całości;
+- `AGENTS.md` — zasady pracy;
+- `docs/INDEX.md` — routing dokumentacji;
+- `docs/ROADMAP.md` — aktualny etap;
+- `docs/DECISIONS.md` — ustalenia;
+- właściwy dokument tematyczny.
+

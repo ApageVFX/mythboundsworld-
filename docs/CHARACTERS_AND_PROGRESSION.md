@@ -1,0 +1,232 @@
+# Postacie i progresja
+
+## Model postaci
+
+```text
+Postać
+├─ rasa
+├─ wariant wyglądu: male/female
+├─ klasa
+├─ specjalizacja po osiągnięciu wymaganego poziomu
+├─ poziom i XP
+├─ aktywne umiejętności
+├─ pasywki i traity
+└─ wyposażenie
+```
+
+Kolejne warstwy składają się zamiast nadpisywać cały rekord. Dzięki temu ta sama rasa może działać z wieloma klasami.
+
+## Rasy
+
+### Człowiek
+
+- Pasywka: Adaptacja.
+- Mechanika startowa: większa pula zasobu.
+- Wygląd: neutralne proporcje i duża różnorodność palet.
+- Fantazja: elastyczny wybór dla początkujących.
+
+### Elf
+
+- Pasywka: Sokoli wzrok.
+- Mechanika: zwiększona szansa krytyczna.
+- Wygląd: smuklejsza sylwetka i charakterystyczne uszy.
+- Fantazja: precyzja i mobilność.
+
+### Krasnolud
+
+- Pasywka: Kamienna skóra.
+- Mechanika: dodatkowy pancerz.
+- Wygląd: niższa i szersza sylwetka.
+- Fantazja: odporność i stabilność.
+
+### Ork
+
+- Pasywka: Wojenny zapał.
+- Mechanika: mnożnik obrażeń.
+- Wygląd: większa masa, mocne barki i opcjonalne kły.
+- Fantazja: presja ofensywna.
+
+### Lunari
+
+- Pasywka: Księżycowy przepływ.
+- Mechanika: większa pula energii.
+- Wygląd: własna paleta, znaki lub rogi/uszka zależnie od finalnej decyzji artystycznej.
+- Fantazja: rasa magiczna bez bezpośredniego kopiowania istniejących motywów.
+
+## Warianty male/female
+
+Male i female są wariantami modelu, nie osobnymi rasami. Statystyki i dostęp do klas pozostają identyczne. Różnić mogą się:
+
+- proporcje sylwetki;
+- twarz i włosy;
+- paleta;
+- opcjonalne elementy kosmetyczne;
+- nazwa ścieżki modelu.
+
+Nie należy przypisywać mechanicznych bonusów do płci.
+
+## Klasy i specjalizacje
+
+### Shaman
+
+- Zasób: spirit.
+- Start: Pocisk ducha.
+- Pasywka: większa pula energii duchowej.
+- Przywoływacz Duchów: wsparcie, duchy i kontrola przestrzeni.
+- Tkacz Burz: błyskawice, łańcuchy i ofensywna magia żywiołu.
+
+### Priest
+
+- Zasób: mana.
+- Start: Mniejsze leczenie.
+- Pasywka: wytrzymałość lub wzmocnione leczenie po dodaniu statystyki healing_power.
+- Światłonośca: leczenie połączone z obrażeniami światła.
+- Strażnik Życia: obszarowe leczenie i ochrona.
+
+### Mage
+
+- Zasób: mana.
+- Start: Pocisk arkany.
+- Pasywka: zwiększona moc.
+- Piromanta: obrażenia, podpalenie i ryzyko.
+- Władca Mrozu: spowolnienia, kontrola i defensywa.
+
+### Warrior
+
+- Zasób: stamina.
+- Start: Uderzenie tarczą.
+- Pasywka: dodatkowy pancerz.
+- Guardian: blokowanie, tarcza, ochrona.
+- Blademaster: tempo, kombinacje i ofensywa.
+
+### Berserker
+
+- Zasób: rage.
+- Start: Dziki zamach.
+- Pasywka: zwiększone obrażenia.
+- Żniwiarz Krwi: agresja i odzyskiwanie życia przez atak.
+- Juggernaut: odporność na przerwanie i ciężkie uderzenia.
+
+### Ninja
+
+- Zasób: focus.
+- Start: Cios cienia.
+- Pasywka: szybkość.
+- Tancerz Cienia: przemieszczenia, uniki i atak z pozycji.
+- Duelista: szybkie serie i pojedynczy cel.
+
+### Hunter
+
+- Zasób: focus.
+- Start: Celny strzał.
+- Pasywka: szansa krytyczna.
+- Beastmaster: towarzysz i kontrola przeciwnika.
+- Ranger: dystans, mobilność i obszarowe strzały.
+
+## Zasady specjalizacji
+
+- Wybór domyślnie na poziomie 10.
+- Jedna specjalizacja aktywna jednocześnie.
+- Zmiana specjalizacji może być dozwolona w osadzie lub za koszt, nie w walce.
+- Specjalizacja daje jedną pasywkę i jedną charakterystyczną aktywną zdolność.
+- Różnica ma być widoczna w decyzjach podczas walki.
+- Nie wystarczy zmiana `+8% damage`.
+
+## Małe drzewka
+
+Każda specjalizacja ma budżet około 5 punktów. Przykładowa struktura:
+
+```text
+Fundament (1 punkt)
+        |
+   ┌────┴────┐
+Wariant A  Wariant B (po 2 punkty)
+   └────┬────┘
+Mistrzostwo (2 punkty)
+```
+
+Wariant A i B powinny być alternatywą, nie obowiązkowym kompletem. Na początku narzędzie przechowuje węzły jako tekst. Runtime potrzebuje później struktury `id`, `cost`, `level_required`, `prerequisites`, `effect`.
+
+## XP i poziomy
+
+Domyślne ustawienia:
+
+- maksymalny poziom: 50;
+- bazowe XP: 100;
+- wzrost: 1.16;
+- specjalizacja: poziom 10;
+- punkt talentu: co 3 poziomy po specjalizacji.
+
+Obecna krzywa:
+
+```text
+xp_total(level) = xp_base × (growth^(level-1) - 1) / (growth - 1)
+```
+
+Wartości muszą zostać przetestowane na rzeczywistym tempie walki. Maksymalny poziom nie oznacza, że MVP potrzebuje zawartości do 50.
+
+## Wzrost statystyk
+
+Aktualna funkcja prototypowa:
+
+- +5 health za poziom;
+- +0.7 damage za poziom;
+- +1 armor co 4 poziomy;
+- +1 stamina co 2 poziomy;
+- następnie pasywki rasowe, klasowe i specjalizacyjne.
+
+To jest placeholder do generatora postaci. Finalny balans powinien używać jawnych krzywych lub tabel, a nie stałych ukrytych w kodzie.
+
+## Kolejność modyfikatorów
+
+1. Statystyki bazowe rasy.
+2. Bonusy bazowe klasy.
+3. Wzrost poziomu.
+4. Modyfikatory `add`.
+5. Modyfikatory `multiply`.
+6. Modyfikatory `override` tylko dla wyjątkowych mechanik.
+7. Sprzęt.
+8. Efekty czasowe.
+
+Obecny loader stosuje traity kolejno. Przed balansem produkcyjnym należy ustalić deterministyczne grupowanie operacji.
+
+## Build postaci
+
+Build powinien zawierać:
+
+- rasa i jej pasywka;
+- klasa;
+- specjalizacja;
+- 3–4 aktywne umiejętności;
+- maksymalnie kilka talentów;
+- broń;
+- pancerz lub akcesoria;
+- 0–2 dodatkowe traity.
+
+Gracz powinien rozumieć powód zmiany wyniku bez kalkulatora.
+
+## Balans klas
+
+Oceniamy:
+
+- czas zabicia zwykłego przeciwnika;
+- czas przeżycia pod presją;
+- mobilność;
+- kontrolę grupy;
+- koszt i regenerację zasobu;
+- trudność wykonania;
+- użyteczność poza czystym DPS.
+
+Nie balansujemy wyłącznie przez identyczny DPS. Klasy mogą mieć różne profile, ale każda musi mieć sensowną odpowiedź na typowe sytuacje.
+
+## Pierwsza klasa runtime
+
+Warrior jest rekomendowany jako pierwszy pionowy wycinek:
+
+- proste ataki melee;
+- łatwy hitbox;
+- stamina;
+- tarcza pozwala testować defensywę;
+- brak pocisków i skomplikowanych summonów;
+- dobra baza do testu animacji sztywnych części.
+

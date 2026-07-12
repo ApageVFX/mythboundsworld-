@@ -1,41 +1,164 @@
 # Kostka Forge
 
-Lekki, lokalny zestaw narzędzi do tworzenia voxelowej gry action RPG w Godot 4. Nie wymaga instalacji ani serwera — centrum projektu i edytor modeli otwierają się w przeglądarce.
+Kostka Forge jest lokalnym zestawem narzędzi i projektem gry action RPG 3D o voxelowej, kolorowej grafice. Docelowa gra ma oferować proceduralny świat, eksplorację, walkę, klasy, specjalizacje, rozwój postaci, przedmioty, crafting i proste questy. Projekt czerpie inspirację z dawnych voxelowych RPG, ale nie kopiuje ich nazw, kodu ani assetów.
 
-## Uruchomienie
+Projekt jest przygotowany z myślą o laptopie:
 
-1. Otwórz `index.html` w Edge albo Chrome.
-2. Na ekranie Centrum wybierz „Projekt przykładowy”.
-3. Twórz dane w edytorach po lewej stronie.
-4. Użyj „Walidacja”, a następnie „Eksport do Godota”.
+- Intel Core i5-8365U;
+- 16 GB RAM;
+- Intel UHD Graphics 620;
+- ekran 1366×768;
+- około 60–67 GB wolnego miejsca.
 
-Edytor modeli znajduje się w `tools/model-editor/index.html`. Eksportuje parę `model.obj` + `model.mtl` oraz edytowalny plik JSON.
+## Aktualny stan
 
-## Co zawiera zestaw
+Gotowe i przetestowane:
 
-- edytor modeli voxelowych z podglądem 3D i pędzlem malowania istniejących voxeli;
-- pięć przykładowych ras z wariantami male/female i unikalnymi pasywkami;
-- klasy, specjalizacje, niewielkie drzewka talentów i generator postaci;
-- edytory ras, traitów, umiejętności i zestawów animacji;
-- edytory przedmiotów, stworzeń, biomów, tabel łupów, receptur i questów;
-- ustawienia świata dobrane do słabszego sprzętu;
-- walidację ID i odwołań pomiędzy elementami;
-- generator kontekstu/promptu do dalszej pracy z AI;
-- import i eksport całego projektu JSON;
-- addon Godot z loaderem danych, naliczaniem traitów i losowaniem łupów.
+- centrum danych Kostka Forge działające po dwukliku w przeglądarce;
+- edytor modeli voxelowych z paletą, warstwami, symetrią, podglądem 3D i pędzlem malowania;
+- import i eksport modeli JSON oraz OBJ + MTL;
+- 5 przykładowych ras z wariantami male/female i pasywkami;
+- 7 klas, po 2 specjalizacje każda;
+- 14 małych drzewek talentów;
+- traity, umiejętności, przedmioty, stworzenia, biomy, loot, crafting i questy;
+- generator postaci pokazujący statystyki, XP i aktywne zdolności;
+- walidacja ID i powiązań;
+- addon/loader danych dla Godota;
+- tracker Excel z dashboardem i roadmapą;
+- lokalne repozytorium Git.
+
+Nie jest jeszcze gotowe:
+
+- właściwy projekt gry Godot;
+- grywalny kontroler postaci;
+- generowanie i streaming chunków;
+- system walki uruchomiony w silniku;
+- finalne modele ras male/female;
+- rig i animacje;
+- runtime test addonu, ponieważ Godot nie jest jeszcze zainstalowany.
+
+## Uruchomienie narzędzi
+
+### Centrum danych
+
+Otwórz `index.html` w Edge albo Chrome. Nie trzeba uruchamiać serwera.
+
+1. Kliknij **Projekt przykładowy**.
+2. Przejdź do wybranej kategorii w menu bocznym.
+3. Edytuj dane; zapisują się automatycznie w pamięci przeglądarki.
+4. Otwórz **Walidacja** i usuń wszystkie błędy.
+5. Kliknij **Eksport do Godota**.
+
+### Edytor modeli
+
+Otwórz `tools/model-editor/index.html` albo kliknij **Edytor modeli** w centrum.
+
+Podstawowe skróty:
+
+- `1` — dodawanie voxeli;
+- `2` — usuwanie;
+- `3` — pobranie koloru;
+- `4` — malowanie istniejących voxeli;
+- `5` — wypełnienie warstwy;
+- `Ctrl+Z` — cofnięcie;
+- `Ctrl+Y` — ponowienie;
+- kółko nad siatką — zmiana warstwy;
+- przeciąganie podglądu — obrót modelu;
+- kółko nad podglądem — zoom.
+
+Zapis JSON zachowuje edytowalny model. Eksport OBJ + MTL służy do przeniesienia modelu do Godota.
+
+## Struktura repozytorium
+
+```text
+KostkaForge/
+├─ index.html                         centrum danych
+├─ README.md                          szybki start
+├─ AGENTS.md                          trwałe zasady dla agentów AI
+├─ AI_CONTEXT.md                      kompletne przekazanie kontekstu
+├─ CONTRIBUTING.md                    zasady zmian i commitów
+├─ CHANGELOG.md                       historia wersji
+├─ docs/
+│  ├─ INDEX.md                        indeks dokumentacji
+│  ├─ GAME_DESIGN.md                  wizja i pętla gry
+│  ├─ CHARACTERS_AND_PROGRESSION.md   rasy, klasy i rozwój
+│  ├─ TOOLS_AND_CONTENT.md            instrukcja narzędzi i pipeline
+│  ├─ DATA_DICTIONARY.md              format i relacje danych
+│  ├─ TECHNICAL_ARCHITECTURE.md       architektura techniczna
+│  ├─ GODOT_IMPLEMENTATION.md         plan implementacji Godot
+│  ├─ TESTING_AND_RELEASE.md          QA, wydajność i wydania
+│  ├─ ROADMAP.md                      etapy projektu
+│  ├─ DECISIONS.md                    rejestr decyzji
+│  └─ GLOSSARY.md                     słownik pojęć
+├─ godot/addons/kostka_forge/         plugin i runtime loader
+├─ schemas/project.schema.json        schemat projektu
+├─ scripts/build_tracker.mjs          generator trackera Excel
+├─ tracking/KostkaForge_Tracker.xlsx  bieżący tracker
+└─ tools/model-editor/index.html      edytor modeli
+```
 
 ## Integracja z Godot 4
 
-1. Skopiuj katalog `godot/addons/kostka_forge` do `addons/kostka_forge` w projekcie Godot.
-2. W Godot włącz plugin **Kostka Forge Data Bridge** w ustawieniach projektu.
-3. Utwórz folder `data` w projekcie Godot.
-4. Wyeksportowany plik nazwij `kostka_forge_game_data.json` i umieść w `data`.
-5. Dane będą dostępne przez autoload `KostkaDB`, np. `KostkaDB.get_entry("races", "czlowiek")`.
+1. Zainstaluj Godot 4.x w wersji standardowej bez .NET.
+2. Utwórz projekt z rendererem **Compatibility**.
+3. Skopiuj `godot/addons/kostka_forge` do `addons/kostka_forge` projektu.
+4. Włącz **Kostka Forge Data Bridge** w ustawieniach pluginów.
+5. Utwórz folder `res://data`.
+6. Eksport z centrum zapisz jako `res://data/kostka_forge_game_data.json`.
+7. Umieść modele i odpowiadające im MTL w `res://models`.
 
-Gotową konfigurację postaci można policzyć przez `KostkaDB.build_character("elf", "female", "mage", "mage_pyromancer", 20)`.
+Przykłady:
 
-Modele OBJ i MTL trzymaj razem w tym samym folderze, np. `models/human.obj` i `models/human.mtl`.
+```gdscript
+var race := KostkaDB.get_entry("races", "elf")
+var mage := KostkaDB.get_entry("classes", "mage")
+var character := KostkaDB.build_character(
+    "elf",
+    "female",
+    "mage",
+    "mage_pyromancer",
+    20
+)
+```
 
-## Repozytorium
+## Tracker Excel
 
-Ten katalog jest lokalnym repozytorium Git na gałęzi `main`. Nie ma skonfigurowanego zdalnego repozytorium i nic nie jest publikowane w internecie.
+`tracking/KostkaForge_Tracker.xlsx` zawiera:
+
+- dashboard projektu;
+- roadmapę z priorytetem, statusem, właścicielem i zależnościami;
+- macierz 5 ras × 7 klas;
+- listy modeli i statusów animacji;
+- pełne tabele wszystkich danych startowych;
+- edytowalną krzywą XP;
+- walidacje i formatowanie warunkowe.
+
+Statusy są ręcznie edytowalne. Dashboard i procent roadmapy wynikają z formuł. Na razie nie ma automatycznej synchronizacji Excel ↔ przeglądarka; JSON pozostaje źródłem danych dla gry, a Excel źródłem planowania i kontroli produkcji.
+
+## Zasady projektu
+
+- Najpierw pionowy wycinek, potem skala.
+- Gameplay ma działać na Intel UHD 620.
+- Każdy system musi dać się testować osobno.
+- Dane gry mają być niezależne od kodu.
+- Rasa, klasa i specjalizacja powinny zmieniać styl, nie tylko liczby.
+- Drzewka pozostają małe i czytelne.
+- Multiplayer nie należy do pierwszej wersji.
+- Nie kopiujemy cudzych assetów, nazw ani kodu.
+
+## Zalecany następny etap
+
+Pierwszy grywalny pionowy wycinek:
+
+1. instalacja Godota;
+2. pusty projekt z Compatibility;
+3. kontroler TPP i kamera;
+4. jedna tymczasowa postać Warrior;
+5. płaska arena lub jeden chunk;
+6. Leśny slime;
+7. atak, obrażenia i śmierć;
+8. jeden drop i podniesienie przedmiotu;
+9. XP i awans na drugi poziom;
+10. pomiar FPS na tym laptopie.
+
+Pełny plan znajduje się w `docs/ROADMAP.md`.

@@ -3,4 +3,5 @@
 *.log
 exports/
 builds/
-
+*.inspect.ndjson
+node_modules/

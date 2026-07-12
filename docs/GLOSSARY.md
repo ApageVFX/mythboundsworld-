@@ -1,0 +1,33 @@
+# Słownik
+
+- **Ability** — aktywna lub pasywna umiejętność.
+- **Addon** — plugin Godota dostarczający KostkaDB.
+- **Biome** — zestaw reguł klimatu, terenu i populacji.
+- **Build** — konfiguracja rasy, klasy, specjalizacji, talentów i wyposażenia.
+- **Chunk** — fragment świata ładowany i generowany jako jednostka.
+- **Compatibility** — renderer Godota przeznaczony m.in. dla słabszej grafiki.
+- **Content** — dane gry: rasy, przedmioty, biomy itd.
+- **CRUD** — tworzenie, odczyt, zmiana i usuwanie rekordów.
+- **Data-driven** — zachowanie sterowane danymi zamiast osobnym kodem dla każdego przypadku.
+- **Draw call** — wywołanie renderujące; duża liczba obciąża CPU/GPU.
+- **Female/male** — wariant wizualny modelu bez mechanicznych różnic.
+- **Greedy meshing** — łączenie sąsiadujących ścian voxeli w większe quady.
+- **Hitbox** — obszar ataku.
+- **Hurtbox** — obszar, który może otrzymać trafienie.
+- **ID** — stabilna nazwa techniczna rekordu.
+- **LocalStorage** — lokalny autozapis przeglądarki.
+- **Loot table** — reguły losowania przedmiotów.
+- **MTL** — plik materiałów towarzyszący OBJ.
+- **MVP** — najmniejsza wersja potwierdzająca działanie gry.
+- **OBJ** — prosty format geometrii 3D.
+- **Passive** — efekt aktywny bez ręcznego użycia.
+- **POI** — point of interest, punkt zainteresowania.
+- **Renderer** — sposób, w jaki silnik wyświetla grafikę.
+- **Rig** — hierarchia części/bones używana w animacji.
+- **Seed** — liczba determinująca proceduralne losowanie.
+- **Specialization** — późniejsza ścieżka rozwoju klasy.
+- **Streaming** — dynamiczne ładowanie i zwalnianie fragmentów świata.
+- **Trait** — mały, wielokrotnie używany modyfikator.
+- **Vertical slice** — krótki, kompletny wycinek docelowego doświadczenia.
+- **Voxel** — sześcienna jednostka modelu lub świata.
+

@@ -1,0 +1,183 @@
+# Narzędzia i pipeline zawartości
+
+## Centrum Kostka Forge
+
+Plik: `index.html`.
+
+### Zapis
+
+Zmiany są automatycznie zapisywane w localStorage przeglądarki. Nie jest to pełna kopia zapasowa. Regularnie używaj eksportu projektu JSON, szczególnie przed:
+
+- dużą zmianą ID;
+- importem innego projektu;
+- wczytaniem startera;
+- czyszczeniem danych przeglądarki;
+- pracą na innym komputerze.
+
+### Projekt przykładowy
+
+Starter zastępuje obecne dane. Zawiera kompletny przykład relacji między rasą, klasą, specjalizacją, biomem i innymi systemami. Jest zestawem testowym, a nie finalnym balansem.
+
+### Nawigacja
+
+- Generator postaci — symulacja zestawu gracza.
+- Centrum — metryki i skróty.
+- Świat i ustawienia — seed, chunk, poziomy i XP.
+- Walidacja — spójność danych.
+- Zawartość gry — edycja rekordów.
+
+### CRUD
+
+- Dodaj tworzy rekord z bezpiecznymi domyślnymi wartościami.
+- Duplikuj kopiuje rekord z nowym ID.
+- Usuń wymaga potwierdzenia.
+- Zmiana ID aktualizuje część bezpośrednich referencji, ale po każdej zmianie należy uruchomić walidację.
+
+### Walidacja
+
+Sprawdza:
+
+- brak ID;
+- duplikaty ID;
+- znaki niedozwolone w ID;
+- brakujące rekordy wskazane przez `ref:*`;
+- brakujące rekordy w listach `refs:*`;
+- domyślną rasę i biom.
+
+Walidacja nie sprawdza jeszcze:
+
+- semantycznej poprawności wpisów loot i ingredients;
+- cykli questów;
+- balansu liczb;
+- istnienia plików modeli;
+- unikalności nazw wyświetlanych;
+- zgodności animacji z modelem.
+
+### Generator postaci
+
+Łączy dane rasy, wariantu, klasy, specjalizacji i poziomu. Pokazuje wynik, ale nie zastępuje runtime Godota. Używaj go do wykrywania oczywistych problemów w danych.
+
+### Prompt dla AI
+
+Generator promptu kopiuje bieżący rekord albo projekt do rozmowy. AI powinno zwrócić poprawiony JSON bez zmiany ID, jeśli nie jest to konieczne. Każdą odpowiedź AI trzeba zweryfikować przed importem.
+
+## Edytor modeli voxelowych
+
+Plik: `tools/model-editor/index.html`.
+
+### Układ osi
+
+- X — poziomo na siatce;
+- Z — pionowo na siatce widoku z góry;
+- Y — wysokość/warstwa;
+- jednostka modelu: 1 voxel.
+
+Godot używa osi Y jako góry, więc eksport odpowiada oczekiwanej orientacji.
+
+### Narzędzia
+
+- Dodaj — ustawia voxel w pustej lub zajętej komórce i nadaje aktywny kolor.
+- Usuń — usuwa voxel.
+- Pobierz — odczytuje kolor voxela.
+- Maluj — zmienia kolor tylko istniejącego voxela.
+- Wypełnij — wypełnia całą aktywną warstwę.
+
+### Symetria
+
+Symetria X i Z powiela operację. Przy modelu postaci najczęściej używaj jednej osi symetrii, a asymetryczne szczegóły dodawaj po jej wyłączeniu.
+
+### Presety
+
+Presety są testami funkcji, nie assetami produkcyjnymi. Można je nadpisać i zapisać jako nowy projekt.
+
+### Format JSON modelu
+
+Każdy voxel ma:
+
+```json
+{
+  "position": [7, 1, 7],
+  "color": "#ff0000"
+}
+```
+
+JSON jest źródłem do dalszej edycji. OBJ jest źródłem do importu silnika.
+
+### OBJ + MTL
+
+Eksport zawiera tylko widoczne ściany sąsiadujących voxeli. Każdy kolor staje się materiałem w MTL. Przy większych modelach należy rozważyć:
+
+- atlas kolorów;
+- vertex colors;
+- łączenie powierzchni tego samego materiału;
+- greedy meshing;
+- osobne sztywne części dla animacji.
+
+### Nazewnictwo modeli
+
+```text
+models/races/czlowiek_male.obj
+models/races/czlowiek_female.obj
+models/creatures/lesny_slime.obj
+models/items/drewniany_miecz.obj
+models/environment/tree_oak_01.obj
+```
+
+MTL powinien leżeć obok odpowiadającego OBJ.
+
+## Pipeline postaci
+
+1. Wybierz jedną rasę i wariant.
+2. Zbuduj sylwetkę w modelerze.
+3. Zapisz JSON modelu.
+4. Wyeksportuj OBJ + MTL.
+5. Umieść pliki w projekcie Godot.
+6. Sprawdź skalę i pivot.
+7. Podziel model na sztywne części, jeśli animacja tego wymaga.
+8. Utwórz rig/scenę postaci.
+9. Przypisz AnimationPlayer/AnimationTree.
+10. Wpisz ścieżkę w rekordzie rasy.
+11. Sprawdź male/female w generatorze i runtime.
+
+## Pipeline stworzenia
+
+1. Model i materiały.
+2. Rekord `creatures`.
+3. Biom.
+4. Umiejętności.
+5. Loot table.
+6. Zachowanie AI.
+7. Scena testowa.
+8. Test czasu zabicia i dropu.
+
+## Pipeline przedmiotu
+
+1. ID i typ.
+2. Model.
+3. Statystyki.
+4. Umiejętności lub traity.
+5. Loot/crafting.
+6. Ikona — przyszły moduł.
+7. Test założenia i zapisu.
+
+## Tracker Excel
+
+Tracker jest przeznaczony do zarządzania produkcją, nie do bezpośredniego wczytywania przez grę.
+
+Edytuj:
+
+- Status danych;
+- Status modelu/VFX/animacji;
+- Status balansu;
+- Właściciel;
+- Termin;
+- Notatki.
+
+Nie zmieniaj bez równoległej aktualizacji JSON:
+
+- ID runtime;
+- wartości statystyk;
+- powiązań rekordów.
+
+Docelowy synchronizator może później uczynić XLSX widokiem JSON, ale nie powinien powstać przed pierwszym runtime slice.
+
