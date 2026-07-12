@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-07-12
+
+- Rozbudowany podgląd 3D: pełna orbita kamery, przesuwanie, zoom i siatka podłoża.
+- Dodane rzuty izometryczny, z góry, z przodu i z boku.
+- Dodany tryb wyraźnych krawędzi oraz wskaźnik osi XYZ.
+- Dodany edytor warstw z nazwami, widocznością, blokadą, duplikowaniem i usuwaniem.
+- Format modelu v2 zapisuje metadane warstw i zachowuje zgodność z wcześniejszymi plikami.
+
 ## Unreleased
 
 - Rebranding całej warstwy użytkowej z dawnej nazwy na `CubeForge` i `CubeForge Modeler`.

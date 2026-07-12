@@ -86,6 +86,12 @@ Godot używa osi Y jako góry, więc eksport odpowiada oczekiwanej orientacji.
 
 Symetria X i Z powiela operację. Przy modelu postaci najczęściej używaj jednej osi symetrii, a asymetryczne szczegóły dodawaj po jej wyłączeniu.
 
+### Warstwy i podgląd 3D
+
+Każdy poziom Y może mieć własną nazwę, widoczność i blokadę edycji. Warstwy można tworzyć, duplikować i usuwać. Ukryte warstwy nie pojawiają się w podglądzie, a zablokowanych nie można przypadkowo przemalować.
+
+Podgląd obsługuje orbitę kamery w dwóch osiach, zoom, przesuwanie z klawiszem `Shift`, cztery gotowe rzuty, siatkę podłoża, osie XYZ i opcjonalnie mocniejsze krawędzie voxeli. Aktywna warstwa jest zaznaczona jasnym obrysem.
+
 ### Presety
 
 Presety są testami funkcji, nie assetami produkcyjnymi. Można je nadpisać i zapisać jako nowy projekt.
@@ -180,4 +186,3 @@ Nie zmieniaj bez równoległej aktualizacji JSON:
 - powiązań rekordów.
 
 Docelowy synchronizator może później uczynić XLSX widokiem JSON, ale nie powinien powstać przed pierwszym runtime slice.
-

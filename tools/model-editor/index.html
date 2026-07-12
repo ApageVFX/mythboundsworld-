@@ -37,7 +37,7 @@
     .brand strong { display:block; font-size:16px; letter-spacing:.2px; }
     .brand small { color:var(--muted); }
     .header-actions, .row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-    main { min-height: 0; display:grid; grid-template-columns: 238px minmax(320px, 1fr) minmax(320px, 1fr); gap: 1px; background: var(--line); }
+    main { min-height: 0; display:grid; grid-template-columns: 278px minmax(320px, .9fr) minmax(390px, 1.25fr); gap: 1px; background: var(--line); }
     aside, .workspace { background:var(--bg); padding:14px; min-height:0; overflow:auto; }
     aside { background:var(--panel); }
     .section { margin-bottom:18px; }
@@ -61,13 +61,29 @@
     .preview-wrap { background: radial-gradient(circle at 50% 42%, #26363c 0, #12191d 65%, #0b1012 100%); }
     .preview-actions { position:absolute; right:9px; top:9px; display:flex; gap:6px; }
     .preview-actions button { padding:6px 9px; background:rgba(25,33,38,.82); }
+    .view-toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .view-toolbar button { padding:6px 9px; }
+    .layer-panel { display:flex; flex-direction:column; gap:7px; }
+    .layer-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .layer-list { display:flex; flex-direction:column; gap:5px; max-height:245px; overflow:auto; padding-right:2px; }
+    .layer-item { display:grid; grid-template-columns:30px 30px minmax(0,1fr) 30px; align-items:center; gap:4px; padding:4px; border:1px solid var(--line); border-radius:9px; background:#12191d; }
+    .layer-item.active { border-color:var(--accent); background:#1e2c22; box-shadow:inset 3px 0 var(--accent); }
+    .layer-item.hidden { opacity:.58; }
+    .layer-item button { padding:4px; min-width:28px; border:0; background:transparent; }
+    .layer-name { min-width:0; padding:5px 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; border-radius:6px; }
+    .layer-name:hover { background:rgba(255,255,255,.06); }
+    .layer-y { color:var(--muted); font:11px/1 ui-monospace,Consolas,monospace; text-align:center; }
+    .layer-empty { padding:12px; color:var(--muted); text-align:center; border:1px dashed var(--line); border-radius:9px; }
+    .locked-note { color:#ffd587; }
+    .axis-legend { position:absolute; left:10px; top:10px; display:flex; gap:7px; padding:5px 8px; border-radius:7px; background:rgba(10,14,16,.72); font:11px ui-monospace,Consolas,monospace; pointer-events:none; }
+    .axis-x { color:#ff7e78; } .axis-y { color:#82df79; } .axis-z { color:#70b8ff; }
     footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:7px 16px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); font-size:12px; }
     .status-ok { color:var(--accent-2); }
     .toast { position:fixed; right:18px; bottom:44px; z-index:10; max-width:320px; padding:11px 14px; color:var(--text); background:#263239; border:1px solid #4a5c64; border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
     .toast.show { opacity:1; transform:translateY(0); }
     .kbd { padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:#cbd6d2; background:#151d21; }
     @media (max-width: 1050px) {
-      main { grid-template-columns:220px 1fr; }
+      main { grid-template-columns:260px 1fr; }
       .preview-workspace { grid-column:1 / -1; min-height:500px; }
     }
     @media (max-width: 690px) {
@@ -115,12 +131,23 @@
         <div class="row" style="margin-top:9px"><input id="colorInput" type="color" value="#66c95a"><button id="addColorBtn">Dodaj do palety</button></div>
       </div>
       <div class="section">
-        <h2>Warstwa i siatka</h2>
+        <h2>Aktywna wysokość i siatka</h2>
         <div class="control"><label for="layerRange">Wysokość Y</label><output id="layerOut">0</output><input id="layerRange" type="range" min="0" max="31" value="0"></div>
         <div class="control"><label for="gridSelect">Rozmiar X × Z</label><select id="gridSelect"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></div>
         <label class="checkbox"><input id="ghostCheck" type="checkbox" checked> Pokaż niższą warstwę</label>
         <label class="checkbox"><input id="symXCheck" type="checkbox"> Symetria osi X</label>
         <label class="checkbox"><input id="symZCheck" type="checkbox"> Symetria osi Z</label>
+      </div>
+      <div class="section layer-panel">
+        <h2>Edytor warstw</h2>
+        <div class="layer-actions">
+          <button id="addLayerBtn">＋ Nowa</button>
+          <button id="duplicateLayerBtn">⧉ Duplikuj</button>
+          <button id="renameLayerBtn">✎ Nazwij</button>
+          <button id="deleteLayerBtn" class="danger">× Usuń</button>
+        </div>
+        <div id="layerList" class="layer-list"></div>
+        <div id="layerLockNote" class="hint"></div>
       </div>
       <div class="section">
         <h2>Szybki start</h2>
@@ -139,8 +166,12 @@
     </section>
 
     <section class="workspace preview-workspace">
-      <div class="workspace-title"><h1>Podgląd 3D</h1><span class="hint">Przeciągnij, aby obrócić · kółko: zoom</span></div>
-      <div class="canvas-wrap preview-wrap"><canvas id="previewCanvas" aria-label="Podgląd modelu 3D"></canvas><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="fitBtn">Dopasuj</button><button id="rotRightBtn">↷</button></div><div class="canvas-label">Podgląd izometryczny</div></div>
+      <div class="workspace-title"><h1>Podgląd 3D</h1><span class="hint">LPM: obrót · kółko: zoom · Shift+LPM: przesuwanie</span></div>
+      <div class="view-toolbar">
+        <button id="viewIsoBtn" class="active">Izometria</button><button id="viewTopBtn">Góra</button><button id="viewFrontBtn">Przód</button><button id="viewSideBtn">Bok</button>
+        <button id="wireBtn">Krawędzie</button><button id="groundBtn" class="active">Siatka 3D</button><button id="fitBtn">Dopasuj</button>
+      </div>
+      <div class="canvas-wrap preview-wrap"><canvas id="previewCanvas" aria-label="Podgląd modelu 3D"></canvas><div class="axis-legend"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="rotRightBtn">↷</button></div><div class="canvas-label">Pełna orbita 3D · aktywna warstwa ma jasny obrys</div></div>
     </section>
   </main>
   <footer><span id="stats">Voxele: 0 · Trójkąty: 0</span><span id="status" class="status-ok">Gotowy — zmiany zapisują się lokalnie</span></footer>
@@ -155,8 +186,8 @@
   const gctx = gridCanvas.getContext('2d'), pctx = previewCanvas.getContext('2d');
   const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
   let gridSize = 16, maxY = 32, layer = 0, tool = 'place', selectedColor = palette[0];
-  let voxels = new Map(), undoStack = [], redoStack = [], drawing = false, strokeBefore = null;
-  let yaw = -Math.PI / 4, zoom = 1, previewDrag = null, toastTimer;
+  let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null;
+  let yaw = -Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, toastTimer, showWire = false, showGround = true;
   const key = (x,y,z) => `${x},${y},${z}`;
   const parseKey = k => k.split(',').map(Number);
   const shade = (hex, amount) => {
@@ -164,8 +195,10 @@
     return `rgb(${r},${g},${b})`;
   };
   const announce = msg => { $('#toast').textContent=msg; $('#toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),1800); };
-  const snapshot = () => JSON.stringify([...voxels.entries()]);
-  const restore = data => { voxels = new Map(JSON.parse(data)); render(); autosave(); };
+  const defaultLayer = y => ({name:`Warstwa ${y}`,visible:true,locked:false});
+  const ensureLayer = y => { if(!layerMeta.has(y)) layerMeta.set(y,defaultLayer(y)); return layerMeta.get(y); };
+  const snapshot = () => JSON.stringify({voxels:[...voxels.entries()],layers:[...layerMeta.entries()]});
+  const restore = data => { const parsed=JSON.parse(data); if(Array.isArray(parsed)){voxels=new Map(parsed);}else{voxels=new Map(parsed.voxels||[]);layerMeta=new Map(parsed.layers||[]);} ensureLayer(layer);render();autosave(); };
   const beginAction = () => { strokeBefore = snapshot(); };
   const endAction = () => {
     if (strokeBefore !== null && strokeBefore !== snapshot()) { undoStack.push(strokeBefore); if(undoStack.length>80) undoStack.shift(); redoStack=[]; }
@@ -175,7 +208,7 @@
   const undo = () => { if(!undoStack.length)return; redoStack.push(snapshot()); restore(undoStack.pop()); updateUndo(); };
   const redo = () => { if(!redoStack.length)return; undoStack.push(snapshot()); restore(redoStack.pop()); updateUndo(); };
   const autosave = () => {
-    try { localStorage.setItem('kostka-studio-autosave', JSON.stringify({version:1,gridSize,maxY,voxels:[...voxels.entries()]})); $('#status').textContent='Zapisano lokalnie'; } catch { $('#status').textContent='Nie udało się zapisać lokalnie'; }
+    try { localStorage.setItem('kostka-studio-autosave', JSON.stringify({version:2,gridSize,maxY,voxels:[...voxels.entries()],layers:[...layerMeta.entries()]})); $('#status').textContent='Zapisano lokalnie'; } catch { $('#status').textContent='Nie udało się zapisać lokalnie'; }
   };
   const resizeCanvas = (canvas, ctx) => {
     const r=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2), w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
@@ -184,22 +217,44 @@
   const renderSwatches = () => {
     const box=$('#swatches'); box.innerHTML=''; palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===selectedColor?' active':'');b.style.background=c;b.title=c;b.onclick=()=>{selectedColor=c;$('#colorInput').value=c;renderSwatches();};box.appendChild(b);});
   };
+  const layerVoxelCount = y => {let n=0;for(const k of voxels.keys())if(parseKey(k)[1]===y)n++;return n;};
+  const setLayer = y => {layer=Math.max(0,Math.min(maxY-1,y));ensureLayer(layer);render();};
+  const renderLayers = () => {
+    ensureLayer(layer);
+    const used=new Set([...voxels.keys()].map(k=>parseKey(k)[1]));
+    const ys=[...new Set([...layerMeta.keys(),...used,layer])].filter(y=>y>=0&&y<maxY).sort((a,b)=>b-a);
+    const list=$('#layerList');list.innerHTML='';
+    for(const y of ys){
+      const meta=ensureLayer(y),count=layerVoxelCount(y),item=document.createElement('div');
+      item.className='layer-item'+(y===layer?' active':'')+(meta.visible?'':' hidden');
+      const eye=document.createElement('button');eye.textContent=meta.visible?'◉':'○';eye.title=meta.visible?'Ukryj warstwę':'Pokaż warstwę';eye.onclick=e=>{e.stopPropagation();beginAction();meta.visible=!meta.visible;endAction();render();};
+      const lock=document.createElement('button');lock.textContent=meta.locked?'🔒':'◇';lock.title=meta.locked?'Odblokuj warstwę':'Zablokuj warstwę';lock.onclick=e=>{e.stopPropagation();beginAction();meta.locked=!meta.locked;endAction();render();};
+      const name=document.createElement('div');name.className='layer-name';name.textContent=`${meta.name} (${count})`;name.title='Kliknij, aby wybrać · kliknij dwa razy, aby zmienić nazwę';name.ondblclick=e=>{e.stopPropagation();renameLayer(y);};
+      const ypos=document.createElement('div');ypos.className='layer-y';ypos.textContent=`Y${y}`;
+      item.append(eye,lock,name,ypos);item.onclick=()=>setLayer(y);list.appendChild(item);
+    }
+    const current=ensureLayer(layer);$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':'';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
+  };
+  const renameLayer = (y=layer) => {const meta=ensureLayer(y),name=prompt('Nazwa warstwy:',meta.name);if(name&&name.trim()&&name.trim()!==meta.name){beginAction();meta.name=name.trim().slice(0,40);endAction();render();}};
+  const nextFreeLayer = () => {const occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);for(let y=0;y<maxY;y++)if(!occupied.has(y))return y;return -1;};
   const gridMetrics = () => { const {w,h}=resizeCanvas(gridCanvas,gctx), pad=24, cell=Math.max(6,Math.floor(Math.min(w-pad*2,h-pad*2)/gridSize)), ox=(w-cell*gridSize)/2, oy=(h-cell*gridSize)/2; return {w,h,cell,ox,oy}; };
   const cellAt = e => { const r=gridCanvas.getBoundingClientRect(), m=gridMetrics(), x=Math.floor((e.clientX-r.left-m.ox)/m.cell), z=Math.floor((e.clientY-r.top-m.oy)/m.cell); return x>=0&&z>=0&&x<gridSize&&z<gridSize?{x,z}:null; };
   const renderGrid = () => {
     const m=gridMetrics(); gctx.clearRect(0,0,m.w,m.h); gctx.fillStyle='#0c1114';gctx.fillRect(0,0,m.w,m.h);
-    if($('#ghostCheck').checked && layer>0){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
-    for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
+    if($('#ghostCheck').checked && layer>0 && ensureLayer(layer-1).visible){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
+    if(ensureLayer(layer).visible)for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
     gctx.strokeStyle='#28343a';gctx.lineWidth=1;gctx.beginPath();for(let i=0;i<=gridSize;i++){const px=Math.round(m.ox+i*m.cell)+.5,py=Math.round(m.oy+i*m.cell)+.5;gctx.moveTo(px,m.oy);gctx.lineTo(px,m.oy+m.cell*gridSize);gctx.moveTo(m.ox,py);gctx.lineTo(m.ox+m.cell*gridSize,py);}gctx.stroke();
     gctx.strokeStyle='#6b7a80';gctx.strokeRect(m.ox+.5,m.oy+.5,m.cell*gridSize,m.cell*gridSize);
     gctx.fillStyle='#718087';gctx.font='11px system-ui';gctx.fillText('X →',m.ox,m.oy-7);gctx.save();gctx.translate(m.ox-9,m.oy);gctx.rotate(Math.PI/2);gctx.fillText('Z →',0,0);gctx.restore();
   };
   const normalKey = (x,y,z) => key(x,y,z);
   const renderPreview = () => {
-    const {w,h}=resizeCanvas(previewCanvas,pctx);pctx.clearRect(0,0,w,h);if(!voxels.size){pctx.fillStyle='#81918c';pctx.textAlign='center';pctx.font='14px system-ui';pctx.fillText('Dodaj kilka kostek na siatce',w/2,h/2);return;}
-    const pts=[...voxels.keys()].map(parseKey), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), zs=pts.map(p=>p[2]);
+    const {w,h}=resizeCanvas(previewCanvas,pctx);pctx.clearRect(0,0,w,h);
+    const visible=new Map([...voxels.entries()].filter(([k])=>ensureLayer(parseKey(k)[1]).visible));
+    if(!visible.size){pctx.fillStyle='#81918c';pctx.textAlign='center';pctx.font='14px system-ui';pctx.fillText(voxels.size?'Wszystkie warstwy są ukryte':'Dodaj kilka kostek na siatce',w/2,h/2);return;}
+    const pts=[...visible.keys()].map(parseKey), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), zs=pts.map(p=>p[2]);
     const center=[(Math.min(...xs)+Math.max(...xs)+1)/2,(Math.min(...ys)+Math.max(...ys)+1)/2,(Math.min(...zs)+Math.max(...zs)+1)/2];
-    const pitch=.55, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
     const project = p => {const x=p[0]-center[0], y=p[1]-center[1], z=p[2]-center[2], cx=cy*x-sy*z, depth=sy*x+cy*z;return {x:cx,y:-y*cp+depth*sp,d:depth*cp+y*sp};};
     const facesDef=[
       {n:[0,1,0],v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],light:35},
@@ -210,17 +265,27 @@
       {n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]],light:-38}
     ];
     const faces=[];
-    for(const [k,color] of voxels){const [x,y,z]=parseKey(k);for(const f of facesDef){if(voxels.has(normalKey(x+f.n[0],y+f.n[1],z+f.n[2])))continue;const ps=f.v.map(v=>project([x+v[0],y+v[1],z+v[2]]));faces.push({ps,color:shade(color,f.light),depth:ps.reduce((a,p)=>a+p.d,0)/4});}}
+    for(const [k,color] of visible){const [x,y,z]=parseKey(k);for(const f of facesDef){if(visible.has(normalKey(x+f.n[0],y+f.n[1],z+f.n[2])))continue;const ps=f.v.map(v=>project([x+v[0],y+v[1],z+v[2]]));faces.push({ps,color:shade(color,f.light),depth:ps.reduce((a,p)=>a+p.d,0)/4,active:y===layer});}}
     const all=faces.flatMap(f=>f.ps), minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));
-    const base=Math.min((w-55)/Math.max(1,maxX-minX),(h-55)/Math.max(1,maxY-minY))*zoom, ox=w/2-(minX+maxX)/2*base, oy=h/2-(minY+maxY)/2*base;
+    const base=Math.min((w-75)/Math.max(1,maxX-minX),(h-75)/Math.max(1,maxY-minY))*zoom, ox=w/2-(minX+maxX)/2*base+panX, oy=h/2-(minY+maxY)/2*base+panY;
+    if(showGround){
+      const gx0=Math.max(0,Math.floor(Math.min(...xs))-2),gx1=Math.min(gridSize,Math.ceil(Math.max(...xs))+3),gz0=Math.max(0,Math.floor(Math.min(...zs))-2),gz1=Math.min(gridSize,Math.ceil(Math.max(...zs))+3);
+      pctx.lineWidth=1;pctx.strokeStyle='rgba(137,169,178,.18)';pctx.beginPath();
+      for(let x=gx0;x<=gx1;x++){const a=project([x,0,gz0]),b=project([x,0,gz1]);pctx.moveTo(ox+a.x*base,oy+a.y*base);pctx.lineTo(ox+b.x*base,oy+b.y*base);}
+      for(let z=gz0;z<=gz1;z++){const a=project([gx0,0,z]),b=project([gx1,0,z]);pctx.moveTo(ox+a.x*base,oy+a.y*base);pctx.lineTo(ox+b.x*base,oy+b.y*base);}pctx.stroke();
+    }
     faces.sort((a,b)=>a.depth-b.depth);pctx.lineJoin='round';
-    for(const f of faces){pctx.beginPath();f.ps.forEach((p,i)=>(i?pctx.lineTo(ox+p.x*base,oy+p.y*base):pctx.moveTo(ox+p.x*base,oy+p.y*base)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle='rgba(5,8,9,.42)';pctx.lineWidth=Math.max(.45,base*.025);pctx.stroke();}
+    for(const f of faces){pctx.beginPath();f.ps.forEach((p,i)=>(i?pctx.lineTo(ox+p.x*base,oy+p.y*base):pctx.moveTo(ox+p.x*base,oy+p.y*base)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle=f.active?'rgba(210,255,181,.9)':(showWire?'rgba(5,8,9,.68)':'rgba(5,8,9,.28)');pctx.lineWidth=f.active?Math.max(1,base*.045):Math.max(.45,base*(showWire?.032:.018));pctx.stroke();}
+    const origin={x:58,y:h-55},axisLen=32,axis=[[1,0,0,'#ff746c','X'],[0,1,0,'#77d36b','Y'],[0,0,1,'#55a8d8','Z']];
+    pctx.font='bold 11px ui-monospace,Consolas';pctx.textAlign='center';pctx.textBaseline='middle';
+    for(const [ax,ay,az,color,label] of axis){const cx=cy*ax-sy*az,depth=sy*ax+cy*az,sx=cx,sy2=-ay*cp+depth*sp,mag=Math.hypot(sx,sy2)||1,ex=origin.x+sx/mag*axisLen,ey=origin.y+sy2/mag*axisLen;pctx.strokeStyle=color;pctx.lineWidth=2;pctx.beginPath();pctx.moveTo(origin.x,origin.y);pctx.lineTo(ex,ey);pctx.stroke();pctx.fillStyle=color;pctx.fillText(label,ex+sx/mag*8,ey+sy2/mag*8);}
   };
   const exposedFaces = () => {let n=0;for(const k of voxels.keys()){const [x,y,z]=parseKey(k);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(!voxels.has(key(x+d[0],y+d[1],z+d[2])))n++;}return n;};
   const renderStats = () => {const f=exposedFaces();$('#stats').textContent=`Voxele: ${voxels.size} · Widoczne ściany: ${f} · Trójkąty: ${f*2}`;};
-  const render = () => {renderGrid();renderPreview();renderStats();$('#layerOut').value=layer;$('#layerRange').value=layer;updateUndo();};
+  const render = () => {renderGrid();renderPreview();renderStats();renderLayers();$('#layerOut').value=layer;$('#layerRange').value=layer;updateUndo();};
   const targetsFor = (x,z) => {const arr=[[x,z]];if($('#symXCheck').checked)arr.push([gridSize-1-x,z]);if($('#symZCheck').checked)arr.push([x,gridSize-1-z]);if($('#symXCheck').checked&&$('#symZCheck').checked)arr.push([gridSize-1-x,gridSize-1-z]);return [...new Map(arr.map(p=>[p.join(','),p])).values()];};
   const applyAt = (x,z,overrideTool=tool) => {
+    const activeMeta=ensureLayer(layer);if(activeMeta.locked){announce('Warstwa jest zablokowana');return;}if(!activeMeta.visible){activeMeta.visible=true;}
     if(overrideTool==='pick'){const c=voxels.get(key(x,layer,z));if(c){selectedColor=c;$('#colorInput').value=c;renderSwatches();announce(`Pobrano kolor ${c}`);}return;}
     if(overrideTool==='fill'){for(let ix=0;ix<gridSize;ix++)for(let iz=0;iz<gridSize;iz++)voxels.set(key(ix,layer,iz),selectedColor);return;}
     if(overrideTool==='paint'){for(const [tx,tz] of targetsFor(x,z))if(voxels.has(key(tx,layer,tz)))voxels.set(key(tx,layer,tz),selectedColor);return;}
@@ -231,7 +296,7 @@
   const pointerUp = () => {if(drawing){drawing=false;endAction();}};
   const setTool = t => {tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
-  const saveJSON = () => download('model.cubeforge.json',JSON.stringify({format:'kostka-studio',version:1,gridSize,maxY,voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))},null,2),'application/json');
+  const saveJSON = () => download('model.cubeforge.json',JSON.stringify({format:'cubeforge-model',version:2,gridSize,maxY,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))},null,2),'application/json');
   const exportOBJ = () => {
     if(!voxels.size){announce('Model jest pusty');return;}
     const colors=[...new Set(voxels.values())], names=new Map(colors.map((c,i)=>[c,`kolor_${i+1}`]));let obj='# CubeForge Modeler OBJ\nmtllib model.mtl\n',vi=1;
@@ -241,12 +306,13 @@
     download('model.obj',obj);setTimeout(()=>download('model.mtl',mtl),180);announce('Wyeksportowano model.obj i model.mtl');
   };
   const loadData = data => {
-    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(32,Number(data.gridSize)||16));$('#gridSelect').value=String(gridSize);voxels=new Map();
-    for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}undoStack=[];redoStack=[];layer=0;render();autosave();announce('Model został otwarty');
+    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(32,Number(data.gridSize)||16));$('#gridSelect').value=String(gridSize);voxels=new Map();layerMeta=new Map();
+    if(Array.isArray(data.layers))for(const item of data.layers){if(Array.isArray(item)){layerMeta.set(Number(item[0]),item[1]);}else if(Number.isFinite(Number(item.y))){layerMeta.set(Number(item.y),{name:item.name||`Warstwa ${item.y}`,visible:item.visible!==false,locked:item.locked===true});}}
+    for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}undoStack=[];redoStack=[];layer=0;ensureLayer(0);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);render();autosave();announce('Model został otwarty');
   };
   const addVoxel = (x,y,z,c) => {if(x>=0&&z>=0&&x<gridSize&&z<gridSize&&y>=0&&y<maxY)voxels.set(key(x,y,z),c);};
   const preset = name => {
-    beginAction();voxels.clear();const c=Math.floor(gridSize/2);
+    beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Podstawa',visible:true,locked:false}]]);const c=Math.floor(gridSize/2);
     if(name==='humanoid'){
       const skin='#e2c98b',shirt='#55a8d8',pants='#3f5368',hair='#8b5a35';
       for(let y=1;y<=3;y++)for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,pants);
@@ -264,24 +330,31 @@
   $('#forgeBtn').onclick=()=>window.location.href='../../index.html';
   $('#colorInput').oninput=e=>{selectedColor=e.target.value;renderSwatches();};
   $('#addColorBtn').onclick=()=>{const c=$('#colorInput').value;if(!palette.includes(c))palette.unshift(c);selectedColor=c;renderSwatches();};
-  $('#layerRange').oninput=e=>{layer=Number(e.target.value);render();};
+  $('#layerRange').oninput=e=>setLayer(Number(e.target.value));
   $('#gridSelect').onchange=e=>{const n=Number(e.target.value);if(n<gridSize&&[...voxels.keys()].some(k=>{const [x,,z]=parseKey(k);return x>=n||z>=n;})){if(!confirm('Zmniejszenie siatki usunie kostki poza nowym obszarem. Kontynuować?')){e.target.value=gridSize;return;}}beginAction();gridSize=n;for(const k of [...voxels.keys()]){const [x,,z]=parseKey(k);if(x>=n||z>=n)voxels.delete(k);}endAction();render();};
   $('#ghostCheck').onchange=renderGrid; $('#symXCheck').onchange=renderGrid; $('#symZCheck').onchange=renderGrid;
   $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
-  $('#clearLayerBtn').onclick=()=>{beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
-  $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();endAction();render();announce('Utworzono pusty model');};
+  $('#clearLayerBtn').onclick=()=>{if(ensureLayer(layer).locked){announce('Najpierw odblokuj warstwę');return;}beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
+  $('#addLayerBtn').onclick=()=>{const y=nextFreeLayer();if(y<0){announce('Brak wolnych warstw');return;}beginAction();layerMeta.set(y,{name:`Warstwa ${y}`,visible:true,locked:false});layer=y;endAction();render();announce(`Dodano warstwę Y=${y}`);};
+  $('#duplicateLayerBtn').onclick=()=>{const y=nextFreeLayer();if(y<0){announce('Brak wolnych warstw');return;}beginAction();const source=ensureLayer(layer);layerMeta.set(y,{name:`${source.name} — kopia`,visible:true,locked:false});for(const [k,c] of [...voxels.entries()]){const [x,vy,z]=parseKey(k);if(vy===layer)voxels.set(key(x,y,z),c);}layer=y;endAction();render();announce(`Zduplikowano warstwę do Y=${y}`);};
+  $('#renameLayerBtn').onclick=()=>renameLayer();
+  $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${ensureLayer(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);ensureLayer(layer);endAction();render();announce('Warstwa została usunięta');};
+  $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);layer=0;endAction();render();announce('Utworzono pusty model');};
   $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
   $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};
   $('#humanoidBtn').onclick=()=>preset('humanoid');$('#treeBtn').onclick=()=>preset('tree');$('#platformBtn').onclick=()=>preset('platform');
-  $('#rotLeftBtn').onclick=()=>{yaw-=Math.PI/4;renderPreview();};$('#rotRightBtn').onclick=()=>{yaw+=Math.PI/4;renderPreview();};$('#fitBtn').onclick=()=>{zoom=1;renderPreview();};
+  const setView=(name,newYaw,newPitch)=>{yaw=newYaw;pitch=newPitch;panX=panY=0;document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.toggle('active',b.id===`view${name}Btn`));renderPreview();};
+  $('#viewIsoBtn').onclick=()=>setView('Iso',-Math.PI/4,.55);$('#viewTopBtn').onclick=()=>setView('Top',0,Math.PI/2-.01);$('#viewFrontBtn').onclick=()=>setView('Front',0,.01);$('#viewSideBtn').onclick=()=>setView('Side',Math.PI/2,.01);
+  $('#wireBtn').onclick=e=>{showWire=!showWire;e.currentTarget.classList.toggle('active',showWire);renderPreview();};$('#groundBtn').onclick=e=>{showGround=!showGround;e.currentTarget.classList.toggle('active',showGround);renderPreview();};
+  $('#rotLeftBtn').onclick=()=>{yaw-=Math.PI/4;renderPreview();};$('#rotRightBtn').onclick=()=>{yaw+=Math.PI/4;renderPreview();};$('#fitBtn').onclick=()=>{zoom=1;panX=panY=0;renderPreview();};
   gridCanvas.addEventListener('pointerdown',pointerDown);gridCanvas.addEventListener('pointermove',pointerMove);window.addEventListener('pointerup',pointerUp);gridCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-  gridCanvas.addEventListener('wheel',e=>{e.preventDefault();layer=Math.max(0,Math.min(maxY-1,layer+(e.deltaY<0?1:-1)));render();},{passive:false});
-  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,yaw};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(previewDrag){yaw=previewDrag.yaw+(e.clientX-previewDrag.x)*.012;renderPreview();}});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);
+  gridCanvas.addEventListener('wheel',e=>{e.preventDefault();setLayer(layer+(e.deltaY<0?1:-1));},{passive:false});
+  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
   window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
   new ResizeObserver(render).observe(document.querySelector('main'));
   renderSwatches();
-  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);}} catch {}
+  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);}} catch {}
   render();
 })();
 </script>

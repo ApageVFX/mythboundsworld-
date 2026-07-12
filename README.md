@@ -73,8 +73,11 @@ Podstawowe skróty:
 - `Ctrl+Z` — cofnięcie;
 - `Ctrl+Y` — ponowienie;
 - kółko nad siatką — zmiana warstwy;
-- przeciąganie podglądu — obrót modelu;
+- przeciąganie podglądu — pełny obrót modelu w dwóch osiach;
+- `Shift` + przeciąganie podglądu — przesuwanie kamery;
 - kółko nad podglądem — zoom.
+
+Panel warstw pozwala nazywać, ukrywać, blokować, duplikować i usuwać poziomy Y. Podgląd 3D oferuje rzuty izometryczny, z góry, z przodu i z boku, siatkę podłoża oraz tryb wyraźnych krawędzi.
 
 Zapis JSON zachowuje edytowalny model. Eksport OBJ + MTL służy do przeniesienia modelu do Godota.
 
