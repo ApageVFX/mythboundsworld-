@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-07-12
+
+- Warstwy są teraz pokazane jako wizualny stos z miniaturami zawartości.
+- Nad siatką dodano duże przełączniki „Niżej” i „Wyżej” oraz nazwę aktywnego plastra.
+- „Dodaj nad” wstawia warstwę bezpośrednio nad aktywną; zajęte wyższe warstwy są bezpiecznie przesuwane.
+- `Page Up` i `Page Down` przełączają wysokość bez odrywania ręki od narzędzi.
+
 ## 0.4.0 — 2026-07-12
 
 - Rozbudowany podgląd 3D: pełna orbita kamery, przesuwanie, zoom i siatka podłoża.

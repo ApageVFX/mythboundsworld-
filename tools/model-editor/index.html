@@ -66,17 +66,25 @@
     .layer-panel { display:flex; flex-direction:column; gap:7px; }
     .layer-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
     .layer-list { display:flex; flex-direction:column; gap:5px; max-height:245px; overflow:auto; padding-right:2px; }
-    .layer-item { display:grid; grid-template-columns:30px 30px minmax(0,1fr) 30px; align-items:center; gap:4px; padding:4px; border:1px solid var(--line); border-radius:9px; background:#12191d; }
-    .layer-item.active { border-color:var(--accent); background:#1e2c22; box-shadow:inset 3px 0 var(--accent); }
+    .layer-item { position:relative; display:grid; grid-template-columns:48px minmax(0,1fr) 30px; grid-template-rows:auto auto; align-items:center; gap:2px 7px; padding:6px; border:1px solid var(--line); border-radius:10px; background:#12191d; cursor:pointer; }
+    .layer-item::after { content:''; position:absolute; left:22px; bottom:-7px; width:2px; height:7px; background:var(--line); }
+    .layer-item:last-child::after { display:none; }
+    .layer-item.active { border-color:var(--accent); background:#1e2c22; box-shadow:inset 3px 0 var(--accent),0 0 0 1px rgba(119,211,107,.12); }
     .layer-item.hidden { opacity:.58; }
     .layer-item button { padding:4px; min-width:28px; border:0; background:transparent; }
-    .layer-name { min-width:0; padding:5px 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; border-radius:6px; }
+    .layer-thumb { grid-row:1 / 3; width:48px; height:48px; border:1px solid #39484f; border-radius:7px; background:#0a0f11; image-rendering:pixelated; }
+    .layer-name { min-width:0; padding:2px 3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; border-radius:6px; font-weight:650; }
     .layer-name:hover { background:rgba(255,255,255,.06); }
-    .layer-y { color:var(--muted); font:11px/1 ui-monospace,Consolas,monospace; text-align:center; }
+    .layer-details { min-width:0; padding:0 3px; color:var(--muted); font-size:11px; }
+    .layer-toggles { grid-column:3; grid-row:1 / 3; display:flex; flex-direction:column; gap:1px; }
+    .layer-y { color:var(--accent-2); font:700 11px/1 ui-monospace,Consolas,monospace; }
     .layer-empty { padding:12px; color:var(--muted); text-align:center; border:1px dashed var(--line); border-radius:9px; }
     .locked-note { color:#ffd587; }
     .axis-legend { position:absolute; left:10px; top:10px; display:flex; gap:7px; padding:5px 8px; border-radius:7px; background:rgba(10,14,16,.72); font:11px ui-monospace,Consolas,monospace; pointer-events:none; }
     .axis-x { color:#ff7e78; } .axis-y { color:#82df79; } .axis-z { color:#70b8ff; }
+    .slice-nav { display:flex; align-items:center; gap:7px; }
+    .slice-nav button { padding:5px 9px; }
+    .slice-label { min-width:150px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#151d21; text-align:center; font-weight:700; }
     footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:7px 16px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); font-size:12px; }
     .status-ok { color:var(--accent-2); }
     .toast { position:fixed; right:18px; bottom:44px; z-index:10; max-width:320px; padding:11px 14px; color:var(--text); background:#263239; border:1px solid #4a5c64; border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
@@ -141,7 +149,7 @@
       <div class="section layer-panel">
         <h2>Edytor warstw</h2>
         <div class="layer-actions">
-          <button id="addLayerBtn">＋ Nowa</button>
+          <button id="addLayerBtn">＋ Dodaj nad</button>
           <button id="duplicateLayerBtn">⧉ Duplikuj</button>
           <button id="renameLayerBtn">✎ Nazwij</button>
           <button id="deleteLayerBtn" class="danger">× Usuń</button>
@@ -161,7 +169,7 @@
     </aside>
 
     <section class="workspace">
-      <div class="workspace-title"><h1>Edycja warstwy</h1><span class="hint">LPM: rysuj · PPM: usuwaj · kółko: warstwa</span></div>
+      <div class="workspace-title"><div class="slice-nav"><button id="layerDownBtn" title="Warstwa niżej">▼ Niżej</button><div id="currentLayerLabel" class="slice-label">Warstwa 0 · Y=0</div><button id="layerUpBtn" title="Warstwa wyżej">Wyżej ▲</button></div><span class="hint">LPM: rysuj · PPM: usuwaj · kółko: warstwa</span></div>
       <div class="canvas-wrap"><canvas id="gridCanvas" aria-label="Siatka edycji modelu"></canvas><div class="canvas-label">Widok z góry — osie X / Z</div></div>
     </section>
 
@@ -227,16 +235,26 @@
     for(const y of ys){
       const meta=ensureLayer(y),count=layerVoxelCount(y),item=document.createElement('div');
       item.className='layer-item'+(y===layer?' active':'')+(meta.visible?'':' hidden');
+      const thumb=document.createElement('canvas');thumb.className='layer-thumb';thumb.width=48;thumb.height=48;thumb.title=`Miniatura warstwy Y=${y}`;
+      const tctx=thumb.getContext('2d');tctx.fillStyle='#0a0f11';tctx.fillRect(0,0,48,48);const cell=46/gridSize;
+      for(const [k,c] of voxels){const [x,vy,z]=parseKey(k);if(vy!==y)continue;tctx.fillStyle=c;tctx.fillRect(1+x*cell,1+z*cell,Math.max(1,cell),Math.max(1,cell));}
+      tctx.strokeStyle=y===layer?'#77d36b':'#344249';tctx.strokeRect(.5,.5,47,47);
       const eye=document.createElement('button');eye.textContent=meta.visible?'◉':'○';eye.title=meta.visible?'Ukryj warstwę':'Pokaż warstwę';eye.onclick=e=>{e.stopPropagation();beginAction();meta.visible=!meta.visible;endAction();render();};
       const lock=document.createElement('button');lock.textContent=meta.locked?'🔒':'◇';lock.title=meta.locked?'Odblokuj warstwę':'Zablokuj warstwę';lock.onclick=e=>{e.stopPropagation();beginAction();meta.locked=!meta.locked;endAction();render();};
-      const name=document.createElement('div');name.className='layer-name';name.textContent=`${meta.name} (${count})`;name.title='Kliknij, aby wybrać · kliknij dwa razy, aby zmienić nazwę';name.ondblclick=e=>{e.stopPropagation();renameLayer(y);};
-      const ypos=document.createElement('div');ypos.className='layer-y';ypos.textContent=`Y${y}`;
-      item.append(eye,lock,name,ypos);item.onclick=()=>setLayer(y);list.appendChild(item);
+      const name=document.createElement('div');name.className='layer-name';name.textContent=meta.name;name.title='Kliknij, aby wybrać · kliknij dwa razy, aby zmienić nazwę';name.ondblclick=e=>{e.stopPropagation();renameLayer(y);};
+      const details=document.createElement('div');details.className='layer-details';details.innerHTML=`<span class="layer-y">Y=${y}</span> · ${count} ${count===1?'voxel':'voxeli'}`;
+      const toggles=document.createElement('div');toggles.className='layer-toggles';toggles.append(eye,lock);
+      item.append(thumb,name,details,toggles);item.onclick=()=>setLayer(y);list.appendChild(item);
     }
-    const current=ensureLayer(layer);$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':'';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
+    const current=ensureLayer(layer);$('#currentLayerLabel').textContent=`${current.name} · Y=${layer}`;$('#layerDownBtn').disabled=layer<=0;$('#layerUpBtn').disabled=layer>=maxY-1;$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':'Miniatury pokazują model jako stos poziomych plastrów.';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
   };
   const renameLayer = (y=layer) => {const meta=ensureLayer(y),name=prompt('Nazwa warstwy:',meta.name);if(name&&name.trim()&&name.trim()!==meta.name){beginAction();meta.name=name.trim().slice(0,40);endAction();render();}};
   const nextFreeLayer = () => {const occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);for(let y=0;y<maxY;y++)if(!occupied.has(y))return y;return -1;};
+  const insertAbove = duplicate => {
+    const target=layer+1,occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);if(target>=maxY){announce('To już najwyższa warstwa');return;}
+    if(occupied.has(target)){const highest=Math.max(...occupied);if(highest>=maxY-1){announce('Brak miejsca na nową warstwę');return;}beginAction();for(const [k,c] of [...voxels.entries()].sort((a,b)=>parseKey(b[0])[1]-parseKey(a[0])[1])){const [x,y,z]=parseKey(k);if(y>=target){voxels.delete(k);voxels.set(key(x,y+1,z),c);}}for(const [y,meta] of [...layerMeta.entries()].sort((a,b)=>b[0]-a[0]))if(y>=target){layerMeta.delete(y);layerMeta.set(y+1,meta);}}else beginAction();
+    const sourceY=layer,source=ensureLayer(sourceY);layerMeta.set(target,{name:duplicate?`${source.name} — kopia`:`Warstwa ${target}`,visible:true,locked:false});if(duplicate)for(const [k,c] of [...voxels.entries()]){const [x,y,z]=parseKey(k);if(y===sourceY)voxels.set(key(x,target,z),c);}layer=target;endAction();render();announce(duplicate?'Dodano kopię nad aktywną warstwą':'Dodano pustą warstwę nad aktywną');
+  };
   const gridMetrics = () => { const {w,h}=resizeCanvas(gridCanvas,gctx), pad=24, cell=Math.max(6,Math.floor(Math.min(w-pad*2,h-pad*2)/gridSize)), ox=(w-cell*gridSize)/2, oy=(h-cell*gridSize)/2; return {w,h,cell,ox,oy}; };
   const cellAt = e => { const r=gridCanvas.getBoundingClientRect(), m=gridMetrics(), x=Math.floor((e.clientX-r.left-m.ox)/m.cell), z=Math.floor((e.clientY-r.top-m.oy)/m.cell); return x>=0&&z>=0&&x<gridSize&&z<gridSize?{x,z}:null; };
   const renderGrid = () => {
@@ -335,8 +353,9 @@
   $('#ghostCheck').onchange=renderGrid; $('#symXCheck').onchange=renderGrid; $('#symZCheck').onchange=renderGrid;
   $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
   $('#clearLayerBtn').onclick=()=>{if(ensureLayer(layer).locked){announce('Najpierw odblokuj warstwę');return;}beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
-  $('#addLayerBtn').onclick=()=>{const y=nextFreeLayer();if(y<0){announce('Brak wolnych warstw');return;}beginAction();layerMeta.set(y,{name:`Warstwa ${y}`,visible:true,locked:false});layer=y;endAction();render();announce(`Dodano warstwę Y=${y}`);};
-  $('#duplicateLayerBtn').onclick=()=>{const y=nextFreeLayer();if(y<0){announce('Brak wolnych warstw');return;}beginAction();const source=ensureLayer(layer);layerMeta.set(y,{name:`${source.name} — kopia`,visible:true,locked:false});for(const [k,c] of [...voxels.entries()]){const [x,vy,z]=parseKey(k);if(vy===layer)voxels.set(key(x,y,z),c);}layer=y;endAction();render();announce(`Zduplikowano warstwę do Y=${y}`);};
+  $('#addLayerBtn').onclick=()=>insertAbove(false);
+  $('#duplicateLayerBtn').onclick=()=>insertAbove(true);
+  $('#layerDownBtn').onclick=()=>setLayer(layer-1);$('#layerUpBtn').onclick=()=>setLayer(layer+1);
   $('#renameLayerBtn').onclick=()=>renameLayer();
   $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${ensureLayer(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);ensureLayer(layer);endAction();render();announce('Warstwa została usunięta');};
   $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);layer=0;endAction();render();announce('Utworzono pusty model');};
@@ -351,7 +370,7 @@
   gridCanvas.addEventListener('wheel',e=>{e.preventDefault();setLayer(layer+(e.deltaY<0?1:-1));},{passive:false});
   previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
-  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
+  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();setLayer(layer+1);}else if(e.key==='PageDown'){e.preventDefault();setLayer(layer-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
   new ResizeObserver(render).observe(document.querySelector('main'));
   renderSwatches();
   try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);}} catch {}
