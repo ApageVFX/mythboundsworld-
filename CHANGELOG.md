@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Lekka aplikacja Windows `KostkaForge.exe` oparta o Neutralinojs/WebView2.
+- Pojedynczy plik wykonywalny z osadzonym centrum i modelerem.
 - Pełna dokumentacja projektu i instrukcje dla agentów AI.
 - Tracker Excel z dashboardem, roadmapą i tabelami systemów.
 
@@ -22,4 +24,3 @@
 - Walidacja i eksport.
 - Schemat JSON.
 - Pierwsza wersja addonu Godota.
-

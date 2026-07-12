@@ -39,9 +39,19 @@ Nie jest jeszcze gotowe:
 
 ## Uruchomienie narzędzi
 
+### Aplikacja Windows
+
+Najprościej uruchomić gotowy `KostkaForge.exe` znajdujący się obok katalogu repozytorium w folderze `outputs`. Jest to pojedynczy, przenośny plik około 2 MB. Otwiera własne okno aplikacji i korzysta z zainstalowanego Microsoft Edge WebView2; nie otwiera karty zwykłej przeglądarki.
+
+Program nie jest podpisany certyfikatem wydawcy, więc Windows SmartScreen może przy pierwszym uruchomieniu pokazać ostrzeżenie. Plik został zbudowany lokalnie z tego repozytorium.
+
+Źródła i instrukcja ponownego builda znajdują się w `desktop/` oraz `scripts/build_desktop.ps1`.
+
 ### Centrum danych
 
 Otwórz `index.html` w Edge albo Chrome. Nie trzeba uruchamiać serwera.
+
+Ta metoda pozostaje awaryjną wersją developerską. Do codziennego użycia wybierz EXE.
 
 1. Kliknij **Projekt przykładowy**.
 2. Przejdź do wybranej kategorii w menu bocznym.
@@ -78,6 +88,7 @@ KostkaForge/
 ├─ AI_CONTEXT.md                      kompletne przekazanie kontekstu
 ├─ CONTRIBUTING.md                    zasady zmian i commitów
 ├─ CHANGELOG.md                       historia wersji
+├─ desktop/                           konfiguracja i ikona aplikacji Windows
 ├─ docs/
 │  ├─ INDEX.md                        indeks dokumentacji
 │  ├─ GAME_DESIGN.md                  wizja i pętla gry
@@ -92,7 +103,9 @@ KostkaForge/
 │  └─ GLOSSARY.md                     słownik pojęć
 ├─ godot/addons/kostka_forge/         plugin i runtime loader
 ├─ schemas/project.schema.json        schemat projektu
-├─ scripts/build_tracker.mjs          generator trackera Excel
+├─ scripts/
+│  ├─ build_tracker.mjs               generator trackera Excel
+│  └─ build_desktop.ps1               generator aplikacji Windows
 ├─ tracking/KostkaForge_Tracker.xlsx  bieżący tracker
 └─ tools/model-editor/index.html      edytor modeli
 ```

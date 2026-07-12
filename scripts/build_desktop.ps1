@@ -1,0 +1,32 @@
+param(
+    [string]$NeuCommand = "neu"
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
+$BuildRoot = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot "work-desktop"))
+if (-not $BuildRoot.StartsWith($RepoRoot + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "Unsafe build path: $BuildRoot"
+}
+$Resources = Join-Path $BuildRoot "resources"
+
+if (Test-Path -LiteralPath $BuildRoot) {
+    Remove-Item -LiteralPath $BuildRoot -Recurse -Force
+}
+
+New-Item -ItemType Directory -Force (Join-Path $Resources "tools/model-editor"), (Join-Path $Resources "icons") | Out-Null
+Copy-Item -LiteralPath (Join-Path $RepoRoot "index.html") -Destination (Join-Path $Resources "index.html")
+Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/model-editor/index.html") -Destination (Join-Path $Resources "tools/model-editor/index.html")
+Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/appIcon.png") -Destination (Join-Path $Resources "icons/appIcon.png")
+Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/neutralino.config.json") -Destination (Join-Path $BuildRoot "neutralino.config.json")
+
+Push-Location $BuildRoot
+try {
+    & $NeuCommand build --release --embed-resources
+    if ($LASTEXITCODE -ne 0) { throw "Neutralino build failed with exit code $LASTEXITCODE" }
+}
+finally {
+    Pop-Location
+}
+
+Write-Host "Desktop build created in $BuildRoot/dist"

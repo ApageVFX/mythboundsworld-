@@ -17,6 +17,7 @@
 | [GLOSSARY](GLOSSARY.md) | Słownik skrótów i terminów |
 | [CONTRIBUTING](../CONTRIBUTING.md) | Workflow zmian, review i commitów |
 | [CHANGELOG](../CHANGELOG.md) | Historia wersji repo |
+| [Desktop build](../desktop/README.md) | Budowanie pojedynczego EXE Windows |
 
 ## Źródła prawdy
 
@@ -28,4 +29,3 @@
 - Plan kolejności: `ROADMAP.md`.
 
 W razie sprzeczności najpierw sprawdź działający kod, potem schemat i decyzje. Dokumentację należy poprawić w tym samym commicie.
-

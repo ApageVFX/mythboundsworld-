@@ -10,6 +10,7 @@ Kostka Forge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorski
 - Gałąź `main`.
 - Brak remote i brak publikacji.
 - Narzędzia webowe działają lokalnie.
+- Gotowa aplikacja Windows jest budowana jako pojedynczy `KostkaForge.exe` przez Neutralinojs 6.8.0 i systemowy WebView2.
 - Godot nie jest zainstalowany; kod GDScript nie przeszedł jeszcze testu w silniku.
 - Tracker Excel istnieje w `tracking/`.
 
@@ -24,6 +25,15 @@ Kostka Forge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorski
 - Starter o spójnych powiązaniach.
 - Generator promptu dla AI.
 - Generator postaci.
+
+### Desktop
+
+- własne okno Windows;
+- pojedynczy EXE około 2 MB;
+- zasoby centrum i modelera osadzone w pliku;
+- stały port 59321 dla trwałego localStorage;
+- bez bundlowania Chromium;
+- niepodpisany cyfrowo — możliwe ostrzeżenie SmartScreen.
 
 ### Modeler
 
@@ -146,4 +156,3 @@ Gracz uruchamia grę, wybiera Człowieka male/female i klasę Warrior, porusza s
 - `docs/ROADMAP.md` — aktualny etap;
 - `docs/DECISIONS.md` — ustalenia;
 - właściwy dokument tematyczny.
-

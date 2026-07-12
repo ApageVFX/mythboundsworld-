@@ -23,6 +23,7 @@ Budujemy lekkie, voxelowe action RPG 3D w Godot 4, działające na Intel UHD 620
 - Minimalny cel sprzętowy: i5-8365U, 16 GB RAM, Intel UHD 620.
 - Rozdzielczość testowa UI: 1366×768.
 - Narzędzia przeglądarkowe muszą działać przez `file://` bez serwera i CDN.
+- Desktop build używa Neutralinojs i systemowego WebView2; nie migruj do Electrona bez wyraźnej zgody i uzasadnienia rozmiaru.
 - Dane gry używają formatu `kostka-forge-project`.
 - ID: wyłącznie małe litery, cyfry i podkreślenia.
 - Modele: voxelowe, własne, eksport OBJ + MTL.
@@ -67,6 +68,8 @@ Dodając typ lub pole, zaktualizuj równocześnie:
 - Każda operacja destrukcyjna wymaga potwierdzenia.
 - Nowe funkcje muszą działać myszą i mieć czytelną wskazówkę.
 - Modeler musi zachować import wcześniejszych plików JSON.
+- Aplikacja desktopowa musi osadzać zasoby i działać jako pojedynczy EXE.
+- Stały port desktopu `59321` zapewnia trwałość localStorage; zmiana portu wymaga migracji lub jasnego ostrzeżenia.
 - Nie zmieniaj osi modelu bez migracji i dokumentacji.
 
 ## Zasady Godota
@@ -102,6 +105,8 @@ Narzędzia:
 - generator postaci ma 5 ras i 7 klas;
 - pędzel zmienia kolor istniejącego voxela w JSON;
 - eksport tworzy oczekiwane pliki.
+- EXE uruchamia centrum i modeler bez błędów runtime;
+- zamknięcie aplikacji zwalnia port 59321.
 
 Godot — po instalacji:
 
@@ -146,4 +151,3 @@ W podsumowaniu podaj:
 - zmienione pliki;
 - commit;
 - najbezpieczniejszy kolejny krok.
-
