@@ -101,7 +101,8 @@
           <button id="placeTool" class="active" data-tool="place">✚ Dodaj <span class="kbd">1</span></button>
           <button id="eraseTool" data-tool="erase">⌫ Usuń <span class="kbd">2</span></button>
           <button id="pickTool" data-tool="pick">● Pobierz <span class="kbd">3</span></button>
-          <button id="fillTool" data-tool="fill">▦ Wypełnij <span class="kbd">4</span></button>
+          <button id="paintTool" data-tool="paint">✎ Maluj <span class="kbd">4</span></button>
+          <button id="fillTool" data-tool="fill">▦ Wypełnij <span class="kbd">5</span></button>
         </div>
         <div class="row" style="margin-top:7px">
           <button id="undoBtn" title="Ctrl+Z">↶ Cofnij</button>
@@ -222,6 +223,7 @@
   const applyAt = (x,z,overrideTool=tool) => {
     if(overrideTool==='pick'){const c=voxels.get(key(x,layer,z));if(c){selectedColor=c;$('#colorInput').value=c;renderSwatches();announce(`Pobrano kolor ${c}`);}return;}
     if(overrideTool==='fill'){for(let ix=0;ix<gridSize;ix++)for(let iz=0;iz<gridSize;iz++)voxels.set(key(ix,layer,iz),selectedColor);return;}
+    if(overrideTool==='paint'){for(const [tx,tz] of targetsFor(x,z))if(voxels.has(key(tx,layer,tz)))voxels.set(key(tx,layer,tz),selectedColor);return;}
     for(const [tx,tz] of targetsFor(x,z)){if(overrideTool==='erase')voxels.delete(key(tx,layer,tz));else voxels.set(key(tx,layer,tz),selectedColor);}
   };
   const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render();if(tool==='pick'||tool==='fill'){drawing=false;endAction();}};
@@ -276,7 +278,7 @@
   gridCanvas.addEventListener('wheel',e=>{e.preventDefault();layer=Math.max(0,Math.min(maxY-1,layer+(e.deltaY<0?1:-1)));render();},{passive:false});
   previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,yaw};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(previewDrag){yaw=previewDrag.yaw+(e.clientX-previewDrag.x)*.012;renderPreview();}});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
-  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4'].includes(e.key))setTool(['place','erase','pick','fill'][Number(e.key)-1]);});
+  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
   new ResizeObserver(render).observe(document.querySelector('main'));
   renderSwatches();
   try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);}} catch {}

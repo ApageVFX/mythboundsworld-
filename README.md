@@ -13,7 +13,9 @@ Edytor modeli znajduje się w `tools/model-editor/index.html`. Eksportuje parę 
 
 ## Co zawiera zestaw
 
-- edytor modeli voxelowych z podglądem 3D;
+- edytor modeli voxelowych z podglądem 3D i pędzlem malowania istniejących voxeli;
+- pięć przykładowych ras z wariantami male/female i unikalnymi pasywkami;
+- klasy, specjalizacje, niewielkie drzewka talentów i generator postaci;
 - edytory ras, traitów, umiejętności i zestawów animacji;
 - edytory przedmiotów, stworzeń, biomów, tabel łupów, receptur i questów;
 - ustawienia świata dobrane do słabszego sprzętu;
@@ -30,9 +32,10 @@ Edytor modeli znajduje się w `tools/model-editor/index.html`. Eksportuje parę 
 4. Wyeksportowany plik nazwij `kostka_forge_game_data.json` i umieść w `data`.
 5. Dane będą dostępne przez autoload `KostkaDB`, np. `KostkaDB.get_entry("races", "czlowiek")`.
 
+Gotową konfigurację postaci można policzyć przez `KostkaDB.build_character("elf", "female", "mage", "mage_pyromancer", 20)`.
+
 Modele OBJ i MTL trzymaj razem w tym samym folderze, np. `models/human.obj` i `models/human.mtl`.
 
 ## Repozytorium
 
 Ten katalog jest lokalnym repozytorium Git na gałęzi `main`. Nie ma skonfigurowanego zdalnego repozytorium i nic nie jest publikowane w internecie.
-
