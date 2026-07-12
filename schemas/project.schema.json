@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://local.kostka-forge/project.schema.json",
-  "title": "Kostka Forge Project",
+  "title": "CubeForge Project",
   "type": "object",
   "required": ["format", "version", "meta", "settings", "assets", "data"],
   "properties": {

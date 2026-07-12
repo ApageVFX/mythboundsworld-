@@ -22,7 +22,7 @@
 ## Źródła prawdy
 
 - Kod i działanie narzędzi: pliki HTML oraz GDScript.
-- Dane runtime gry: eksport `kostka_forge_game_data.json`.
+- Dane runtime gry: eksport `cubeforge_game_data.json`.
 - Schemat: `schemas/project.schema.json`.
 - Status produkcji: tracker Excel.
 - Decyzje: `DECISIONS.md`.

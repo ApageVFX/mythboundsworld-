@@ -2,10 +2,10 @@
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "pl.kostkaforge.studio",
   "version": "0.3.0",
-  "applicationName": "Kostka Forge",
-  "author": "Kostka Forge",
+  "applicationName": "CubeForge",
+  "author": "CubeForge",
   "description": "Narzędzia do tworzenia voxelowej gry RPG",
-  "copyright": "Copyright 2026 Kostka Forge",
+  "copyright": "Copyright 2026 CubeForge",
   "applicationIcon": "resources/icons/appIcon.png",
   "defaultMode": "window",
   "port": 59321,
@@ -17,7 +17,7 @@
   "logging": { "enabled": false, "writeToLogFile": false },
   "modes": {
     "window": {
-      "title": "Kostka Forge",
+      "title": "CubeForge",
       "width": 1280,
       "height": 720,
       "minWidth": 900,
@@ -35,7 +35,7 @@
     }
   },
   "cli": {
-    "binaryName": "KostkaForge",
+    "binaryName": "CubeForge",
     "resourcesPath": "/resources/",
     "extensionsPath": "/extensions/",
     "clientLibrary": "/resources/js/neutralino.js",

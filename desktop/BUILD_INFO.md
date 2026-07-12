@@ -1,4 +1,4 @@
-# Build information — Kostka Forge Desktop 0.3.0
+# Build information — CubeForge Desktop 0.3.0
 
 - Platform: Windows x64
 - Output: single embedded-resource executable
@@ -8,7 +8,7 @@
 - Application ID: `pl.kostkaforge.studio`
 - Local port: `59321`
 - Executable size: approximately 1.95 MB
-- SHA-256: `28DC584BA711E64816DDE5D3CD4FBD2A3F4BFBE2C030B2DB20B49B85BDB295CE`
+- SHA-256: `F64BA9245A7F571E134EA2AFFEA88ADB1D643078442F1A08289025CD79C1CD36`
 - Code signature: none
 
 ## Verification

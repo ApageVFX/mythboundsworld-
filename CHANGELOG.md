@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Lekka aplikacja Windows `KostkaForge.exe` oparta o Neutralinojs/WebView2.
+- Rebranding całej warstwy użytkowej z dawnej nazwy na `CubeForge` i `CubeForge Modeler`.
+- Nowe nazwy artefaktów: `CubeForge.exe`, `CubeForge_Tracker.xlsx`, `cubeforge_game_data.json` i `model.cubeforge.json`.
+- Lekka aplikacja Windows `CubeForge.exe` oparta o Neutralinojs/WebView2.
 - Pojedynczy plik wykonywalny z osadzonym centrum i modelerem.
 - Pełna dokumentacja projektu i instrukcje dla agentów AI.
 - Tracker Excel z dashboardem, roadmapą i tabelami systemów.

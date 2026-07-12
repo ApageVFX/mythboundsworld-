@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kostka Studio — edytor modeli voxelowych</title>
+  <title>CubeForge Modeler — edytor modeli voxelowych</title>
   <style>
     :root {
       color-scheme: dark;
@@ -83,9 +83,9 @@
 <body>
 <div class="app">
   <header>
-    <div class="brand"><div class="logo">K</div><div><strong>Kostka Studio</strong><small>lekki edytor modeli voxelowych</small></div></div>
+    <div class="brand"><div class="logo">C</div><div><strong>CubeForge Modeler</strong><small>lekki edytor modeli voxelowych</small></div></div>
     <div class="header-actions">
-      <button id="forgeBtn">← Kostka Forge</button>
+      <button id="forgeBtn">← CubeForge</button>
       <button id="newBtn">Nowy</button>
       <button id="saveBtn">Zapisz JSON</button>
       <button id="openBtn">Otwórz</button>
@@ -231,13 +231,13 @@
   const pointerUp = () => {if(drawing){drawing=false;endAction();}};
   const setTool = t => {tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
-  const saveJSON = () => download('model.kostka.json',JSON.stringify({format:'kostka-studio',version:1,gridSize,maxY,voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))},null,2),'application/json');
+  const saveJSON = () => download('model.cubeforge.json',JSON.stringify({format:'kostka-studio',version:1,gridSize,maxY,voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))},null,2),'application/json');
   const exportOBJ = () => {
     if(!voxels.size){announce('Model jest pusty');return;}
-    const colors=[...new Set(voxels.values())], names=new Map(colors.map((c,i)=>[c,`kolor_${i+1}`]));let obj='# Kostka Studio OBJ\nmtllib model.mtl\n',vi=1;
+    const colors=[...new Set(voxels.values())], names=new Map(colors.map((c,i)=>[c,`kolor_${i+1}`]));let obj='# CubeForge Modeler OBJ\nmtllib model.mtl\n',vi=1;
     const faces=[{n:[1,0,0],v:[[1,0,0],[1,0,1],[1,1,1],[1,1,0]]},{n:[-1,0,0],v:[[0,0,1],[0,0,0],[0,1,0],[0,1,1]]},{n:[0,1,0],v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]},{n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]},{n:[0,0,1],v:[[1,0,1],[0,0,1],[0,1,1],[1,1,1]]},{n:[0,0,-1],v:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]]}];
     for(const [k,c] of voxels){const [x,y,z]=parseKey(k);obj+=`o voxel_${x}_${y}_${z}\nusemtl ${names.get(c)}\n`;for(const f of faces){if(voxels.has(key(x+f.n[0],y+f.n[1],z+f.n[2])))continue;for(const v of f.v)obj+=`v ${x+v[0]} ${y+v[1]} ${z+v[2]}\n`;obj+=`f ${vi} ${vi+1} ${vi+2} ${vi+3}\n`;vi+=4;}}
-    let mtl='# Kostka Studio materials\n';for(const c of colors){const n=parseInt(c.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;mtl+=`newmtl ${names.get(c)}\nKd ${r.toFixed(4)} ${g.toFixed(4)} ${b.toFixed(4)}\nKa ${(r*.25).toFixed(4)} ${(g*.25).toFixed(4)} ${(b*.25).toFixed(4)}\nNs 8\n\n`;}
+    let mtl='# CubeForge Modeler materials\n';for(const c of colors){const n=parseInt(c.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;mtl+=`newmtl ${names.get(c)}\nKd ${r.toFixed(4)} ${g.toFixed(4)} ${b.toFixed(4)}\nKa ${(r*.25).toFixed(4)} ${(g*.25).toFixed(4)} ${(b*.25).toFixed(4)}\nNs 8\n\n`;}
     download('model.obj',obj);setTimeout(()=>download('model.mtl',mtl),180);announce('Wyeksportowano model.obj i model.mtl');
   };
   const loadData = data => {

@@ -1,7 +1,8 @@
 extends Node
 
-## Runtime database for data exported by Kostka Forge.
-const DEFAULT_DATA_PATH := "res://data/kostka_forge_game_data.json"
+## Runtime database for data exported by CubeForge.
+const DEFAULT_DATA_PATH := "res://data/cubeforge_game_data.json"
+const LEGACY_DATA_PATH := "res://data/kostka_forge_game_data.json"
 
 var project: Dictionary = {}
 var indexes: Dictionary = {}
@@ -10,8 +11,10 @@ var last_error: String = ""
 func _ready() -> void:
 	if FileAccess.file_exists(DEFAULT_DATA_PATH):
 		load_database(DEFAULT_DATA_PATH)
+	elif FileAccess.file_exists(LEGACY_DATA_PATH):
+		load_database(LEGACY_DATA_PATH)
 	else:
-		push_warning("Kostka Forge: brak pliku %s" % DEFAULT_DATA_PATH)
+		push_warning("CubeForge: brak pliku %s (obsługiwany jest też stary %s)" % [DEFAULT_DATA_PATH, LEGACY_DATA_PATH])
 
 func load_database(path: String = DEFAULT_DATA_PATH) -> bool:
 	last_error = ""
@@ -27,7 +30,7 @@ func load_database(path: String = DEFAULT_DATA_PATH) -> bool:
 		return _fail("Nieobsługiwany format danych.")
 	project = parsed
 	_build_indexes()
-	print("Kostka Forge: wczytano %d typów danych." % indexes.size())
+	print("CubeForge: wczytano %d typów danych." % indexes.size())
 	return true
 
 func _build_indexes() -> void:
@@ -65,7 +68,7 @@ func apply_traits(base_stats: Dictionary, trait_ids: Array[String]) -> Dictionar
 	for trait_id in trait_ids:
 		var trait := get_entry("traits", trait_id)
 		if trait.is_empty():
-			push_warning("Kostka Forge: brak traitu %s" % trait_id)
+			push_warning("CubeForge: brak traitu %s" % trait_id)
 			continue
 		var stat: String = str(trait.get("stat", ""))
 		var value: float = float(trait.get("value", 0.0))
@@ -175,5 +178,5 @@ func _parse_loot_entries(text: String) -> Array[Dictionary]:
 
 func _fail(message: String) -> bool:
 	last_error = message
-	push_error("Kostka Forge: %s" % message)
+	push_error("CubeForge: %s" % message)
 	return false

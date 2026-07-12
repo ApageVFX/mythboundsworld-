@@ -1,4 +1,4 @@
-# Roadmap Kostka Forge
+# Roadmap CubeForge
 
 Statusy: `Planowane`, `W toku`, `Zablokowane`, `Gotowe`.
 

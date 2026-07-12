@@ -1,4 +1,4 @@
-# AGENTS.md — trwałe zasady Kostka Forge
+# AGENTS.md — trwałe zasady CubeForge
 
 Ten plik jest instrukcją dla Codexa i innych agentów programistycznych pracujących w repozytorium.
 

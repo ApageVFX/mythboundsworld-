@@ -1,6 +1,6 @@
 # Desktop build
 
-Kostka Forge Desktop używa Neutralinojs i systemowego Microsoft Edge WebView2. Nie bundluje pełnego Chromium, dlatego jest znacznie mniejszy od aplikacji Electron.
+CubeForge Desktop używa Neutralinojs i systemowego Microsoft Edge WebView2. Nie bundluje pełnego Chromium, dlatego jest znacznie mniejszy od aplikacji Electron.
 
 ## Wymagania builda
 
@@ -26,3 +26,4 @@ Aplikacja używa stałego lokalnego portu `59321`, dzięki czemu localStorage ma
 
 Eksport JSON/OBJ nadal jest zalecaną kopią zapasową.
 
+Wewnętrzny `applicationId` oraz identyfikatory starszego formatu zachowują dawną wartość wyłącznie dla kompatybilności zapisów. Widoczna nazwa produktu to CubeForge.

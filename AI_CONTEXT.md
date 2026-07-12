@@ -1,8 +1,8 @@
-# AI_CONTEXT — przekazanie projektu Kostka Forge
+# AI_CONTEXT — przekazanie projektu CubeForge
 
 ## Jednozdaniowy opis
 
-Kostka Forge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim edytorem modeli, data-driven systemem postaci i celem działania na Intel UHD 620.
+CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim edytorem modeli, data-driven systemem postaci i celem działania na Intel UHD 620.
 
 ## Stan repozytorium
 
@@ -10,7 +10,7 @@ Kostka Forge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorski
 - Gałąź `main`.
 - Brak remote i brak publikacji.
 - Narzędzia webowe działają lokalnie.
-- Gotowa aplikacja Windows jest budowana jako pojedynczy `KostkaForge.exe` przez Neutralinojs 6.8.0 i systemowy WebView2.
+- Gotowa aplikacja Windows jest budowana jako pojedynczy `CubeForge.exe` przez Neutralinojs 6.8.0 i systemowy WebView2.
 - Godot nie jest zainstalowany; kod GDScript nie przeszedł jeszcze testu w silniku.
 - Tracker Excel istnieje w `tracking/`.
 

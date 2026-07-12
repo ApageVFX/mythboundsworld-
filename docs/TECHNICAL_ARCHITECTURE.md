@@ -92,7 +92,7 @@ game/
 ├─ project.godot
 ├─ addons/kostka_forge/
 ├─ data/
-│  └─ kostka_forge_game_data.json
+│  └─ cubeforge_game_data.json
 ├─ assets/
 │  ├─ models/
 │  ├─ materials/
@@ -166,7 +166,7 @@ Unikaj globalnego event busa dla wszystkiego. Autoload może agregować tylko zd
 
 Oddziel:
 
-- definicje statyczne z Kostka Forge;
+- definicje statyczne z CubeForge;
 - stan postaci;
 - różnice świata;
 - ustawienia użytkownika.

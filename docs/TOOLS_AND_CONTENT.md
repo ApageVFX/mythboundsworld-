@@ -1,6 +1,6 @@
 # Narzędzia i pipeline zawartości
 
-## Centrum Kostka Forge
+## Centrum CubeForge
 
 Plik: `index.html`.
 

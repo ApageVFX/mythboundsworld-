@@ -1,4 +1,4 @@
-# Współpraca przy Kostka Forge
+# Współpraca przy CubeForge
 
 ## Workflow
 

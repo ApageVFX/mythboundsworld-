@@ -1,8 +1,8 @@
-# Game Design — Kostka Forge
+# Game Design — CubeForge
 
 ## Założenie
 
-Kostka Forge ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świecie. Gracz eksploruje, walczy, zbiera wyposażenie, rozwija klasę i wybiera specjalizację. Oprawa jest voxelowa, kolorowa i czytelna, ale projekt nie jest kopią konkretnej istniejącej gry.
+CubeForge ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świecie. Gracz eksploruje, walczy, zbiera wyposażenie, rozwija klasę i wybiera specjalizację. Oprawa jest voxelowa, kolorowa i czytelna, ale projekt nie jest kopią konkretnej istniejącej gry.
 
 ## Filary
 

@@ -1,4 +1,4 @@
-# Słownik danych Kostka Forge
+# Słownik danych CubeForge
 
 ## Projekt
 

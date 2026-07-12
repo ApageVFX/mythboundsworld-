@@ -1,6 +1,6 @@
-# Kostka Forge
+# CubeForge
 
-Kostka Forge jest lokalnym zestawem narzędzi i projektem gry action RPG 3D o voxelowej, kolorowej grafice. Docelowa gra ma oferować proceduralny świat, eksplorację, walkę, klasy, specjalizacje, rozwój postaci, przedmioty, crafting i proste questy. Projekt czerpie inspirację z dawnych voxelowych RPG, ale nie kopiuje ich nazw, kodu ani assetów.
+CubeForge jest lokalnym zestawem narzędzi i projektem gry action RPG 3D o voxelowej, kolorowej grafice. Docelowa gra ma oferować proceduralny świat, eksplorację, walkę, klasy, specjalizacje, rozwój postaci, przedmioty, crafting i proste questy. Projekt czerpie inspirację z dawnych voxelowych RPG, ale nie kopiuje ich nazw, kodu ani assetów.
 
 Projekt jest przygotowany z myślą o laptopie:
 
@@ -14,7 +14,7 @@ Projekt jest przygotowany z myślą o laptopie:
 
 Gotowe i przetestowane:
 
-- centrum danych Kostka Forge działające po dwukliku w przeglądarce;
+- centrum danych CubeForge działające po dwukliku w przeglądarce;
 - edytor modeli voxelowych z paletą, warstwami, symetrią, podglądem 3D i pędzlem malowania;
 - import i eksport modeli JSON oraz OBJ + MTL;
 - 5 przykładowych ras z wariantami male/female i pasywkami;
@@ -41,7 +41,7 @@ Nie jest jeszcze gotowe:
 
 ### Aplikacja Windows
 
-Najprościej uruchomić gotowy `KostkaForge.exe` znajdujący się obok katalogu repozytorium w folderze `outputs`. Jest to pojedynczy, przenośny plik około 2 MB. Otwiera własne okno aplikacji i korzysta z zainstalowanego Microsoft Edge WebView2; nie otwiera karty zwykłej przeglądarki.
+Najprościej uruchomić gotowy `CubeForge.exe` znajdujący się obok katalogu repozytorium w folderze `outputs`. Jest to pojedynczy, przenośny plik około 2 MB. Otwiera własne okno aplikacji i korzysta z zainstalowanego Microsoft Edge WebView2; nie otwiera karty zwykłej przeglądarki.
 
 Program nie jest podpisany certyfikatem wydawcy, więc Windows SmartScreen może przy pierwszym uruchomieniu pokazać ostrzeżenie. Plik został zbudowany lokalnie z tego repozytorium.
 
@@ -81,7 +81,7 @@ Zapis JSON zachowuje edytowalny model. Eksport OBJ + MTL służy do przeniesieni
 ## Struktura repozytorium
 
 ```text
-KostkaForge/
+CubeForge/
 ├─ index.html                         centrum danych
 ├─ README.md                          szybki start
 ├─ AGENTS.md                          trwałe zasady dla agentów AI
@@ -106,7 +106,7 @@ KostkaForge/
 ├─ scripts/
 │  ├─ build_tracker.mjs               generator trackera Excel
 │  └─ build_desktop.ps1               generator aplikacji Windows
-├─ tracking/KostkaForge_Tracker.xlsx  bieżący tracker
+├─ tracking/CubeForge_Tracker.xlsx  bieżący tracker
 └─ tools/model-editor/index.html      edytor modeli
 ```
 
@@ -115,9 +115,9 @@ KostkaForge/
 1. Zainstaluj Godot 4.x w wersji standardowej bez .NET.
 2. Utwórz projekt z rendererem **Compatibility**.
 3. Skopiuj `godot/addons/kostka_forge` do `addons/kostka_forge` projektu.
-4. Włącz **Kostka Forge Data Bridge** w ustawieniach pluginów.
+4. Włącz **CubeForge Data Bridge** w ustawieniach pluginów.
 5. Utwórz folder `res://data`.
-6. Eksport z centrum zapisz jako `res://data/kostka_forge_game_data.json`.
+6. Eksport z centrum zapisz jako `res://data/cubeforge_game_data.json`.
 7. Umieść modele i odpowiadające im MTL w `res://models`.
 
 Przykłady:
@@ -136,7 +136,7 @@ var character := KostkaDB.build_character(
 
 ## Tracker Excel
 
-`tracking/KostkaForge_Tracker.xlsx` zawiera:
+`tracking/CubeForge_Tracker.xlsx` zawiera:
 
 - dashboard projektu;
 - roadmapę z priorytetem, statusem, właścicielem i zależnościami;

@@ -22,7 +22,7 @@ Minimalny `project.godot` powinien mieć:
 
 1. Skopiuj `godot/addons/kostka_forge` do projektu.
 2. Włącz plugin.
-3. Skopiuj eksport centrum do `res://data/kostka_forge_game_data.json`.
+3. Skopiuj eksport centrum do `res://data/cubeforge_game_data.json`.
 4. Uruchom scenę testową.
 
 Scena testowa powinna wypisać:
