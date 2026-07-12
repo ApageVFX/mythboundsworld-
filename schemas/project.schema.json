@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.kostka-forge/project.schema.json",
+  "title": "Kostka Forge Project",
+  "type": "object",
+  "required": ["format", "version", "meta", "settings", "assets", "data"],
+  "properties": {
+    "format": { "const": "kostka-forge-project" },
+    "version": { "type": "integer", "minimum": 1 },
+    "meta": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "author": { "type": "string" },
+        "created": { "type": "string" },
+        "updated": { "type": "string" }
+      }
+    },
+    "settings": { "type": "object" },
+    "assets": {
+      "type": "object",
+      "properties": { "models": { "type": "array", "items": { "type": "string" } } }
+    },
+    "data": {
+      "type": "object",
+      "required": ["races", "traits", "abilities", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
+      "properties": {
+        "races": { "$ref": "#/$defs/entities" },
+        "traits": { "$ref": "#/$defs/entities" },
+        "abilities": { "$ref": "#/$defs/entities" },
+        "items": { "$ref": "#/$defs/entities" },
+        "creatures": { "$ref": "#/$defs/entities" },
+        "biomes": { "$ref": "#/$defs/entities" },
+        "loot_tables": { "$ref": "#/$defs/entities" },
+        "recipes": { "$ref": "#/$defs/entities" },
+        "quests": { "$ref": "#/$defs/entities" },
+        "animation_sets": { "$ref": "#/$defs/entities" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+      "additionalProperties": true
+    },
+    "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
+  }
+}
+

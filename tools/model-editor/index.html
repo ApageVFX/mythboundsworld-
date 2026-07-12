@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kostka Studio — edytor modeli voxelowych</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11171b;
+      --panel: #192126;
+      --panel-2: #202a30;
+      --line: #344249;
+      --text: #eef4f1;
+      --muted: #9dafaa;
+      --accent: #77d36b;
+      --accent-2: #b8f58f;
+      --danger: #ff746c;
+      --shadow: 0 14px 40px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, select { font: inherit; }
+    button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: .15s ease; }
+    button:hover { border-color: #607078; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.active, button.primary { color: #10200f; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    button.danger { color: #ffd8d5; }
+    button:disabled { opacity: .4; cursor: default; transform: none; }
+    input[type="number"], select { color: var(--text); background: #12191d; border: 1px solid var(--line); border-radius: 8px; padding: 7px; }
+    input[type="color"] { width: 43px; height: 35px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }
+    input[type="range"] { accent-color: var(--accent); }
+    .app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: rgba(25,33,38,.96); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { display:grid; place-items:center; width:34px; height:34px; border-radius:9px; color:#152014; background:linear-gradient(145deg,var(--accent-2),var(--accent)); font-size:19px; font-weight:900; box-shadow: 0 5px 18px rgba(119,211,107,.2); }
+    .brand strong { display:block; font-size:16px; letter-spacing:.2px; }
+    .brand small { color:var(--muted); }
+    .header-actions, .row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    main { min-height: 0; display:grid; grid-template-columns: 238px minmax(320px, 1fr) minmax(320px, 1fr); gap: 1px; background: var(--line); }
+    aside, .workspace { background:var(--bg); padding:14px; min-height:0; overflow:auto; }
+    aside { background:var(--panel); }
+    .section { margin-bottom:18px; }
+    .section h2 { margin:0 0 9px; color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    .tools { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .tools button { text-align:left; }
+    .swatches { display:grid; grid-template-columns:repeat(6, 1fr); gap:7px; }
+    .swatch { aspect-ratio:1; min-width:0; padding:0; border:2px solid transparent; border-radius:7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+    .swatch.active { border-color:white; outline:2px solid var(--accent); }
+    .control { display:grid; grid-template-columns:1fr auto; align-items:center; gap:9px; margin:8px 0; color:var(--muted); }
+    .control output { color:var(--text); min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
+    .control input[type="range"] { grid-column:1 / -1; width:100%; margin:0; }
+    .checkbox { display:flex; gap:8px; align-items:center; margin:7px 0; color:var(--muted); }
+    .workspace { display:flex; flex-direction:column; gap:9px; }
+    .workspace-title { display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:35px; }
+    .workspace-title h1 { font-size:14px; margin:0; }
+    .hint { color:var(--muted); font-size:12px; }
+    .canvas-wrap { position:relative; flex:1; min-height:430px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#0c1114; box-shadow:var(--shadow); }
+    canvas { display:block; width:100%; height:100%; touch-action:none; }
+    .canvas-label { position:absolute; left:10px; bottom:9px; padding:5px 8px; border-radius:7px; background:rgba(10,14,16,.75); color:var(--muted); pointer-events:none; font-size:11px; }
+    .preview-wrap { background: radial-gradient(circle at 50% 42%, #26363c 0, #12191d 65%, #0b1012 100%); }
+    .preview-actions { position:absolute; right:9px; top:9px; display:flex; gap:6px; }
+    .preview-actions button { padding:6px 9px; background:rgba(25,33,38,.82); }
+    footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:7px 16px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); font-size:12px; }
+    .status-ok { color:var(--accent-2); }
+    .toast { position:fixed; right:18px; bottom:44px; z-index:10; max-width:320px; padding:11px 14px; color:var(--text); background:#263239; border:1px solid #4a5c64; border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .kbd { padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:#cbd6d2; background:#151d21; }
+    @media (max-width: 1050px) {
+      main { grid-template-columns:220px 1fr; }
+      .preview-workspace { grid-column:1 / -1; min-height:500px; }
+    }
+    @media (max-width: 690px) {
+      header { align-items:flex-start; }
+      .brand small { display:none; }
+      main { display:block; }
+      aside { max-height:none; }
+      .canvas-wrap { min-height:390px; }
+      .workspace { min-height:460px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">K</div><div><strong>Kostka Studio</strong><small>lekki edytor modeli voxelowych</small></div></div>
+    <div class="header-actions">
+      <button id="forgeBtn">← Kostka Forge</button>
+      <button id="newBtn">Nowy</button>
+      <button id="saveBtn">Zapisz JSON</button>
+      <button id="openBtn">Otwórz</button>
+      <input id="fileInput" type="file" accept=".json,application/json" hidden>
+      <button id="exportBtn" class="primary">Eksportuj OBJ + MTL</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="section">
+        <h2>Narzędzia</h2>
+        <div class="tools">
+          <button id="placeTool" class="active" data-tool="place">✚ Dodaj <span class="kbd">1</span></button>
+          <button id="eraseTool" data-tool="erase">⌫ Usuń <span class="kbd">2</span></button>
+          <button id="pickTool" data-tool="pick">● Pobierz <span class="kbd">3</span></button>
+          <button id="fillTool" data-tool="fill">▦ Wypełnij <span class="kbd">4</span></button>
+        </div>
+        <div class="row" style="margin-top:7px">
+          <button id="undoBtn" title="Ctrl+Z">↶ Cofnij</button>
+          <button id="redoBtn" title="Ctrl+Y">↷ Ponów</button>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Kolor</h2>
+        <div id="swatches" class="swatches"></div>
+        <div class="row" style="margin-top:9px"><input id="colorInput" type="color" value="#66c95a"><button id="addColorBtn">Dodaj do palety</button></div>
+      </div>
+      <div class="section">
+        <h2>Warstwa i siatka</h2>
+        <div class="control"><label for="layerRange">Wysokość Y</label><output id="layerOut">0</output><input id="layerRange" type="range" min="0" max="31" value="0"></div>
+        <div class="control"><label for="gridSelect">Rozmiar X × Z</label><select id="gridSelect"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></div>
+        <label class="checkbox"><input id="ghostCheck" type="checkbox" checked> Pokaż niższą warstwę</label>
+        <label class="checkbox"><input id="symXCheck" type="checkbox"> Symetria osi X</label>
+        <label class="checkbox"><input id="symZCheck" type="checkbox"> Symetria osi Z</label>
+      </div>
+      <div class="section">
+        <h2>Szybki start</h2>
+        <div class="tools">
+          <button id="humanoidBtn">Postać</button>
+          <button id="treeBtn">Drzewo</button>
+          <button id="platformBtn">Platforma</button>
+          <button id="clearLayerBtn" class="danger">Wyczyść Y</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-title"><h1>Edycja warstwy</h1><span class="hint">LPM: rysuj · PPM: usuwaj · kółko: warstwa</span></div>
+      <div class="canvas-wrap"><canvas id="gridCanvas" aria-label="Siatka edycji modelu"></canvas><div class="canvas-label">Widok z góry — osie X / Z</div></div>
+    </section>
+
+    <section class="workspace preview-workspace">
+      <div class="workspace-title"><h1>Podgląd 3D</h1><span class="hint">Przeciągnij, aby obrócić · kółko: zoom</span></div>
+      <div class="canvas-wrap preview-wrap"><canvas id="previewCanvas" aria-label="Podgląd modelu 3D"></canvas><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="fitBtn">Dopasuj</button><button id="rotRightBtn">↷</button></div><div class="canvas-label">Podgląd izometryczny</div></div>
+    </section>
+  </main>
+  <footer><span id="stats">Voxele: 0 · Trójkąty: 0</span><span id="status" class="status-ok">Gotowy — zmiany zapisują się lokalnie</span></footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const gridCanvas = $('#gridCanvas'), previewCanvas = $('#previewCanvas');
+  const gctx = gridCanvas.getContext('2d'), pctx = previewCanvas.getContext('2d');
+  const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
+  let gridSize = 16, maxY = 32, layer = 0, tool = 'place', selectedColor = palette[0];
+  let voxels = new Map(), undoStack = [], redoStack = [], drawing = false, strokeBefore = null;
+  let yaw = -Math.PI / 4, zoom = 1, previewDrag = null, toastTimer;
+  const key = (x,y,z) => `${x},${y},${z}`;
+  const parseKey = k => k.split(',').map(Number);
+  const shade = (hex, amount) => {
+    const n = parseInt(hex.slice(1),16), r=Math.max(0,Math.min(255,(n>>16)+amount)), g=Math.max(0,Math.min(255,((n>>8)&255)+amount)), b=Math.max(0,Math.min(255,(n&255)+amount));
+    return `rgb(${r},${g},${b})`;
+  };
+  const announce = msg => { $('#toast').textContent=msg; $('#toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),1800); };
+  const snapshot = () => JSON.stringify([...voxels.entries()]);
+  const restore = data => { voxels = new Map(JSON.parse(data)); render(); autosave(); };
+  const beginAction = () => { strokeBefore = snapshot(); };
+  const endAction = () => {
+    if (strokeBefore !== null && strokeBefore !== snapshot()) { undoStack.push(strokeBefore); if(undoStack.length>80) undoStack.shift(); redoStack=[]; }
+    strokeBefore=null; updateUndo(); autosave();
+  };
+  const updateUndo = () => { $('#undoBtn').disabled=!undoStack.length; $('#redoBtn').disabled=!redoStack.length; };
+  const undo = () => { if(!undoStack.length)return; redoStack.push(snapshot()); restore(undoStack.pop()); updateUndo(); };
+  const redo = () => { if(!redoStack.length)return; undoStack.push(snapshot()); restore(redoStack.pop()); updateUndo(); };
+  const autosave = () => {
+    try { localStorage.setItem('kostka-studio-autosave', JSON.stringify({version:1,gridSize,maxY,voxels:[...voxels.entries()]})); $('#status').textContent='Zapisano lokalnie'; } catch { $('#status').textContent='Nie udało się zapisać lokalnie'; }
+  };
+  const resizeCanvas = (canvas, ctx) => {
+    const r=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2), w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);} return {w:r.width,h:r.height};
+  };
+  const renderSwatches = () => {
+    const box=$('#swatches'); box.innerHTML=''; palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===selectedColor?' active':'');b.style.background=c;b.title=c;b.onclick=()=>{selectedColor=c;$('#colorInput').value=c;renderSwatches();};box.appendChild(b);});
+  };
+  const gridMetrics = () => { const {w,h}=resizeCanvas(gridCanvas,gctx), pad=24, cell=Math.max(6,Math.floor(Math.min(w-pad*2,h-pad*2)/gridSize)), ox=(w-cell*gridSize)/2, oy=(h-cell*gridSize)/2; return {w,h,cell,ox,oy}; };
+  const cellAt = e => { const r=gridCanvas.getBoundingClientRect(), m=gridMetrics(), x=Math.floor((e.clientX-r.left-m.ox)/m.cell), z=Math.floor((e.clientY-r.top-m.oy)/m.cell); return x>=0&&z>=0&&x<gridSize&&z<gridSize?{x,z}:null; };
+  const renderGrid = () => {
+    const m=gridMetrics(); gctx.clearRect(0,0,m.w,m.h); gctx.fillStyle='#0c1114';gctx.fillRect(0,0,m.w,m.h);
+    if($('#ghostCheck').checked && layer>0){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
+    for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
+    gctx.strokeStyle='#28343a';gctx.lineWidth=1;gctx.beginPath();for(let i=0;i<=gridSize;i++){const px=Math.round(m.ox+i*m.cell)+.5,py=Math.round(m.oy+i*m.cell)+.5;gctx.moveTo(px,m.oy);gctx.lineTo(px,m.oy+m.cell*gridSize);gctx.moveTo(m.ox,py);gctx.lineTo(m.ox+m.cell*gridSize,py);}gctx.stroke();
+    gctx.strokeStyle='#6b7a80';gctx.strokeRect(m.ox+.5,m.oy+.5,m.cell*gridSize,m.cell*gridSize);
+    gctx.fillStyle='#718087';gctx.font='11px system-ui';gctx.fillText('X →',m.ox,m.oy-7);gctx.save();gctx.translate(m.ox-9,m.oy);gctx.rotate(Math.PI/2);gctx.fillText('Z →',0,0);gctx.restore();
+  };
+  const normalKey = (x,y,z) => key(x,y,z);
+  const renderPreview = () => {
+    const {w,h}=resizeCanvas(previewCanvas,pctx);pctx.clearRect(0,0,w,h);if(!voxels.size){pctx.fillStyle='#81918c';pctx.textAlign='center';pctx.font='14px system-ui';pctx.fillText('Dodaj kilka kostek na siatce',w/2,h/2);return;}
+    const pts=[...voxels.keys()].map(parseKey), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), zs=pts.map(p=>p[2]);
+    const center=[(Math.min(...xs)+Math.max(...xs)+1)/2,(Math.min(...ys)+Math.max(...ys)+1)/2,(Math.min(...zs)+Math.max(...zs)+1)/2];
+    const pitch=.55, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const project = p => {const x=p[0]-center[0], y=p[1]-center[1], z=p[2]-center[2], cx=cy*x-sy*z, depth=sy*x+cy*z;return {x:cx,y:-y*cp+depth*sp,d:depth*cp+y*sp};};
+    const facesDef=[
+      {n:[0,1,0],v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],light:35},
+      {n:[1,0,0],v:[[1,0,0],[1,0,1],[1,1,1],[1,1,0]],light:3},
+      {n:[-1,0,0],v:[[0,0,1],[0,0,0],[0,1,0],[0,1,1]],light:-22},
+      {n:[0,0,1],v:[[1,0,1],[0,0,1],[0,1,1],[1,1,1]],light:-5},
+      {n:[0,0,-1],v:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],light:-30},
+      {n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]],light:-38}
+    ];
+    const faces=[];
+    for(const [k,color] of voxels){const [x,y,z]=parseKey(k);for(const f of facesDef){if(voxels.has(normalKey(x+f.n[0],y+f.n[1],z+f.n[2])))continue;const ps=f.v.map(v=>project([x+v[0],y+v[1],z+v[2]]));faces.push({ps,color:shade(color,f.light),depth:ps.reduce((a,p)=>a+p.d,0)/4});}}
+    const all=faces.flatMap(f=>f.ps), minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));
+    const base=Math.min((w-55)/Math.max(1,maxX-minX),(h-55)/Math.max(1,maxY-minY))*zoom, ox=w/2-(minX+maxX)/2*base, oy=h/2-(minY+maxY)/2*base;
+    faces.sort((a,b)=>a.depth-b.depth);pctx.lineJoin='round';
+    for(const f of faces){pctx.beginPath();f.ps.forEach((p,i)=>(i?pctx.lineTo(ox+p.x*base,oy+p.y*base):pctx.moveTo(ox+p.x*base,oy+p.y*base)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle='rgba(5,8,9,.42)';pctx.lineWidth=Math.max(.45,base*.025);pctx.stroke();}
+  };
+  const exposedFaces = () => {let n=0;for(const k of voxels.keys()){const [x,y,z]=parseKey(k);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(!voxels.has(key(x+d[0],y+d[1],z+d[2])))n++;}return n;};
+  const renderStats = () => {const f=exposedFaces();$('#stats').textContent=`Voxele: ${voxels.size} · Widoczne ściany: ${f} · Trójkąty: ${f*2}`;};
+  const render = () => {renderGrid();renderPreview();renderStats();$('#layerOut').value=layer;$('#layerRange').value=layer;updateUndo();};
+  const targetsFor = (x,z) => {const arr=[[x,z]];if($('#symXCheck').checked)arr.push([gridSize-1-x,z]);if($('#symZCheck').checked)arr.push([x,gridSize-1-z]);if($('#symXCheck').checked&&$('#symZCheck').checked)arr.push([gridSize-1-x,gridSize-1-z]);return [...new Map(arr.map(p=>[p.join(','),p])).values()];};
+  const applyAt = (x,z,overrideTool=tool) => {
+    if(overrideTool==='pick'){const c=voxels.get(key(x,layer,z));if(c){selectedColor=c;$('#colorInput').value=c;renderSwatches();announce(`Pobrano kolor ${c}`);}return;}
+    if(overrideTool==='fill'){for(let ix=0;ix<gridSize;ix++)for(let iz=0;iz<gridSize;iz++)voxels.set(key(ix,layer,iz),selectedColor);return;}
+    for(const [tx,tz] of targetsFor(x,z)){if(overrideTool==='erase')voxels.delete(key(tx,layer,tz));else voxels.set(key(tx,layer,tz),selectedColor);}
+  };
+  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render();if(tool==='pick'||tool==='fill'){drawing=false;endAction();}};
+  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(c){applyAt(c.x,c.z,e.buttons===2?'erase':tool);render();}};
+  const pointerUp = () => {if(drawing){drawing=false;endAction();}};
+  const setTool = t => {tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));};
+  const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+  const saveJSON = () => download('model.kostka.json',JSON.stringify({format:'kostka-studio',version:1,gridSize,maxY,voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))},null,2),'application/json');
+  const exportOBJ = () => {
+    if(!voxels.size){announce('Model jest pusty');return;}
+    const colors=[...new Set(voxels.values())], names=new Map(colors.map((c,i)=>[c,`kolor_${i+1}`]));let obj='# Kostka Studio OBJ\nmtllib model.mtl\n',vi=1;
+    const faces=[{n:[1,0,0],v:[[1,0,0],[1,0,1],[1,1,1],[1,1,0]]},{n:[-1,0,0],v:[[0,0,1],[0,0,0],[0,1,0],[0,1,1]]},{n:[0,1,0],v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]},{n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]},{n:[0,0,1],v:[[1,0,1],[0,0,1],[0,1,1],[1,1,1]]},{n:[0,0,-1],v:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]]}];
+    for(const [k,c] of voxels){const [x,y,z]=parseKey(k);obj+=`o voxel_${x}_${y}_${z}\nusemtl ${names.get(c)}\n`;for(const f of faces){if(voxels.has(key(x+f.n[0],y+f.n[1],z+f.n[2])))continue;for(const v of f.v)obj+=`v ${x+v[0]} ${y+v[1]} ${z+v[2]}\n`;obj+=`f ${vi} ${vi+1} ${vi+2} ${vi+3}\n`;vi+=4;}}
+    let mtl='# Kostka Studio materials\n';for(const c of colors){const n=parseInt(c.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;mtl+=`newmtl ${names.get(c)}\nKd ${r.toFixed(4)} ${g.toFixed(4)} ${b.toFixed(4)}\nKa ${(r*.25).toFixed(4)} ${(g*.25).toFixed(4)} ${(b*.25).toFixed(4)}\nNs 8\n\n`;}
+    download('model.obj',obj);setTimeout(()=>download('model.mtl',mtl),180);announce('Wyeksportowano model.obj i model.mtl');
+  };
+  const loadData = data => {
+    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(32,Number(data.gridSize)||16));$('#gridSelect').value=String(gridSize);voxels=new Map();
+    for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}undoStack=[];redoStack=[];layer=0;render();autosave();announce('Model został otwarty');
+  };
+  const addVoxel = (x,y,z,c) => {if(x>=0&&z>=0&&x<gridSize&&z<gridSize&&y>=0&&y<maxY)voxels.set(key(x,y,z),c);};
+  const preset = name => {
+    beginAction();voxels.clear();const c=Math.floor(gridSize/2);
+    if(name==='humanoid'){
+      const skin='#e2c98b',shirt='#55a8d8',pants='#3f5368',hair='#8b5a35';
+      for(let y=1;y<=3;y++)for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,pants);
+      for(let y=4;y<=7;y++)for(let x=c-2;x<=c+1;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,shirt);
+      for(let y=4;y<=6;y++){addVoxel(c-3,y,c,skin);addVoxel(c+2,y,c,skin);}
+      for(let y=8;y<=10;y++)for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,skin);
+      for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,11,z,hair);
+    } else if(name==='tree'){
+      for(let y=0;y<7;y++)addVoxel(c,y,c,'#8b5a35');for(let y=5;y<10;y++){const r=y===7?3:2;for(let x=c-r;x<=c+r;x++)for(let z=c-r;z<=c+r;z++)if(Math.abs(x-c)+Math.abs(z-c)<=r+1)addVoxel(x,y,z,'#3f8f49');}
+    } else {for(let x=2;x<gridSize-2;x++)for(let z=2;z<gridSize-2;z++)addVoxel(x,0,z,(x+z)%2?'#727b82':'#879198');}
+    endAction();render();announce('Wczytano przykładowy model');
+  };
+
+  document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+  $('#forgeBtn').onclick=()=>window.location.href='../../index.html';
+  $('#colorInput').oninput=e=>{selectedColor=e.target.value;renderSwatches();};
+  $('#addColorBtn').onclick=()=>{const c=$('#colorInput').value;if(!palette.includes(c))palette.unshift(c);selectedColor=c;renderSwatches();};
+  $('#layerRange').oninput=e=>{layer=Number(e.target.value);render();};
+  $('#gridSelect').onchange=e=>{const n=Number(e.target.value);if(n<gridSize&&[...voxels.keys()].some(k=>{const [x,,z]=parseKey(k);return x>=n||z>=n;})){if(!confirm('Zmniejszenie siatki usunie kostki poza nowym obszarem. Kontynuować?')){e.target.value=gridSize;return;}}beginAction();gridSize=n;for(const k of [...voxels.keys()]){const [x,,z]=parseKey(k);if(x>=n||z>=n)voxels.delete(k);}endAction();render();};
+  $('#ghostCheck').onchange=renderGrid; $('#symXCheck').onchange=renderGrid; $('#symZCheck').onchange=renderGrid;
+  $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
+  $('#clearLayerBtn').onclick=()=>{beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
+  $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();endAction();render();announce('Utworzono pusty model');};
+  $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
+  $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};
+  $('#humanoidBtn').onclick=()=>preset('humanoid');$('#treeBtn').onclick=()=>preset('tree');$('#platformBtn').onclick=()=>preset('platform');
+  $('#rotLeftBtn').onclick=()=>{yaw-=Math.PI/4;renderPreview();};$('#rotRightBtn').onclick=()=>{yaw+=Math.PI/4;renderPreview();};$('#fitBtn').onclick=()=>{zoom=1;renderPreview();};
+  gridCanvas.addEventListener('pointerdown',pointerDown);gridCanvas.addEventListener('pointermove',pointerMove);window.addEventListener('pointerup',pointerUp);gridCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+  gridCanvas.addEventListener('wheel',e=>{e.preventDefault();layer=Math.max(0,Math.min(maxY-1,layer+(e.deltaY<0?1:-1)));render();},{passive:false});
+  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,yaw};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(previewDrag){yaw=previewDrag.yaw+(e.clientX-previewDrag.x)*.012;renderPreview();}});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);
+  previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
+  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4'].includes(e.key))setTool(['place','erase','pick','fill'][Number(e.key)-1]);});
+  new ResizeObserver(render).observe(document.querySelector('main'));
+  renderSwatches();
+  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);}} catch {}
+  render();
+})();
+</script>
+</body>
+</html>
