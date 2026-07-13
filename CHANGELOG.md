@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-07-13
+
+- Modeler publikuje gotowy model bezpośrednio jako broń, pancerz, miksturę, materiał, narzędzie lub zwykły przedmiot.
+- Modele voxelowe mogą być osadzone w danych projektu pod odwołaniem `cubeforge://models/<id>`.
+- Godot potrafi zbudować `ArrayMesh` z osadzonych voxeli i utworzyć `MeshInstance3D` dla przedmiotu.
+- Przedmioty użytkowe otrzymały czas użycia, ruch podczas używania, przerwanie obrażeniem, czas efektu, cooldown i opis efektu.
+- Projekt przykładowy zawiera miksturę leczenia oraz godzinny eliksir pośpiechu.
+
 ## 0.6.0 — 2026-07-13
 
 - Dodano definicje uniwersalnych efektów statystyk oraz edytowalne profile wag dla każdej klasy.

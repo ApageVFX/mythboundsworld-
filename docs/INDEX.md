@@ -10,6 +10,7 @@
 | [TOOLS_AND_CONTENT](TOOLS_AND_CONTENT.md) | Obsługa centrum, modelera i pipeline assetów |
 | [PROFESSIONS_CRAFTING_AND_ITEMS](PROFESSIONS_CRAFTING_AND_ITEMS.md) | Biegłości broni, profesje, receptury i losowe przedmioty |
 | [STATS_AND_ARMOR](STATS_AND_ARMOR.md) | Uniwersalne efekty statystyk, wagi klas i typy pancerza |
+| [MODELS_AND_CONSUMABLES](MODELS_AND_CONSUMABLES.md) | Publikowanie modeli, mikstury i użycie w Godot |
 | [DATA_DICTIONARY](DATA_DICTIONARY.md) | Pola, ID, referencje i format JSON |
 | [TECHNICAL_ARCHITECTURE](TECHNICAL_ARCHITECTURE.md) | Moduły runtime, sceny i przepływ danych |
 | [GODOT_IMPLEMENTATION](GODOT_IMPLEMENTATION.md) | Kolejność budowania projektu Godot |

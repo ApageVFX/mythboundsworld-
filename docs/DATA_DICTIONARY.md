@@ -157,7 +157,8 @@ Referencje:
 - `traits` → `traits`;
 - `weapon_skill` → `weapon_skills`;
 - `affix_pool` → `affix_pools`;
-- `model` → plik assetu.
+- `model` → ścieżka pliku albo odwołanie `cubeforge://models/<id>` do modelu osadzonego w `assets.models`.
+- przedmioty użytkowe: `consumable_type`, `use_time`, `can_move_while_using`, `interrupt_on_damage`, `effect_duration`, `cooldown`, `effect_stat`, `effect_operation`, `effect_value`.
 
 `random_mode` ma wartość `fixed` albo `affixes`. Przedmiot z trybem `affixes` nadal jest bazą o stałym modelu, slocie i statystykach, na którą nakłada się cechy z dozwolonej puli.
 

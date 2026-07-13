@@ -17,6 +17,8 @@ Gotowe i przetestowane:
 - centrum danych CubeForge działające po dwukliku w przeglądarce;
 - edytor modeli voxelowych z paletą, warstwami, symetrią, podglądem 3D i pędzlem malowania;
 - import i eksport modeli JSON oraz OBJ + MTL;
+- publikowanie modelu voxelowego bezpośrednio jako broń, pancerz, miksturę lub inny przedmiot;
+- mikstury z czasem użycia, ruchem podczas picia, czasem efektu i cooldownem;
 - 5 przykładowych ras z wariantami male/female i pasywkami;
 - 7 klas, po 2 specjalizacje każda;
 - 14 małych drzewek talentów;
@@ -24,6 +26,7 @@ Gotowe i przetestowane:
 - generator postaci pokazujący statystyki, XP i aktywne zdolności;
 - walidacja ID i powiązań;
 - addon/loader danych dla Godota;
+- generator `ArrayMesh` z osadzonych modeli voxelowych dla Godota;
 - tracker Excel z dashboardem i roadmapą;
 - lokalne repozytorium Git.
 

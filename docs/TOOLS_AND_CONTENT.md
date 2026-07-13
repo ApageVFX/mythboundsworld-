@@ -98,6 +98,8 @@ Presety są testami funkcji, nie assetami produkcyjnymi. Można je nadpisać i z
 
 ### Format JSON modelu
 
+Modeler zapisuje metadane `id`, `name` i `category`. Przycisk **Dodaj do biblioteki i przedmiotów** osadza model w projekcie, tworzy odwołanie `cubeforge://models/<id>` i automatycznie tworzy albo aktualizuje wpis w `data.items`.
+
 Każdy voxel ma:
 
 ```json

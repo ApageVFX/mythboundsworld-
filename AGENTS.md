@@ -54,6 +54,8 @@ Aktualne kolekcje:
 - `recipes`;
 - `quests`;
 - `animation_sets`.
+- `assets.models` zawiera ścieżki zewnętrzne lub osadzone modele voxelowe publikowane przez Modeler.
+- `items` obejmuje również mikstury i inne przedmioty użytkowe z czasem użycia oraz czasowym efektem.
 
 Dodając typ lub pole, zaktualizuj równocześnie:
 

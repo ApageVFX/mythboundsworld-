@@ -12,6 +12,8 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - Narzędzia webowe działają lokalnie.
 - Gotowa aplikacja Windows jest budowana jako pojedynczy `CubeForge.exe` przez Neutralinojs 6.8.0 i systemowy WebView2.
 - Godot nie jest zainstalowany; kod GDScript nie przeszedł jeszcze testu w silniku.
+- Modele z odwołaniem `cubeforge://models/<id>` są osadzonymi modelami voxelowymi. Nie zastępuj ich pustą ścieżką OBJ.
+- Efekt mikstury, czas picia, możliwość ruchu, przerwanie obrażeniem i cooldown są niezależnymi ustawieniami.
 - Tracker Excel istnieje w `tracking/`.
 
 ## Co działa
@@ -47,6 +49,7 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - presety postaci, drzewa i platformy;
 - autozapis;
 - JSON i OBJ + MTL.
+- publikowanie osadzonego modelu jako broni, pancerza, mikstury lub innego przedmiotu.
 
 ### Dane startera
 
@@ -56,7 +59,7 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - 14 małych drzewek;
 - 29 traitów;
 - 48 umiejętności;
-- 2 przedmioty;
+- 8 przedmiotów, w tym dwie mikstury i bandaż;
 - 1 stworzenie;
 - 1 biom;
 - 1 loot table;
@@ -78,6 +81,8 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - naliczać postęp biegłości broni i profesji;
 - sprawdzać oraz wykonywać receptury atomowo;
 - losować warianty przedmiotów z kontrolowanych pul afiksów.
+- budować voxelowy `ArrayMesh` i tworzyć model przedmiotu;
+- zwracać parametry czasowego użycia mikstur, jedzenia i bandaży.
 
 Przedmioty losowe zawsze zachowują `base_item_id`. Afiksy muszą przejść filtry tagów i poziomu. Receptury odwołują się wyłącznie do istniejących rekordów `items`.
 

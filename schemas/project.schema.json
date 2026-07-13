@@ -20,7 +20,17 @@
     "settings": { "type": "object" },
     "assets": {
       "type": "object",
-      "properties": { "models": { "type": "array", "items": { "type": "string" } } }
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "#/$defs/model_asset" }
+            ]
+          }
+        }
+      }
     },
     "data": {
       "type": "object",
@@ -54,6 +64,18 @@
       "type": "object",
       "required": ["id"],
       "properties": { "id": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+      "additionalProperties": true
+    },
+    "model_asset": {
+      "type": "object",
+      "required": ["id", "format", "voxels"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "format": { "const": "cubeforge-model" },
+        "category": { "enum": ["weapon", "armor", "potion", "material", "tool", "item"] },
+        "ref": { "type": "string", "pattern": "^cubeforge://models/" },
+        "voxels": { "type": "array" }
+      },
       "additionalProperties": true
     },
     "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } }

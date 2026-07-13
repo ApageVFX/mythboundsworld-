@@ -178,6 +178,113 @@ func can_equip_item(class_id: String, item: Dictionary) -> bool:
 	var character_class := get_entry("classes", class_id)
 	return csv_ids(character_class.get("allowed_armor", "")).has(str(item.get("armor_type", "none")))
 
+func get_model_asset(model_ref: String) -> Dictionary:
+	var assets: Dictionary = project.get("assets", {})
+	var models: Variant = assets.get("models", [])
+	if not models is Array:
+		return {}
+	var model_id := model_ref.trim_prefix("cubeforge://models/")
+	for asset in models:
+		if asset is Dictionary and (str(asset.get("id", "")) == model_id or str(asset.get("ref", "")) == model_ref):
+			return asset
+	return {}
+
+func get_item_use_action(item_id: String) -> Dictionary:
+	var item := get_entry("items", item_id)
+	if item.is_empty() or str(item.get("kind", "")) != "consumable":
+		return {}
+	return {
+		"item_id": item_id,
+		"type": str(item.get("consumable_type", "potion")),
+		"use_time": maxf(0.0, float(item.get("use_time", 0.0))),
+		"can_move": _value_is_yes(item.get("can_move_while_using", "no")),
+		"interrupt_on_damage": _value_is_yes(item.get("interrupt_on_damage", "yes")),
+		"duration": maxf(0.0, float(item.get("effect_duration", 0.0))),
+		"cooldown": maxf(0.0, float(item.get("cooldown", 0.0))),
+		"effect": {
+			"stat": str(item.get("effect_stat", "health")),
+			"operation": str(item.get("effect_operation", "restore")),
+			"value": float(item.get("effect_value", 0.0))
+		}
+	}
+
+func create_item_model(item_id: String, voxel_scale: float = 0.1) -> MeshInstance3D:
+	var item := get_entry("items", item_id)
+	var instance := MeshInstance3D.new()
+	instance.name = str(item.get("name", item_id))
+	var asset := get_model_asset(str(item.get("model", "")))
+	if not asset.is_empty():
+		instance.mesh = build_voxel_mesh(asset, voxel_scale)
+	return instance
+
+func build_voxel_mesh(asset: Dictionary, voxel_scale: float = 0.1) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var source: Variant = asset.get("voxels", [])
+	if not source is Array or source.is_empty():
+		return mesh
+	var voxels: Array[Dictionary] = []
+	var occupied: Dictionary = {}
+	var colors := PackedStringArray()
+	var minimum := Vector3i(2147483647, 2147483647, 2147483647)
+	var maximum := Vector3i(-2147483648, -2147483648, -2147483648)
+	for raw_voxel in source:
+		if not raw_voxel is Dictionary:
+			continue
+		var raw_position: Variant = raw_voxel.get("position", [])
+		if not raw_position is Array or raw_position.size() < 3:
+			continue
+		var position := Vector3i(int(raw_position[0]), int(raw_position[1]), int(raw_position[2]))
+		var color := str(raw_voxel.get("color", "#ffffff"))
+		voxels.append({"position": position, "color": color})
+		occupied[_voxel_key(position)] = true
+		if not colors.has(color):
+			colors.append(color)
+		minimum = Vector3i(mini(minimum.x, position.x), mini(minimum.y, position.y), mini(minimum.z, position.z))
+		maximum = Vector3i(maxi(maximum.x, position.x), maxi(maximum.y, position.y), maxi(maximum.z, position.z))
+	if voxels.is_empty():
+		return mesh
+	var origin := Vector3((minimum.x + maximum.x + 1) * 0.5, minimum.y, (minimum.z + maximum.z + 1) * 0.5)
+	var faces := [
+		{"offset": Vector3i(1, 0, 0), "normal": Vector3.RIGHT, "vertices": [Vector3(1,0,0), Vector3(1,0,1), Vector3(1,1,1), Vector3(1,1,0)]},
+		{"offset": Vector3i(-1, 0, 0), "normal": Vector3.LEFT, "vertices": [Vector3(0,0,1), Vector3(0,0,0), Vector3(0,1,0), Vector3(0,1,1)]},
+		{"offset": Vector3i(0, 1, 0), "normal": Vector3.UP, "vertices": [Vector3(0,1,0), Vector3(1,1,0), Vector3(1,1,1), Vector3(0,1,1)]},
+		{"offset": Vector3i(0, -1, 0), "normal": Vector3.DOWN, "vertices": [Vector3(0,0,1), Vector3(1,0,1), Vector3(1,0,0), Vector3(0,0,0)]},
+		{"offset": Vector3i(0, 0, 1), "normal": Vector3.BACK, "vertices": [Vector3(1,0,1), Vector3(0,0,1), Vector3(0,1,1), Vector3(1,1,1)]},
+		{"offset": Vector3i(0, 0, -1), "normal": Vector3.FORWARD, "vertices": [Vector3(0,0,0), Vector3(1,0,0), Vector3(1,1,0), Vector3(0,1,0)]}
+	]
+	var triangle_order := [0, 1, 2, 0, 2, 3]
+	for color in colors:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var added_vertices := 0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color.html(color) if Color.html_is_valid(color) else Color.WHITE
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		surface.set_material(material)
+		for voxel in voxels:
+			if str(voxel.color) != color:
+				continue
+			var position: Vector3i = voxel.position
+			for face in faces:
+				if occupied.has(_voxel_key(position + face.offset)):
+					continue
+				for vertex_index in triangle_order:
+					surface.set_normal(face.normal)
+					var vertex: Vector3 = Vector3(position) + face.vertices[vertex_index] - origin
+					surface.add_vertex(vertex * voxel_scale)
+					added_vertices += 1
+		if added_vertices > 0:
+			surface.commit(mesh)
+	return mesh
+
+func _voxel_key(position: Vector3i) -> String:
+	return "%d,%d,%d" % [position.x, position.y, position.z]
+
+func _value_is_yes(value: Variant) -> bool:
+	if value is bool:
+		return value
+	return str(value).to_lower() in ["yes", "true", "1"]
+
 func _append_passive_trait(target: Array[String], ability_id: String) -> void:
 	if ability_id.is_empty():
 		return
