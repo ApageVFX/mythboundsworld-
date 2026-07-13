@@ -67,6 +67,8 @@
     .preview-actions button { padding:6px 9px; background:rgba(25,33,38,.82); }
     .view-toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .view-toolbar button { padding:6px 9px; }
+    .view-toolbar select { width:auto; min-width:150px; }
+    .preview-wrap.painting { cursor:crosshair; }
     .layer-panel { display:flex; flex-direction:column; gap:7px; }
     .layer-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
     .layer-list { display:flex; flex-direction:column; gap:5px; max-height:245px; overflow:auto; padding-right:2px; }
@@ -198,8 +200,9 @@
       <div class="view-toolbar">
         <button id="viewIsoBtn" class="active">Izometria</button><button id="viewTopBtn">Góra</button><button id="viewFrontBtn">Przód</button><button id="viewSideBtn">Bok</button>
         <button id="wireBtn">Krawędzie</button><button id="groundBtn" class="active">Siatka 3D</button><button id="fitBtn">Dopasuj</button>
+        <button id="paint3dBtn">✎ Malowanie 3D</button><select id="paint3dScope" disabled><option value="voxel">Jedna kostka</option><option value="surface">Cała połączona ścianka</option></select>
       </div>
-      <div class="canvas-wrap preview-wrap"><canvas id="previewCanvas" aria-label="Podgląd modelu 3D"></canvas><div class="axis-legend"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="rotRightBtn">↷</button></div><div class="canvas-label">Pełna orbita 3D · aktywna warstwa ma jasny obrys</div></div>
+      <div class="canvas-wrap preview-wrap" id="previewWrap"><canvas id="previewCanvas" aria-label="Podgląd modelu 3D"></canvas><div class="axis-legend"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="rotRightBtn">↷</button></div><div class="canvas-label" id="previewHint">Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys</div></div>
     </section>
   </main>
   <footer><span id="stats">Voxele: 0 · Trójkąty: 0</span><span id="status" class="status-ok">Gotowy — zmiany zapisują się lokalnie</span></footer>
@@ -216,7 +219,7 @@
   let gridSize = 16, maxY = 32, layer = 0, tool = 'place', selectedColor = palette[0];
   let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null;
   let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon'};
-  let yaw = -Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, toastTimer, showWire = false, showGround = true;
+  let yaw = -Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], toastTimer, showWire = false, showGround = true, paint3d = false;
   const key = (x,y,z) => `${x},${y},${z}`;
   const parseKey = k => k.split(',').map(Number);
   const shade = (hex, amount) => {
@@ -251,7 +254,7 @@
   const setLayer = y => {layer=Math.max(0,Math.min(maxY-1,y));render();};
   const renderLayers = () => {
     const used=new Set([...voxels.keys()].map(k=>parseKey(k)[1]));
-    const ys=[...new Set([...layerMeta.keys(),...used,layer])].filter(y=>y>=0&&y<maxY).sort((a,b)=>b-a);
+    const ys=[...new Set([...layerMeta.keys(),...used])].filter(y=>y>=0&&y<maxY).sort((a,b)=>b-a);if(!ys.length)ys.push(0);
     const list=$('#layerList');list.innerHTML='';
     for(const y of ys){
       const meta=layerInfo(y),count=layerVoxelCount(y),item=document.createElement('div');
@@ -267,7 +270,7 @@
       const toggles=document.createElement('div');toggles.className='layer-toggles';toggles.append(eye,lock);
       item.append(thumb,name,details,toggles);list.appendChild(item);
     }
-    const current=layerInfo(layer);$('#currentLayerLabel').textContent=`${current.name} · Y=${layer}`;$('#layerDownBtn').disabled=layer<=0;$('#layerUpBtn').disabled=layer>=maxY-1;$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':'Miniatury pokazują model jako stos poziomych plastrów.';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
+    const current=layerInfo(layer),temporary=!layerMeta.has(layer)&&!used.has(layer);$('#currentLayerLabel').textContent=`${current.name} · Y=${layer}${temporary?' · podgląd':''}`;$('#layerDownBtn').disabled=layer<=0;$('#layerUpBtn').disabled=layer>=maxY-1;$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':temporary?'Ta wysokość jest tylko podglądem. Warstwa pojawi się na liście po narysowaniu pierwszego voxela.':'Miniatury pokazują model jako stos poziomych plastrów.';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
   };
   const renameLayer = (y=layer) => {const meta=ensureLayer(y),name=prompt('Nazwa warstwy:',meta.name);if(name&&name.trim()&&name.trim()!==meta.name){beginAction();meta.name=name.trim().slice(0,40);endAction();render();}};
   const nextFreeLayer = () => {const occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);for(let y=0;y<maxY;y++)if(!occupied.has(y))return y;return -1;};
@@ -288,7 +291,7 @@
   };
   const normalKey = (x,y,z) => key(x,y,z);
   const renderPreview = () => {
-    const {w,h}=resizeCanvas(previewCanvas,pctx);pctx.clearRect(0,0,w,h);
+    const {w,h}=resizeCanvas(previewCanvas,pctx);pctx.clearRect(0,0,w,h);previewHitFaces=[];
     const visible=new Map([...voxels.entries()].filter(([k])=>layerInfo(parseKey(k)[1]).visible));
     if(!visible.size){pctx.fillStyle='#81918c';pctx.textAlign='center';pctx.font='14px system-ui';pctx.fillText(voxels.size?'Wszystkie warstwy są ukryte':'Dodaj kilka kostek na siatce',w/2,h/2);return;}
     const pts=[...visible.keys()].map(parseKey), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), zs=pts.map(p=>p[2]);
@@ -304,7 +307,7 @@
       {n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]],light:-38}
     ];
     const faces=[];
-    for(const [k,color] of visible){const [x,y,z]=parseKey(k);for(const f of facesDef){if(visible.has(normalKey(x+f.n[0],y+f.n[1],z+f.n[2])))continue;const ps=f.v.map(v=>project([x+v[0],y+v[1],z+v[2]]));faces.push({ps,color:shade(color,f.light),depth:ps.reduce((a,p)=>a+p.d,0)/4,active:y===layer});}}
+    for(const [k,color] of visible){const [x,y,z]=parseKey(k);for(const f of facesDef){if(visible.has(normalKey(x+f.n[0],y+f.n[1],z+f.n[2])))continue;const ps=f.v.map(v=>project([x+v[0],y+v[1],z+v[2]]));faces.push({ps,color:shade(color,f.light),rawColor:color,depth:ps.reduce((a,p)=>a+p.d,0)/4,active:y===layer,x,y,z,n:f.n,voxelKey:k});}}
     const all=faces.flatMap(f=>f.ps), minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));
     const base=Math.min((w-75)/Math.max(1,maxX-minX),(h-75)/Math.max(1,maxY-minY))*zoom, ox=w/2-(minX+maxX)/2*base+panX, oy=h/2-(minY+maxY)/2*base+panY;
     if(showGround){
@@ -314,10 +317,23 @@
       for(let z=gz0;z<=gz1;z++){const a=project([gx0,0,z]),b=project([gx1,0,z]);pctx.moveTo(ox+a.x*base,oy+a.y*base);pctx.lineTo(ox+b.x*base,oy+b.y*base);}pctx.stroke();
     }
     faces.sort((a,b)=>a.depth-b.depth);pctx.lineJoin='round';
-    for(const f of faces){pctx.beginPath();f.ps.forEach((p,i)=>(i?pctx.lineTo(ox+p.x*base,oy+p.y*base):pctx.moveTo(ox+p.x*base,oy+p.y*base)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle=f.active?'rgba(210,255,181,.9)':(showWire?'rgba(5,8,9,.68)':'rgba(5,8,9,.28)');pctx.lineWidth=f.active?Math.max(1,base*.045):Math.max(.45,base*(showWire?.032:.018));pctx.stroke();}
+    for(const f of faces){f.screen=f.ps.map(p=>({x:ox+p.x*base,y:oy+p.y*base}));pctx.beginPath();f.screen.forEach((p,i)=>(i?pctx.lineTo(p.x,p.y):pctx.moveTo(p.x,p.y)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle=f.active?'rgba(210,255,181,.9)':(showWire?'rgba(5,8,9,.68)':'rgba(5,8,9,.28)');pctx.lineWidth=f.active?Math.max(1,base*.045):Math.max(.45,base*(showWire?.032:.018));pctx.stroke();}
+    previewHitFaces=faces;
     const origin={x:58,y:h-55},axisLen=32,axis=[[1,0,0,'#ff746c','X'],[0,1,0,'#77d36b','Y'],[0,0,1,'#55a8d8','Z']];
     pctx.font='bold 11px ui-monospace,Consolas';pctx.textAlign='center';pctx.textBaseline='middle';
     for(const [ax,ay,az,color,label] of axis){const cx=cy*ax-sy*az,depth=sy*ax+cy*az,sx=cx,sy2=-ay*cp+depth*sp,mag=Math.hypot(sx,sy2)||1,ex=origin.x+sx/mag*axisLen,ey=origin.y+sy2/mag*axisLen;pctx.strokeStyle=color;pctx.lineWidth=2;pctx.beginPath();pctx.moveTo(origin.x,origin.y);pctx.lineTo(ex,ey);pctx.stroke();pctx.fillStyle=color;pctx.fillText(label,ex+sx/mag*8,ey+sy2/mag*8);}
+  };
+  const pointInPolygon = (x,y,points) => {let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j],cross=(a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x;if(cross)inside=!inside;}return inside;};
+  const previewFaceAt = e => {const r=previewCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(let i=previewHitFaces.length-1;i>=0;i--)if(pointInPolygon(x,y,previewHitFaces[i].screen))return previewHitFaces[i];return null;};
+  const surfaceVoxels = face => {
+    const [nx,ny,nz]=face.n,steps=nx?[[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]:ny?[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]],queue=[[face.x,face.y,face.z]],seen=new Set([face.voxelKey]),result=[];
+    while(queue.length){const [x,y,z]=queue.shift(),k=key(x,y,z);if(!voxels.has(k)||voxels.has(key(x+nx,y+ny,z+nz))||!layerInfo(y).visible)continue;result.push(k);for(const [dx,dy,dz] of steps){const p=[x+dx,y+dy,z+dz],pk=key(...p);if(p[0]<0||p[2]<0||p[0]>=gridSize||p[2]>=gridSize||p[1]<0||p[1]>=maxY||seen.has(pk))continue;seen.add(pk);if(voxels.has(pk)&&!voxels.has(key(p[0]+nx,p[1]+ny,p[2]+nz)))queue.push(p);}}
+    return result;
+  };
+  const paintPreviewFace = e => {
+    const face=previewFaceAt(e);if(!face){announce('Kliknij widoczną powierzchnię modelu');return;}
+    const scope=$('#paint3dScope').value,targets=scope==='surface'?surfaceVoxels(face):[face.voxelKey];if(!targets.length)return;
+    beginAction();let changed=0;for(const target of targets){const [,y]=parseKey(target);if(layerInfo(y).locked)continue;if(voxels.get(target)!==selectedColor){voxels.set(target,selectedColor);changed++;}}layer=face.y;endAction();render();announce(scope==='surface'?`Pomalowano połączoną ściankę: ${changed} voxeli`:`Pomalowano kostkę Y=${face.y}`);
   };
   const exposedFaces = () => {let n=0;for(const k of voxels.keys()){const [x,y,z]=parseKey(k);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(!voxels.has(key(x+d[0],y+d[1],z+d[2])))n++;}return n;};
   const renderStats = () => {const f=exposedFaces();$('#stats').textContent=`Voxele: ${voxels.size} · Widoczne ściany: ${f} · Trójkąty: ${f*2}`;};
@@ -410,10 +426,11 @@
   const setView=(name,newYaw,newPitch)=>{yaw=newYaw;pitch=newPitch;panX=panY=0;document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.toggle('active',b.id===`view${name}Btn`));renderPreview();};
   $('#viewIsoBtn').onclick=()=>setView('Iso',-Math.PI/4,.55);$('#viewTopBtn').onclick=()=>setView('Top',0,Math.PI/2-.01);$('#viewFrontBtn').onclick=()=>setView('Front',0,.01);$('#viewSideBtn').onclick=()=>setView('Side',Math.PI/2,.01);
   $('#wireBtn').onclick=e=>{showWire=!showWire;e.currentTarget.classList.toggle('active',showWire);renderPreview();};$('#groundBtn').onclick=e=>{showGround=!showGround;e.currentTarget.classList.toggle('active',showGround);renderPreview();};
+  $('#paint3dBtn').onclick=e=>{paint3d=!paint3d;e.currentTarget.classList.toggle('active',paint3d);$('#paint3dScope').disabled=!paint3d;$('#previewWrap').classList.toggle('painting',paint3d);$('#previewHint').textContent=paint3d?'Kliknij: maluj · przeciągnij: obrót · Shift+przeciągnięcie: przesuń':'Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys';announce(paint3d?'Włączono malowanie bezpośrednio w 3D':'Wyłączono malowanie 3D');};
   $('#rotLeftBtn').onclick=()=>{yaw-=Math.PI/4;renderPreview();};$('#rotRightBtn').onclick=()=>{yaw+=Math.PI/4;renderPreview();};$('#fitBtn').onclick=()=>{zoom=1;panX=panY=0;renderPreview();};
   gridCanvas.addEventListener('pointerdown',pointerDown);gridCanvas.addEventListener('pointermove',pointerMove);window.addEventListener('pointerup',pointerUp);gridCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   gridCanvas.addEventListener('wheel',e=>{e.preventDefault();setLayer(layer+(e.deltaY<0?1:-1));},{passive:false});
-  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1,button:e.button,moved:false};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(Math.hypot(dx,dy)<4)return;previewDrag.moved=true;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',e=>{if(previewDrag&&paint3d&&!previewDrag.moved&&previewDrag.button===0)paintPreviewFace(e);previewDrag=null;});previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
   window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();setLayer(layer+1);}else if(e.key==='PageDown'){e.preventDefault();setLayer(layer-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
   let resizeFrame=0;

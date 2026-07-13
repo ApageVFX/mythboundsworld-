@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — 2026-07-13
+
+- Przewijanie wysokości nie dodaje nawet tymczasowego wiersza do listy warstw.
+- Pusta wysokość jest oznaczona jako podgląd i staje się warstwą dopiero po narysowaniu voxela.
+- Dodano malowanie bezpośrednio w podglądzie 3D z dokładnym wybieraniem widocznej powierzchni.
+- Tryb `Jedna kostka` maluje jeden wskazany voxel.
+- Tryb `Cała połączona ścianka` maluje ciągłą, odsłoniętą powierzchnię modelu.
+- W trybie malowania kliknięcie maluje, przeciągnięcie obraca, Shift+przeciągnięcie przesuwa, a kółko przybliża.
+
 ## 0.7.1 — 2026-07-13
 
 - Naprawiono tworzenie pustej warstwy podczas zwykłego wybierania warstwy z listy.

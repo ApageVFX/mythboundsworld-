@@ -16,6 +16,7 @@ Gotowe i przetestowane:
 
 - centrum danych CubeForge działające po dwukliku w przeglądarce;
 - edytor modeli voxelowych z paletą, warstwami, symetrią, podglądem 3D i pędzlem malowania;
+- malowanie bezpośrednio w 3D: pojedynczy voxel albo cała połączona ścianka, z obrotem podczas pracy;
 - import i eksport modeli JSON oraz OBJ + MTL;
 - publikowanie modelu voxelowego bezpośrednio jako broń, pancerz, miksturę lub inny przedmiot;
 - mikstury z czasem użycia, ruchem podczas picia, czasem efektu i cooldownem;

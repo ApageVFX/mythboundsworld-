@@ -86,6 +86,17 @@ Godot używa osi Y jako góry, więc eksport odpowiada oczekiwanej orientacji.
 
 Symetria X i Z powiela operację. Przy modelu postaci najczęściej używaj jednej osi symetrii, a asymetryczne szczegóły dodawaj po jej wyłączeniu.
 
+### Malowanie bezpośrednio w 3D
+
+W podglądzie 3D włącz **Malowanie 3D** i wybierz zakres:
+
+- **Jedna kostka** — zmienia kolor jednego wskazanego voxela;
+- **Cała połączona ścianka** — zmienia kolor wszystkich połączonych voxeli tworzących odsłoniętą powierzchnię o tym samym kierunku.
+
+Kliknięcie maluje wybranym kolorem. Przeciągnięcie obraca widok, `Shift` + przeciągnięcie przesuwa, a kółko przybliża. Ukryte i zablokowane warstwy nie są malowane.
+
+Przewijanie nad siatką 2D zmienia wyłącznie oglądaną wysokość. Pusta wysokość jest opisana jako **podgląd** i nie pojawia się na liście zapisanych warstw, dopóki nie zostanie na niej narysowany voxel.
+
 ### Warstwy i podgląd 3D
 
 Każdy poziom Y może mieć własną nazwę, widoczność i blokadę edycji. Warstwy można tworzyć, duplikować i usuwać. Ukryte warstwy nie pojawiają się w podglądzie, a zablokowanych nie można przypadkowo przemalować.
