@@ -37,6 +37,8 @@ Aktualne kolekcje:
 
 - `races`;
 - `classes`;
+- `stat_definitions`;
+- `stat_profiles`;
 - `specializations`;
 - `talent_trees`;
 - `traits`;

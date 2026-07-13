@@ -24,10 +24,12 @@
     },
     "data": {
       "type": "object",
-      "required": ["races", "classes", "specializations", "talent_trees", "traits", "abilities", "weapon_skills", "professions", "affixes", "affix_pools", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
+      "required": ["races", "classes", "stat_definitions", "stat_profiles", "specializations", "talent_trees", "traits", "abilities", "weapon_skills", "professions", "affixes", "affix_pools", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
       "properties": {
         "races": { "$ref": "#/$defs/entities" },
         "classes": { "$ref": "#/$defs/entities" },
+        "stat_definitions": { "$ref": "#/$defs/entities" },
+        "stat_profiles": { "$ref": "#/$defs/entities" },
         "specializations": { "$ref": "#/$defs/entities" },
         "talent_trees": { "$ref": "#/$defs/entities" },
         "traits": { "$ref": "#/$defs/entities" },

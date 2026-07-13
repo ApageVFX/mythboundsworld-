@@ -161,6 +161,12 @@ Referencje:
 
 `random_mode` ma wartość `fixed` albo `affixes`. Przedmiot z trybem `affixes` nadal jest bazą o stałym modelu, slocie i statystykach, na którą nakłada się cechy z dozwolonej puli.
 
+Pola statystyk przedmiotu: `strength`, `agility`, `intellect`, `stamina`, `spirit`, `crit_rating`, `haste_rating`, `mastery_rating`, `versatility_rating`. `armor_type` przyjmuje `none`, `cloth`, `leather`, `mail` albo `plate`.
+
+## stat_definitions i stat_profiles
+
+`stat_definitions` opisuje uniwersalne znaczenie statystyki. `stat_profiles` wskazuje klasę, główną statystykę oraz wagi `strength_weight`, `agility_weight` i `intellect_weight`. Klasa odwołuje się do profilu przez `stat_profile` oraz definiuje `preferred_armor` i listę `allowed_armor`.
+
 ## weapon_skills
 
 Definicje biegłości rodzajów broni. Najważniejsze pola: `weapon_tags`, `max_skill`, `xp_per_use`, `xp_per_level`, `damage_per_point`, `accuracy_per_point`.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 — 2026-07-13
+
+- Dodano definicje uniwersalnych efektów statystyk oraz edytowalne profile wag dla każdej klasy.
+- Strength, Agility, Intellect, Stamina i Spirit działają na wszystkie klasy, niezależnie od głównej statystyki.
+- Dodano arkusz statystyk postaci z wyborem klasy, poziomu, wyposażenia i ręczną symulacją wartości.
+- Agility zwiększa ruch i unik również magowi; profil klasy steruje wyłącznie wkładem do Mocy klasy.
+- Dodano Critical Strike, Haste, Mastery i Versatility jako ratingi zależne od poziomu.
+- Dodano typy pancerza cloth, leather, mail i plate oraz listę dozwolonych pancerzy dla klas.
+- Przedmioty przechowują komplet statystyk podstawowych i dodatkowych.
+- Runtime Godota oblicza statystyki klasy i odrzuca wyposażenie niedozwolonego typu.
+- Tracker Excel otrzymał arkusze Statystyki i Profile statystyk oraz rozszerzoną tabelę przedmiotów.
+
 ## 0.5.0 — 2026-07-13
 
 - Dodano kreator biegłości rodzajów broni rosnących przez poprawne używanie.

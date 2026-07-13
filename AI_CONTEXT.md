@@ -87,6 +87,8 @@ Nie wiadomo jeszcze, czy skrypt przechodzi parser aktualnej wersji Godota.
 
 Postać = rasa + wariant male/female + klasa + opcjonalna specjalizacja + poziom + sprzęt + traity.
 
+Statystyki mają dwa poziomy: efekt uniwersalny dla każdej postaci oraz wagę zależną od profilu klasy. Nigdy nie zeruj Agility, Strength ani Intellect tylko dlatego, że nie są główną statystyką klasy. Szczegóły i wzory znajdują się w `docs/STATS_AND_ARMOR.md`.
+
 Rasy:
 
 - Człowiek — Adaptacja;

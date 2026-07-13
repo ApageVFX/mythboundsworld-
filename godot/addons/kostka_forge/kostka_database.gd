@@ -129,6 +129,55 @@ func build_character(race_id: String, gender: String, class_id: String, speciali
 		"xp_total": xp_to_level(safe_level)
 	}
 
+func calculate_class_stats(race_id: String, class_id: String, level: int, core_stats: Dictionary, ratings: Dictionary = {}, equipment: Array[Dictionary] = []) -> Dictionary:
+	var race := get_entry("races", race_id)
+	var character_class := get_entry("classes", class_id)
+	var profile := get_entry("stat_profiles", str(character_class.get("stat_profile", "")))
+	if race.is_empty() or character_class.is_empty():
+		return {}
+	var total_core := {"strength": 0.0, "agility": 0.0, "intellect": 0.0, "stamina": 0.0, "spirit": 0.0}
+	var total_ratings := {"crit_rating": 0.0, "haste_rating": 0.0, "mastery_rating": 0.0, "versatility_rating": 0.0}
+	for stat in total_core:
+		total_core[stat] = float(core_stats.get(stat, 0.0))
+	for stat in total_ratings:
+		total_ratings[stat] = float(ratings.get(stat, 0.0))
+	var armor := float(character_class.get("base_armor_bonus", 0.0))
+	for item in equipment:
+		if not can_equip_item(class_id, item):
+			continue
+		armor += float(item.get("armor", 0.0))
+		for stat in total_core:
+			total_core[stat] += float(item.get(stat, 0.0))
+		for stat in total_ratings:
+			total_ratings[stat] += float(item.get(stat, 0.0))
+	var safe_level := maxi(1, level)
+	var speed_bonus := minf(0.10, total_core.agility * 0.0002)
+	var rating_base := 200.0 + safe_level * 15.0
+	return {
+		"core": total_core,
+		"ratings": total_ratings,
+		"primary_stat": str(profile.get("primary_stat", "strength")),
+		"class_power": total_core.strength * float(profile.get("strength_weight", 0.0)) + total_core.agility * float(profile.get("agility_weight", 0.0)) + total_core.intellect * float(profile.get("intellect_weight", 0.0)),
+		"health": float(race.get("base_health", 100.0)) + float(character_class.get("base_health_bonus", 0.0)) + (safe_level - 1) * 5.0 + total_core.stamina * float(profile.get("stamina_health", 5.0)),
+		"movement_speed": float(race.get("base_speed", 5.0)) * (1.0 + speed_bonus),
+		"movement_bonus": speed_bonus,
+		"dodge_chance": total_core.agility * 0.0001,
+		"carry_capacity": 20.0 + total_core.strength * 0.2,
+		"resource_max": 100.0 + (total_core.intellect * 2.0 if str(character_class.get("resource", "")) == "mana" else floorf(safe_level / 2.0)),
+		"resource_regen": total_core.spirit * float(profile.get("spirit_regen", 0.08)),
+		"armor": armor,
+		"crit_chance": 0.05 + total_ratings.crit_rating / rating_base,
+		"haste": total_ratings.haste_rating / rating_base,
+		"mastery": total_ratings.mastery_rating / (220.0 + safe_level * 15.0),
+		"versatility": total_ratings.versatility_rating / (250.0 + safe_level * 15.0)
+	}
+
+func can_equip_item(class_id: String, item: Dictionary) -> bool:
+	if str(item.get("kind", "")) != "armor" or str(item.get("armor_type", "none")) == "none":
+		return true
+	var character_class := get_entry("classes", class_id)
+	return csv_ids(character_class.get("allowed_armor", "")).has(str(item.get("armor_type", "none")))
+
 func _append_passive_trait(target: Array[String], ability_id: String) -> void:
 	if ability_id.is_empty():
 		return

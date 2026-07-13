@@ -9,6 +9,7 @@
 | [CHARACTERS_AND_PROGRESSION](CHARACTERS_AND_PROGRESSION.md) | Rasy, klasy, specjalizacje, XP i talenty |
 | [TOOLS_AND_CONTENT](TOOLS_AND_CONTENT.md) | Obsługa centrum, modelera i pipeline assetów |
 | [PROFESSIONS_CRAFTING_AND_ITEMS](PROFESSIONS_CRAFTING_AND_ITEMS.md) | Biegłości broni, profesje, receptury i losowe przedmioty |
+| [STATS_AND_ARMOR](STATS_AND_ARMOR.md) | Uniwersalne efekty statystyk, wagi klas i typy pancerza |
 | [DATA_DICTIONARY](DATA_DICTIONARY.md) | Pola, ID, referencje i format JSON |
 | [TECHNICAL_ARCHITECTURE](TECHNICAL_ARCHITECTURE.md) | Moduły runtime, sceny i przepływ danych |
 | [GODOT_IMPLEMENTATION](GODOT_IMPLEMENTATION.md) | Kolejność budowania projektu Godot |
