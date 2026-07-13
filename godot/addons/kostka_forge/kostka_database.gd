@@ -160,6 +160,125 @@ func roll_loot(table_id: String, rng: RandomNumberGenerator = null) -> Array[Dic
 				break
 	return result
 
+func advance_skill(definition_type: String, skill_id: String, points: int, stored_xp: float, successful_uses: int = 1) -> Dictionary:
+	var definition := get_entry(definition_type, skill_id)
+	if definition.is_empty():
+		return {"points": points, "xp": stored_xp, "gained": 0}
+	var maximum := maxi(1, int(definition.get("max_skill", 300)))
+	var gain_per_use := float(definition.get("xp_per_use", definition.get("skill_xp_base", 1.0)))
+	var xp_per_level := maxf(1.0, float(definition.get("xp_per_level", 10.0)))
+	var new_points := clampi(points, 0, maximum)
+	var xp := maxf(0.0, stored_xp) + maxi(0, successful_uses) * gain_per_use
+	var gained := 0
+	while new_points < maximum:
+		var required := xp_per_level * (1.0 + new_points * 0.02)
+		if xp < required:
+			break
+		xp -= required
+		new_points += 1
+		gained += 1
+	return {"points": new_points, "xp": xp, "gained": gained}
+
+func weapon_skill_bonuses(skill_id: String, points: int) -> Dictionary:
+	var definition := get_entry("weapon_skills", skill_id)
+	return {
+		"damage_percent": points * float(definition.get("damage_per_point", 0.0)),
+		"accuracy_percent": points * float(definition.get("accuracy_per_point", 0.0))
+	}
+
+func recipe_ingredients(recipe_id: String) -> Array[Dictionary]:
+	var recipe := get_entry("recipes", recipe_id)
+	var result: Array[Dictionary] = []
+	for line in str(recipe.get("ingredients", "")).split("\n", false):
+		var parts := line.split(",", false)
+		if parts.is_empty() or parts[0].strip_edges().is_empty():
+			continue
+		result.append({"item_id": parts[0].strip_edges(), "count": maxi(1, int(parts[1].strip_edges()) if parts.size() > 1 else 1)})
+	return result
+
+func can_craft(recipe_id: String, inventory: Dictionary, profession_skills: Dictionary) -> bool:
+	var recipe := get_entry("recipes", recipe_id)
+	if recipe.is_empty() or str(recipe.get("result_item", "")).is_empty():
+		return false
+	var profession_id := str(recipe.get("profession", ""))
+	if not profession_id.is_empty() and int(profession_skills.get(profession_id, 0)) < int(recipe.get("required_skill", 1)):
+		return false
+	for ingredient in recipe_ingredients(recipe_id):
+		if int(inventory.get(ingredient.item_id, 0)) < int(ingredient.count):
+			return false
+	return true
+
+func craft_recipe(recipe_id: String, inventory: Dictionary, profession_skills: Dictionary) -> Dictionary:
+	if not can_craft(recipe_id, inventory, profession_skills):
+		return {"success": false, "inventory": inventory}
+	var updated := inventory.duplicate(true)
+	for ingredient in recipe_ingredients(recipe_id):
+		updated[ingredient.item_id] = int(updated.get(ingredient.item_id, 0)) - int(ingredient.count)
+	var recipe := get_entry("recipes", recipe_id)
+	var result_id := str(recipe.get("result_item", ""))
+	updated[result_id] = int(updated.get(result_id, 0)) + maxi(1, int(recipe.get("result_count", 1)))
+	return {"success": true, "inventory": updated, "item_id": result_id, "count": maxi(1, int(recipe.get("result_count", 1)))}
+
+func roll_item_variant(item_id: String, rng: RandomNumberGenerator = null) -> Dictionary:
+	var base_item := get_entry("items", item_id)
+	if base_item.is_empty():
+		return {}
+	var result := base_item.duplicate(true)
+	result["base_item_id"] = item_id
+	result["rolled_affixes"] = []
+	if str(base_item.get("random_mode", "fixed")) != "affixes":
+		return result
+	var pool := get_entry("affix_pools", str(base_item.get("affix_pool", "")))
+	if pool.is_empty():
+		return result
+	var random := rng if rng != null else RandomNumberGenerator.new()
+	if rng == null:
+		random.randomize()
+	var available: Array[Dictionary] = []
+	var item_tags := csv_ids(base_item.get("tags", ""))
+	for affix_id in csv_ids(pool.get("affixes", "")):
+		var affix := get_entry("affixes", affix_id)
+		if affix.is_empty() or int(affix.get("min_level", 1)) > int(base_item.get("item_level", 1)):
+			continue
+		var allowed := csv_ids(affix.get("allowed_item_tags", ""))
+		if not allowed.is_empty() and not allowed.any(func(tag): return item_tags.has(tag)):
+			continue
+		available.append(affix)
+	var minimum := maxi(0, int(pool.get("min_rolls", 1)))
+	var maximum := maxi(minimum, int(pool.get("max_rolls", minimum)))
+	var rolls := mini(available.size(), random.randi_range(minimum, maximum))
+	var prefixes := PackedStringArray()
+	var suffixes := PackedStringArray()
+	for _roll in range(rolls):
+		var total_weight := 0.0
+		for affix in available:
+			total_weight += maxf(0.0, float(affix.get("weight", 1.0)))
+		var cursor := random.randf_range(0.0, total_weight)
+		var selected_index := 0
+		for index in range(available.size()):
+			cursor -= maxf(0.0, float(available[index].get("weight", 1.0)))
+			if cursor <= 0.0:
+				selected_index = index
+				break
+		var selected := available.pop_at(selected_index)
+		var value := random.randf_range(float(selected.get("min_value", 0.0)), float(selected.get("max_value", 0.0)))
+		var stat := str(selected.get("stat", ""))
+		if str(selected.get("operation", "add")) == "multiply":
+			result[stat] = float(result.get(stat, 0.0)) * (1.0 + value)
+		else:
+			result[stat] = float(result.get(stat, 0.0)) + value
+		result.rolled_affixes.append({"id": selected.id, "value": value})
+		if str(selected.get("position", "prefix")) == "suffix":
+			suffixes.append(str(selected.get("name", selected.id)))
+		else:
+			prefixes.append(str(selected.get("name", selected.id)))
+	var name_parts := PackedStringArray()
+	name_parts.append_array(prefixes)
+	name_parts.append(str(base_item.get("name", item_id)))
+	name_parts.append_array(suffixes)
+	result["name"] = " ".join(name_parts)
+	return result
+
 func _parse_loot_entries(text: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for line in text.split("\n", false):

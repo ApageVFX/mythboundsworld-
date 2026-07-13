@@ -24,7 +24,7 @@
     },
     "data": {
       "type": "object",
-      "required": ["races", "classes", "specializations", "talent_trees", "traits", "abilities", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
+      "required": ["races", "classes", "specializations", "talent_trees", "traits", "abilities", "weapon_skills", "professions", "affixes", "affix_pools", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
       "properties": {
         "races": { "$ref": "#/$defs/entities" },
         "classes": { "$ref": "#/$defs/entities" },
@@ -32,6 +32,10 @@
         "talent_trees": { "$ref": "#/$defs/entities" },
         "traits": { "$ref": "#/$defs/entities" },
         "abilities": { "$ref": "#/$defs/entities" },
+        "weapon_skills": { "$ref": "#/$defs/entities" },
+        "professions": { "$ref": "#/$defs/entities" },
+        "affixes": { "$ref": "#/$defs/entities" },
+        "affix_pools": { "$ref": "#/$defs/entities" },
         "items": { "$ref": "#/$defs/entities" },
         "creatures": { "$ref": "#/$defs/entities" },
         "biomes": { "$ref": "#/$defs/entities" },

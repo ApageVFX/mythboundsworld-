@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 — 2026-07-13
+
+- Dodano kreator biegłości rodzajów broni rosnących przez poprawne używanie.
+- Dodano profesje dostępne dla wszystkich: górnictwo, wędkarstwo, pierwszą pomoc, alchemię, kowalstwo i krawiectwo.
+- Kreator receptur ma wizualne wiersze „przedmiot + ilość” korzystające ze wspólnej bazy przedmiotów.
+- Rozbudowano kreator przedmiotów o sloty, stosy, poziomy, biegłość broni i tryb losowych afiksów.
+- Dodano kreatory afiksów oraz pul losowych cech z filtrami tagów, poziomu i wagami.
+- Dodano podgląd losowania wariantu przedmiotu.
+- Runtime Godota potrafi naliczać biegłości, wykonywać crafting atomowo i losować warianty przedmiotów.
+- Tracker Excel zawiera nowe arkusze Biegłości, Profesje i Afiksy oraz rozbudowane Przedmioty i Receptury.
+
 ## 0.4.3 — 2026-07-13
 
 - Uodporniono wybór warstwy na przebudowy miniatur i różne miejsca kliknięcia w karcie.

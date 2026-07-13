@@ -41,6 +41,10 @@ Aktualne kolekcje:
 - `talent_trees`;
 - `traits`;
 - `abilities`;
+- `weapon_skills`;
+- `professions`;
+- `affixes`;
+- `affix_pools`;
 - `items`;
 - `creatures`;
 - `biomes`;

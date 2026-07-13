@@ -149,13 +149,29 @@ W przyszłości `damage` należy zastąpić bardziej ogólną listą efektów.
 
 ## items
 
-Typy: `weapon`, `armor`, `consumable`, `material`, `quest`.
+Typy: `weapon`, `armor`, `consumable`, `material`, `tool`, `quest`.
 
 Referencje:
 
 - `abilities` → `abilities`;
 - `traits` → `traits`;
+- `weapon_skill` → `weapon_skills`;
+- `affix_pool` → `affix_pools`;
 - `model` → plik assetu.
+
+`random_mode` ma wartość `fixed` albo `affixes`. Przedmiot z trybem `affixes` nadal jest bazą o stałym modelu, slocie i statystykach, na którą nakłada się cechy z dozwolonej puli.
+
+## weapon_skills
+
+Definicje biegłości rodzajów broni. Najważniejsze pola: `weapon_tags`, `max_skill`, `xp_per_use`, `xp_per_level`, `damage_per_point`, `accuracy_per_point`.
+
+## professions
+
+Profesje są dostępne dla wszystkich postaci. `category` przyjmuje `gathering`, `crafting` albo `secondary`. `stations` i `resource_tags` są listami tagów rozdzielonych przecinkami.
+
+## affixes i affix_pools
+
+Afiks definiuje pozycję w nazwie, minimalną rzadkość i poziom, tagi przedmiotów, statystykę, operację, zakres wartości oraz wagę. Pula przechowuje referencje do afiksów i liczbę losowań.
 
 ## creatures
 
@@ -197,7 +213,7 @@ Składnik:
 item_id, count
 ```
 
-Pola: station, result_item, result_count, ingredients, required_trait.
+Pola: profession, required_skill, station, craft_time, result_item, result_count, ingredients, required_trait.
 
 ## quests
 
@@ -218,4 +234,3 @@ Każda niekompatybilna zmiana:
 3. zachowuje kopię źródłowego pliku;
 4. aktualizuje schema, loader, UI i dokumentację;
 5. ma fixture starej wersji i test migracji.
-

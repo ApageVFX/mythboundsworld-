@@ -75,6 +75,11 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - obliczać XP;
 - składać postać z rasy, płci, klasy, specjalizacji i poziomu;
 - losować loot.
+- naliczać postęp biegłości broni i profesji;
+- sprawdzać oraz wykonywać receptury atomowo;
+- losować warianty przedmiotów z kontrolowanych pul afiksów.
+
+Przedmioty losowe zawsze zachowują `base_item_id`. Afiksy muszą przejść filtry tagów i poziomu. Receptury odwołują się wyłącznie do istniejących rekordów `items`.
 
 Nie wiadomo jeszcze, czy skrypt przechodzi parser aktualnej wersji Godota.
 
