@@ -16,6 +16,7 @@ Status: **Gotowe**
 - 14 specjalizacji;
 - 14 drzewek;
 - generator postaci;
+- biblioteka 220 slotów wyglądu i składanie zestawów postaci;
 - loader Godot;
 - tracker Excel;
 - dokumentacja repozytorium.
@@ -114,6 +115,7 @@ Definicja ukończenia: 15–30 minut spójnej gry bez używania narzędzi dewelo
 Status: **Planowane po pionowym wycinku**
 
 - finalne modele 5 ras male/female;
+- body type 1/2, 20 twarzy i 20 fryzur na rasę — wdrażane najpierw dla jednej rasy;
 - rig części sztywnych;
 - animacje bazowe;
 - runtime kreator postaci;
@@ -141,4 +143,3 @@ Definicja ukończenia: demo działa na laptopie docelowym bez krytycznych błęd
 ## Kolejność bez skrótów
 
 Nie przechodź do pełnego proceduralnego świata przed ukończeniem walki na arenie. Nie modeluj wszystkich ras przed potwierdzeniem pipeline jednej postaci. Nie implementuj 7 klas jednocześnie. Każdy kolejny etap ma redukować ryzyko następnego.
-

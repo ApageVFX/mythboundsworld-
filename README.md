@@ -20,6 +20,9 @@ Gotowe i przetestowane:
 - rysowanie na siatce linii, prostokątów, kwadratów i kół — jako obrys lub wypełnienie;
 - import i eksport modeli JSON oraz OBJ + MTL;
 - publikowanie modelu voxelowego bezpośrednio jako broń, pancerz, miksturę lub inny przedmiot;
+- publikowanie ciał, twarzy i fryzur do biblioteki części postaci;
+- 20 slotów twarzy i 20 slotów fryzur na każdą rasę oraz body type 1/2 dla male/female;
+- składanie i zapisywanie gotowego wyglądu w Generatorze postaci;
 - mikstury z czasem użycia, ruchem podczas picia, czasem efektu i cooldownem;
 - 5 przykładowych ras z wariantami male/female i pasywkami;
 - 7 klas, po 2 specjalizacje każda;
@@ -38,7 +41,7 @@ Nie jest jeszcze gotowe:
 - grywalny kontroler postaci;
 - generowanie i streaming chunków;
 - system walki uruchomiony w silniku;
-- finalne modele ras male/female;
+- finalne modele ras, dwa typy ciała oraz właściwe warianty twarzy i fryzur;
 - rig i animacje;
 - runtime test addonu, ponieważ Godot nie jest jeszcze zainstalowany.
 

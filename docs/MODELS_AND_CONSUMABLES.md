@@ -11,6 +11,8 @@ W CubeForge Modeler gotowy model można dodać do gry bez ręcznego przepisywani
 
 Model zostaje osadzony w `assets.models`, a w `data.items` powstaje wpis z odwołaniem `cubeforge://models/<id>`. Ponowne opublikowanie tego samego ID aktualizuje model i zachowuje pozostałe ustawienia istniejącego przedmiotu. Jeden model można przypisać wielu przedmiotom, na przykład kilku miksturom korzystającym z tej samej butelki.
 
+Wyjątkiem jest kategoria **Postać / element wyglądu**. Taki model wypełnia slot `assets.character_parts` i nie tworzy wpisu w `data.items`. Ciało, twarz i fryzura są następnie zapisywane jako gotowa kombinacja w `data.character_looks`.
+
 ## Użycie w Godot
 
 `KostkaDatabase` udostępnia:
@@ -18,6 +20,9 @@ Model zostaje osadzony w `assets.models`, a w `data.items` powstaje wpis z odwo�
 - `get_model_asset(model_ref)` — odczyt osadzonego modelu;
 - `build_voxel_mesh(asset, voxel_scale)` — budowę lekkiego `ArrayMesh` bez wewnętrznych ścian;
 - `create_item_model(item_id, voxel_scale)` — gotowy `MeshInstance3D` dla przedmiotu;
+- `get_character_part(race_id, part_type, variant, gender, body_type)` — wyszukanie części wyglądu;
+- `resolve_character_look(look_id)` — uzupełnienie referencji gotowego wyglądu;
+- `create_character_look_model(look_id, voxel_scale)` — `Node3D` z ciałem, twarzą i fryzurą;
 - `get_item_use_action(item_id)` — parametry użycia mikstury, jedzenia lub bandaża.
 
 ```gdscript

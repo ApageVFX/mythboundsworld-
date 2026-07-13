@@ -187,9 +187,16 @@
         <div class="publish-grid">
           <label>Nazwa modelu<input id="assetName" value="Nowy model"></label>
           <label>ID<input id="assetId" value="nowy_model" pattern="[a-z0-9_]+"></label>
-          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option></select></label>
+          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option><option value="character">Postać / element wyglądu</option></select></label>
+          <div id="characterAssetFields" class="publish-grid" hidden>
+            <label>Rasa<select id="assetRace"></select></label>
+            <label>Element<select id="assetPart"><option value="body">Ciało postaci</option><option value="face">Twarz</option><option value="hair">Fryzura</option><option value="complete">Kompletny model postaci</option></select></label>
+            <label>Wariant<select id="assetGender"><option value="all">Uniwersalny</option><option value="male">Male</option><option value="female">Female</option></select></label>
+            <label>Typ ciała<select id="assetBodyType"><option value="body_type_1">Body type 1</option><option value="body_type_2">Body type 2</option></select></label>
+            <label id="assetVariantLabel">Numer wariantu (1–20)<input id="assetVariant" type="number" min="1" max="20" value="1"></label>
+          </div>
           <button id="publishBtn" class="primary">＋ Dodaj do biblioteki i przedmiotów</button>
-          <div class="hint publish-note">Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele mikstur może używać tego samego modelu.</div>
+          <div id="publishNote" class="hint publish-note">Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele mikstur może używać tego samego modelu.</div>
         </div>
       </div>
     </aside>
@@ -222,7 +229,7 @@
   const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
   let gridSize = 16, maxY = 32, layer = 0, tool = 'place', selectedColor = palette[0];
   let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false;
-  let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon'};
+  let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1};
   let yaw = -Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], toastTimer, showWire = false, showGround = true, paint3d = false;
   const key = (x,y,z) => `${x},${y},${z}`;
   const parseKey = k => k.split(',').map(Number);
@@ -373,10 +380,18 @@
   const pointerUp = () => {if(!drawing)return;if(tool==='shape'&&shapeStart){const cells=symmetryCells(shapeCells),meta=ensureLayer(layer);if(!meta.visible)meta.visible=true;for(const {x,z} of cells){const k=key(x,layer,z);if(shapeErase)voxels.delete(k);else voxels.set(k,selectedColor);}const action=shapeErase?'Usunięto':'Narysowano',name=$('#shapeSelect').selectedOptions[0].textContent;drawing=false;shapeStart=null;shapeCells=[];endAction();render();announce(`${action}: ${name} · ${cells.length} pól`);return;}drawing=false;endAction();renderLayers();};
   const setTool = t => {tool=t;shapeStart=null;shapeCells=[];document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('#shapeHint').textContent=t==='shape'?($('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.'):'Wybierz Kształty i przeciągnij po siatce.';renderGrid();};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
-  const modelDocument = () => ({format:'cubeforge-model',version:3,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,gridSize,maxY,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
+  const modelDocument = () => ({format:'cubeforge-model',version:4,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,...(modelMeta.category==='character'?{character:{race_id:modelMeta.race_id,part_type:modelMeta.part_type,gender:modelMeta.gender,body_type:modelMeta.body_type,variant:modelMeta.variant}}:{}),gridSize,maxY,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
   const saveJSON = () => download(`${modelMeta.id||'model'}.cubeforge.json`,JSON.stringify(modelDocument(),null,2),'application/json');
   const normalizeId = value => String(value||'model').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48)||'model';
-  const syncMeta = () => {modelMeta={id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category:$('#assetCategory').value};$('#assetId').value=modelMeta.id;autosave();};
+  const refreshCharacterAssetFields = () => {
+    const isCharacter=$('#assetCategory').value==='character',part=$('#assetPart').value;
+    $('#characterAssetFields').hidden=!isCharacter;$('#assetVariantLabel').hidden=!isCharacter||part==='body'||part==='complete';
+    let races=[];try{races=JSON.parse(localStorage.getItem('kostka-forge-project'))?.data?.races||[];}catch{}
+    const raceSelect=$('#assetRace'),selected=modelMeta.race_id||raceSelect.value;raceSelect.innerHTML=races.length?races.map(r=>`<option value="${r.id}">${r.name||r.id}</option>`).join(''):'<option value="czlowiek">Człowiek</option>';raceSelect.value=races.some(r=>r.id===selected)?selected:raceSelect.options[0].value;
+    $('#publishBtn').textContent=isCharacter?'＋ Dodaj do biblioteki postaci':'＋ Dodaj do biblioteki i przedmiotów';
+    $('#publishNote').textContent=isCharacter?'Model trafi do biblioteki części postaci. Ciało, twarz i fryzurę połączysz później w Generatorze postaci.':'Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele przedmiotów może używać tego samego modelu.';
+  };
+  const syncMeta = () => {modelMeta={id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category:$('#assetCategory').value,race_id:$('#assetRace').value||modelMeta.race_id||'czlowiek',part_type:$('#assetPart').value||modelMeta.part_type||'body',gender:$('#assetGender').value||modelMeta.gender||'all',body_type:$('#assetBodyType').value||modelMeta.body_type||'body_type_1',variant:Math.max(1,Math.min(20,Number($('#assetVariant').value)||1))};$('#assetId').value=modelMeta.id;$('#assetVariant').value=modelMeta.variant;autosave();};
   const publishToGame = () => {
     if(!voxels.size){announce('Najpierw zbuduj model');return;}
     syncMeta();
@@ -387,13 +402,21 @@
     const ref=`cubeforge://models/${modelMeta.id}`,asset={...modelDocument(),ref,voxel_count:voxels.size};
     const existingAsset=project.assets.models.findIndex(x=>typeof x==='object'&&x.id===modelMeta.id);
     if(existingAsset>=0)project.assets.models[existingAsset]=asset;else project.assets.models.push(asset);
-    const kind={weapon:'weapon',armor:'armor',potion:'consumable',material:'material',tool:'tool',item:'misc'}[modelMeta.category]||'misc';
-    let item=project.data.items.find(x=>x.id===modelMeta.id);
-    if(!item){item={id:modelMeta.id,name:modelMeta.name,description:'Przedmiot utworzony z modelu voxelowego.',kind,slot:modelMeta.category==='weapon'?'main_hand':'none',armor_type:'none',rarity:'common',item_level:1,stack_size:modelMeta.category==='potion'?20:kind==='material'?99:1,random_mode:'fixed',model:ref,value:1,damage:modelMeta.category==='weapon'?1:0,armor:0,tags:modelMeta.category==='potion'?'consumable, potion':modelMeta.category};project.data.items.push(item);}
-    item.name=modelMeta.name;item.kind=kind;item.model=ref;item.tags=String(item.tags||modelMeta.category);
-    if(modelMeta.category==='potion')Object.assign(item,{consumable_type:'potion',use_time:Number(item.use_time??10),can_move_while_using:item.can_move_while_using??'yes',interrupt_on_damage:item.interrupt_on_damage??'yes',effect_duration:Number(item.effect_duration??3600),cooldown:Number(item.cooldown??0),effect_stat:item.effect_stat||'haste_rating',effect_operation:item.effect_operation||'add',effect_value:Number(item.effect_value??10)});
+    if(modelMeta.category==='character'){
+      project.assets.character_parts??=[];const slotId=modelMeta.part_type==='body'?`${modelMeta.race_id}_body_${modelMeta.gender}_${modelMeta.body_type}`:modelMeta.part_type==='complete'?`${modelMeta.race_id}_complete_${modelMeta.id}`:`${modelMeta.race_id}_${modelMeta.part_type}_${String(modelMeta.variant).padStart(2,'0')}`;
+      const part={slot_id:slotId,race_id:modelMeta.race_id,part_type:modelMeta.part_type,gender:modelMeta.gender,body_type:modelMeta.body_type,variant:modelMeta.variant,name:modelMeta.name,model_ref:ref,status:'ready'},partIndex=project.assets.character_parts.findIndex(x=>x.slot_id===slotId);
+      if(partIndex>=0)project.assets.character_parts[partIndex]={...project.assets.character_parts[partIndex],...part};else project.assets.character_parts.push(part);
+      const race=project.data.races?.find(x=>x.id===modelMeta.race_id);if(race&&modelMeta.part_type==='body'&&modelMeta.gender!=='all')race[`${modelMeta.gender}_${modelMeta.body_type}_model`]=ref;
+      if(modelMeta.part_type==='complete'){project.data.character_looks??=[];let look=project.data.character_looks.find(x=>x.id===modelMeta.id);if(!look){look={id:modelMeta.id,name:modelMeta.name,race:modelMeta.race_id,gender:modelMeta.gender,body_type:modelMeta.body_type};project.data.character_looks.push(look);}look.complete_model=ref;}
+    }else{
+      const kind={weapon:'weapon',armor:'armor',potion:'consumable',material:'material',tool:'tool',item:'misc'}[modelMeta.category]||'misc';
+      let item=project.data.items.find(x=>x.id===modelMeta.id);
+      if(!item){item={id:modelMeta.id,name:modelMeta.name,description:'Przedmiot utworzony z modelu voxelowego.',kind,slot:modelMeta.category==='weapon'?'main_hand':'none',armor_type:'none',rarity:'common',item_level:1,stack_size:modelMeta.category==='potion'?20:kind==='material'?99:1,random_mode:'fixed',model:ref,value:1,damage:modelMeta.category==='weapon'?1:0,armor:0,tags:modelMeta.category==='potion'?'consumable, potion':modelMeta.category};project.data.items.push(item);}
+      item.name=modelMeta.name;item.kind=kind;item.model=ref;item.tags=String(item.tags||modelMeta.category);
+      if(modelMeta.category==='potion')Object.assign(item,{consumable_type:'potion',use_time:Number(item.use_time??10),can_move_while_using:item.can_move_while_using??'yes',interrupt_on_damage:item.interrupt_on_damage??'yes',effect_duration:Number(item.effect_duration??3600),cooldown:Number(item.cooldown??0),effect_stat:item.effect_stat||'haste_rating',effect_operation:item.effect_operation||'add',effect_value:Number(item.effect_value??10)});
+    }
     project.meta.updated=new Date().toISOString();
-    try {localStorage.setItem('kostka-forge-project',JSON.stringify(project));announce(`Dodano „${modelMeta.name}” jako ${modelMeta.category}.`);$('#status').textContent='Model jest gotowy do użycia w grze';} catch {announce('Projekt jest za duży dla pamięci lokalnej — zapisz model JSON');}
+    try {localStorage.setItem('kostka-forge-project',JSON.stringify(project));announce(modelMeta.category==='character'?`Dodano „${modelMeta.name}” do biblioteki postaci.`:`Dodano „${modelMeta.name}” jako ${modelMeta.category}.`);$('#status').textContent='Model jest gotowy do użycia w grze';} catch {announce('Projekt jest za duży dla pamięci lokalnej — zapisz model JSON');}
   };
   const exportOBJ = () => {
     if(!voxels.size){announce('Model jest pusty');return;}
@@ -404,7 +427,7 @@
     download(`${modelMeta.id}.obj`,obj);setTimeout(()=>download(`${modelMeta.id}.mtl`,mtl),180);announce(`Wyeksportowano ${modelMeta.id}.obj i ${modelMeta.id}.mtl`);
   };
   const loadData = data => {
-    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(32,Number(data.gridSize)||16));$('#gridSelect').value=String(gridSize);voxels=new Map();layerMeta=new Map();modelMeta={id:normalizeId(data.id||modelMeta.id),name:data.name||modelMeta.name,category:data.category||modelMeta.category};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;
+    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(32,Number(data.gridSize)||16));$('#gridSelect').value=String(gridSize);voxels=new Map();layerMeta=new Map();modelMeta={id:normalizeId(data.id||modelMeta.id),name:data.name||modelMeta.name,category:data.category||modelMeta.category,race_id:data.character?.race_id||'',part_type:data.character?.part_type||'body',gender:data.character?.gender||'all',body_type:data.character?.body_type||'body_type_1',variant:Number(data.character?.variant)||1};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id;
     if(Array.isArray(data.layers))for(const item of data.layers){if(Array.isArray(item)){layerMeta.set(Number(item[0]),item[1]);}else if(Number.isFinite(Number(item.y))){layerMeta.set(Number(item.y),{name:item.name||`Warstwa ${item.y}`,visible:item.visible!==false,locked:item.locked===true});}}
     for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}undoStack=[];redoStack=[];layer=0;ensureLayer(0);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);render();autosave();announce('Model został otwarty');
   };
@@ -443,7 +466,7 @@
   $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${layerInfo(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);endAction();render();announce('Warstwa została usunięta');};
   $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);layer=0;endAction();render();announce('Utworzono pusty model');};
   $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
-  $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=syncMeta;$('#publishBtn').onclick=publishToGame;
+  $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{refreshCharacterAssetFields();syncMeta();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant'])$(id).onchange=()=>{refreshCharacterAssetFields();syncMeta();};$('#publishBtn').onclick=publishToGame;
   $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};
   $('#humanoidBtn').onclick=()=>preset('humanoid');$('#treeBtn').onclick=()=>preset('tree');$('#platformBtn').onclick=()=>preset('platform');
   const setView=(name,newYaw,newPitch)=>{yaw=newYaw;pitch=newPitch;panX=panY=0;document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.toggle('active',b.id===`view${name}Btn`));renderPreview();};
@@ -459,7 +482,8 @@
   let resizeFrame=0;
   new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{renderGrid();renderPreview();});}).observe(document.querySelector('main'));
   renderSwatches();
-  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);if(saved.modelMeta)modelMeta=saved.modelMeta;$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);}} catch {}
+  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);if(saved.modelMeta)modelMeta={race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1,...saved.modelMeta};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);}} catch {}
+  refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id||$('#assetRace').value;
   render();
 })();
 </script>

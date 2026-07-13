@@ -20,7 +20,7 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 
 ### Centrum danych
 
-- CRUD dla 13 kategorii danych.
+- CRUD dla danych rozgrywki oraz gotowych wyglądów postaci.
 - Autozapis localStorage.
 - Import/eksport całego projektu JSON.
 - Walidacja ID i referencji.
@@ -52,6 +52,8 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - publikowanie osadzonego modelu jako broni, pancerza, mikstury lub innego przedmiotu.
 - malowanie w podglądzie 3D: pojedynczy voxel lub cała połączona ścianka; przeciągnięcie obraca bez malowania.
 - narzędzie Kształty na siatce 2D: linie, prostokąty, kwadraty i koła z podglądem, usuwaniem PPM, undo oraz symetrią.
+- publikowanie modeli jako ciało, twarz, fryzura albo kompletny model postaci bez tworzenia przypadkowego przedmiotu.
+- biblioteka 220 lekkich slotów: 20 ciał, 100 twarzy i 100 fryzur dla pięciu ras.
 
 ### Dane startera
 
@@ -84,6 +86,7 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - sprawdzać oraz wykonywać receptury atomowo;
 - losować warianty przedmiotów z kontrolowanych pul afiksów.
 - budować voxelowy `ArrayMesh` i tworzyć model przedmiotu;
+- rozwiązywać sloty wyglądu i składać `Node3D` postaci z ciała, twarzy i fryzury;
 - zwracać parametry czasowego użycia mikstur, jedzenia i bandaży.
 
 Przedmioty losowe zawsze zachowują `base_item_id`. Afiksy muszą przejść filtry tagów i poziomu. Receptury odwołują się wyłącznie do istniejących rekordów `items`.
@@ -92,7 +95,9 @@ Nie wiadomo jeszcze, czy skrypt przechodzi parser aktualnej wersji Godota.
 
 ## System postaci
 
-Postać = rasa + wariant male/female + klasa + opcjonalna specjalizacja + poziom + sprzęt + traity.
+Postać = rasa + wariant male/female + body type 1/2 + twarz 1–20 + fryzura 1–20 + klasa + opcjonalna specjalizacja + poziom + sprzęt + traity.
+
+Assety wyglądu są przechowywane jako modele w `assets.models`, natomiast `assets.character_parts` trzyma wyłącznie slot i `model_ref`. Gotowe kombinacje zapisuje `data.character_looks`. Nie twórz 200 kopii pełnej postaci.
 
 Statystyki mają dwa poziomy: efekt uniwersalny dla każdej postaci oraz wagę zależną od profilu klasy. Nigdy nie zeruj Agility, Strength ani Intellect tylko dlatego, że nie są główną statystyką klasy. Szczegóły i wzory znajdują się w `docs/STATS_AND_ARMOR.md`.
 

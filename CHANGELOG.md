@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0 — 2026-07-13
+
+- Dodano kategorię Modelera **Postać / element wyglądu** z wyborem rasy, ciała, twarzy, fryzury, male/female, body type 1/2 i wariantu 1–20.
+- Biblioteka rezerwuje 220 lekkich slotów: 20 ciał, 100 twarzy i 100 fryzur dla pięciu ras.
+- Generator postaci pozwala wybrać części i zapisać ich kombinację jako gotowy rekord `character_looks`.
+- Publikowanie elementu postaci nie tworzy już przypadkowego wpisu w przedmiotach.
+- Addon Godota potrafi znaleźć część wyglądu i złożyć ciało, twarz oraz fryzurę w jeden `Node3D`.
+- Tracker Excel otrzymał arkusz **Wyglądy** i zadania produkcyjne dla całej biblioteki.
+
 ## 0.9.1 — 2026-07-13
 
 - Kółko myszy nad siatką przeskakuje teraz wyłącznie między istniejącymi warstwami.

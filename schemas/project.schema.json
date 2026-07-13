@@ -29,6 +29,10 @@
               { "$ref": "#/$defs/model_asset" }
             ]
           }
+        },
+        "character_parts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/character_part" }
         }
       }
     },
@@ -37,6 +41,7 @@
       "required": ["races", "classes", "stat_definitions", "stat_profiles", "specializations", "talent_trees", "traits", "abilities", "weapon_skills", "professions", "affixes", "affix_pools", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
       "properties": {
         "races": { "$ref": "#/$defs/entities" },
+        "character_looks": { "$ref": "#/$defs/entities" },
         "classes": { "$ref": "#/$defs/entities" },
         "stat_definitions": { "$ref": "#/$defs/entities" },
         "stat_profiles": { "$ref": "#/$defs/entities" },
@@ -72,9 +77,24 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
         "format": { "const": "cubeforge-model" },
-        "category": { "enum": ["weapon", "armor", "potion", "material", "tool", "item"] },
+        "category": { "enum": ["weapon", "armor", "potion", "material", "tool", "item", "character"] },
         "ref": { "type": "string", "pattern": "^cubeforge://models/" },
         "voxels": { "type": "array" }
+      },
+      "additionalProperties": true
+    },
+    "character_part": {
+      "type": "object",
+      "required": ["slot_id", "race_id", "part_type", "model_ref"],
+      "properties": {
+        "slot_id": { "type": "string" },
+        "race_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "part_type": { "enum": ["body", "face", "hair", "complete"] },
+        "gender": { "enum": ["all", "male", "female"] },
+        "body_type": { "enum": ["all", "body_type_1", "body_type_2"] },
+        "variant": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "model_ref": { "type": "string" },
+        "status": { "enum": ["empty", "ready"] }
       },
       "additionalProperties": true
     },

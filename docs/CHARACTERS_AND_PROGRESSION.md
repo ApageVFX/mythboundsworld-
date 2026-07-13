@@ -6,6 +6,9 @@
 Postać
 ├─ rasa
 ├─ wariant wyglądu: male/female
+├─ typ ciała: body type 1/body type 2
+├─ twarz: slot 1–20 dla danej rasy
+├─ fryzura: slot 1–20 dla danej rasy
 ├─ klasa
 ├─ specjalizacja po osiągnięciu wymaganego poziomu
 ├─ poziom i XP
@@ -64,6 +67,23 @@ Male i female są wariantami modelu, nie osobnymi rasami. Statystyki i dostęp d
 - nazwa ścieżki modelu.
 
 Nie należy przypisywać mechanicznych bonusów do płci.
+
+## Modułowy wygląd postaci
+
+CubeForge nie duplikuje całej postaci dla każdej kombinacji kosmetycznej. Wygląd jest składany z lekkich referencji:
+
+```text
+Gotowy wygląd
+├─ ciało: rasa + male/female + body type 1/2
+├─ twarz: jeden z 20 slotów rasy
+└─ fryzura: jeden z 20 slotów rasy
+```
+
+Dla pięciu ras biblioteka rezerwuje łącznie 220 slotów: 20 modeli ciała, 100 twarzy i 100 fryzur. Pusty slot jest planem produkcyjnym, a nie kopią modelu. Po opublikowaniu assetu z Modelera slot otrzymuje `model_ref` i status `ready`.
+
+Generator postaci pozwala wybrać te trzy części i zapisać je jako rekord `character_looks`. Male/female oraz typ ciała są wyłącznie wizualne. Twarze i fryzury mogą być uniwersalne albo oznaczone wariantem podczas publikacji.
+
+Wszystkie części muszą używać tej samej skali, orientacji i punktu odniesienia. Pivot ciała, twarzy i fryzury powinien znajdować się w tym samym układzie współrzędnych, aby Godot mógł nałożyć meshe bez ręcznych przesunięć.
 
 ## Klasy i specjalizacje
 
@@ -229,4 +249,3 @@ Warrior jest rekomendowany jako pierwszy pionowy wycinek:
 - tarcza pozwala testować defensywę;
 - brak pocisków i skomplikowanych summonów;
 - dobra baza do testu animacji sztywnych części.
-

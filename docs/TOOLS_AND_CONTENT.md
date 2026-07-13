@@ -120,7 +120,9 @@ Presety są testami funkcji, nie assetami produkcyjnymi. Można je nadpisać i z
 
 ### Format JSON modelu
 
-Modeler zapisuje metadane `id`, `name` i `category`. Przycisk **Dodaj do biblioteki i przedmiotów** osadza model w projekcie, tworzy odwołanie `cubeforge://models/<id>` i automatycznie tworzy albo aktualizuje wpis w `data.items`.
+Modeler zapisuje metadane `id`, `name` i `category`. Dla broni, pancerza, mikstury, materiału, narzędzia i zwykłego przedmiotu przycisk publikowania osadza model w projekcie, tworzy odwołanie `cubeforge://models/<id>` i automatycznie tworzy albo aktualizuje wpis w `data.items`.
+
+Kategoria **Postać / element wyglądu** nie tworzy przedmiotu. Pokazuje dodatkowe pola: rasa, element (`body`, `face`, `hair`, `complete`), wariant male/female, body type 1/2 i numer wariantu 1–20. Model trafia do `assets.models`, a odpowiadający mu slot w `assets.character_parts` otrzymuje referencję. Gotowy zestaw składa się i zapisuje w **Generatorze postaci**.
 
 Każdy voxel ma:
 
@@ -157,17 +159,16 @@ MTL powinien leżeć obok odpowiadającego OBJ.
 
 ## Pipeline postaci
 
-1. Wybierz jedną rasę i wariant.
-2. Zbuduj sylwetkę w modelerze.
-3. Zapisz JSON modelu.
-4. Wyeksportuj OBJ + MTL.
-5. Umieść pliki w projekcie Godot.
-6. Sprawdź skalę i pivot.
-7. Podziel model na sztywne części, jeśli animacja tego wymaga.
-8. Utwórz rig/scenę postaci.
-9. Przypisz AnimationPlayer/AnimationTree.
-10. Wpisz ścieżkę w rekordzie rasy.
-11. Sprawdź male/female w generatorze i runtime.
+1. Wybierz rasę, male/female i body type 1/2.
+2. Zbuduj ciało w modelerze i opublikuj je jako **Postać → Ciało**.
+3. Zbuduj twarz, wybierz numer 1–20 i opublikuj ją do tego slotu.
+4. Zbuduj fryzurę, wybierz numer 1–20 i opublikuj ją do tego slotu.
+5. Zachowaj wspólną skalę, osie i pivot dla wszystkich części.
+6. Otwórz Generator postaci i wybierz ciało, twarz oraz fryzurę.
+7. Kliknij **Zapisz jako postać**, aby utworzyć rekord `character_looks`.
+8. Eksportuj projekt do Godota.
+9. Użyj `create_character_look_model()` do złożenia meshy.
+10. Dopiero po potwierdzeniu pipeline jednej postaci przygotuj pozostałe 20 wariantów.
 
 ## Pipeline stworzenia
 

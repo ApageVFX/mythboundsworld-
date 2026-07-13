@@ -60,6 +60,10 @@ Główny obiekt:
 | description | string | opis |
 | male_model | path | model male |
 | female_model | path | model female |
+| male_body_type_1_model | model ref | ciało male, typ 1 |
+| male_body_type_2_model | model ref | ciało male, typ 2 |
+| female_body_type_1_model | model ref | ciało female, typ 1 |
+| female_body_type_2_model | model ref | ciało female, typ 2 |
 | genders | CSV | zwykle `male, female` |
 | animation_set | ID | `animation_sets` |
 | passive_ability | ID | `abilities` |
@@ -69,6 +73,39 @@ Główny obiekt:
 | allowed_traits | CSV IDs | `traits` |
 | skin_palette | CSV colors | paleta |
 | tags | CSV | klasyfikacja |
+
+## assets.character_parts
+
+Biblioteka rezerwuje 20 slotów twarzy i 20 slotów fryzur na każdą rasę oraz dwa typy ciała dla male/female. Sloty są lekkimi metadanymi; puste nie zawierają voxeli.
+
+| Pole | Typ | Uwagi |
+|---|---|---|
+| slot_id | string | stabilny klucz slotu |
+| race_id | ID | `races` |
+| part_type | enum | body/face/hair/complete |
+| gender | enum | all/male/female |
+| body_type | enum | all/body_type_1/body_type_2 |
+| variant | integer | 1–20 |
+| model_ref | model ref | puste do czasu publikacji |
+| status | enum | empty/ready |
+
+## character_looks
+
+| Pole | Typ | Uwagi |
+|---|---|---|
+| id | string | wymagane |
+| name | string | nazwa zestawu |
+| race | ID | `races` |
+| gender | enum | male/female |
+| body_type | enum | body_type_1/body_type_2 |
+| body_model | model ref | ciało |
+| face_model | model ref | twarz |
+| hair_model | model ref | fryzura |
+| complete_model | model ref | opcjonalny model zastępujący części |
+| face_slot | integer | 1–20 |
+| hair_slot | integer | 1–20 |
+| skin_color | HEX | kolor skóry |
+| hair_color | HEX | kolor włosów |
 
 ## classes
 

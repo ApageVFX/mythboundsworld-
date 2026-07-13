@@ -60,7 +60,14 @@ Status: proponowana do benchmarku.
 
 Może zostać zmieniona po pomiarze generowania, draw calli i pamięci.
 
+## D-011 — Modułowe assety wyglądu postaci
+
+Status: zaakceptowana.
+
+Ciało, twarz i fryzura są osobnymi modelami współdzielącymi skalę, osie oraz pivot. Każda rasa ma 20 slotów twarzy, 20 slotów fryzur i dwa typy ciała dla male/female. `assets.character_parts` przechowuje tylko metadane i referencje, a gotowe kombinacje zapisuje `character_looks`.
+
+Powód: umożliwia wiele kombinacji bez kopiowania pełnych modeli, ogranicza rozmiar projektu i pasuje do sztywnych części voxelowych. Decyzję należy ponownie sprawdzić po złożeniu pierwszej postaci i pomiarze draw calli w Godot.
+
 ## Jak dodać decyzję
 
 Dodaj numer, status, datę opcjonalną, treść, powód, konsekwencje i warunek ponownego rozważenia. Nie usuwaj starych decyzji; oznacz je jako zastąpione.
-

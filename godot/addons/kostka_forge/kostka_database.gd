@@ -189,6 +189,67 @@ func get_model_asset(model_ref: String) -> Dictionary:
 			return asset
 	return {}
 
+func get_character_part(race_id: String, part_type: String, variant: int = 1, gender: String = "all", body_type: String = "all") -> Dictionary:
+	var assets: Dictionary = project.get("assets", {})
+	var parts: Variant = assets.get("character_parts", [])
+	if not parts is Array:
+		return {}
+	for part in parts:
+		if not part is Dictionary or str(part.get("race_id", "")) != race_id or str(part.get("part_type", "")) != part_type:
+			continue
+		if part_type == "body":
+			if str(part.get("gender", "all")) == gender and str(part.get("body_type", "all")) == body_type:
+				return part
+		elif int(part.get("variant", 0)) == variant:
+			return part
+	return {}
+
+func resolve_character_look(look_id: String) -> Dictionary:
+	var look := get_entry("character_looks", look_id)
+	if look.is_empty():
+		return {}
+	var result := look.duplicate(true)
+	var race_id := str(look.get("race", ""))
+	var gender := str(look.get("gender", "male"))
+	var body_type := str(look.get("body_type", "body_type_1"))
+	if str(result.get("body_model", "")).is_empty():
+		result.body_model = str(get_character_part(race_id, "body", 1, gender, body_type).get("model_ref", ""))
+	if str(result.get("face_model", "")).is_empty():
+		result.face_model = str(get_character_part(race_id, "face", int(look.get("face_slot", 1))).get("model_ref", ""))
+	if str(result.get("hair_model", "")).is_empty():
+		result.hair_model = str(get_character_part(race_id, "hair", int(look.get("hair_slot", 1))).get("model_ref", ""))
+	return result
+
+func create_character_look_model(look_id: String, voxel_scale: float = 0.1) -> Node3D:
+	var root := Node3D.new()
+	var look := resolve_character_look(look_id)
+	root.name = str(look.get("name", look_id))
+	var complete_ref := str(look.get("complete_model", ""))
+	var refs := [{"name": "Complete", "ref": complete_ref}] if not complete_ref.is_empty() else [
+		{"name": "Body", "ref": str(look.get("body_model", ""))},
+		{"name": "Face", "ref": str(look.get("face_model", ""))},
+		{"name": "Hair", "ref": str(look.get("hair_model", ""))}
+	]
+	for definition in refs:
+		var model_ref := str(definition.ref)
+		if model_ref.is_empty():
+			continue
+		var instance := MeshInstance3D.new()
+		instance.name = str(definition.name)
+		var asset := get_model_asset(model_ref)
+		if not asset.is_empty():
+			instance.mesh = build_voxel_mesh(asset, voxel_scale)
+		else:
+			var resource_path := model_ref if model_ref.begins_with("res://") else "res://" + model_ref
+			if ResourceLoader.exists(resource_path):
+				var resource := load(resource_path)
+				if resource is Mesh:
+					instance.mesh = resource
+		if instance.mesh == null:
+			continue
+		root.add_child(instance)
+	return root
+
 func get_item_use_action(item_id: String) -> Dictionary:
 	var item := get_entry("items", item_id)
 	if item.is_empty() or str(item.get("kind", "")) != "consumable":

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = process.env.CUBEFORGE_REPO_ROOT ? path.resolve(process.env.CUBEFORGE_REPO_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputDir = path.join(repoRoot, 'tracking');
 const outputPath = path.join(outputDir, 'CubeForge_Tracker.xlsx');
 await fs.mkdir(outputDir, { recursive: true });
@@ -79,7 +79,7 @@ function addDataSheet(name,title,subtitle,headers,rows,widths,tableName){
  sh.getRange(`A3:${last}3`).values=[headers]; sh.getRange(`A4:${last}${end}`).values=rows;
  sh.getRange(`A3:${last}3`).format={fill:C.green,font:{bold:true,color:C.dark},wrapText:true,rowHeight:30,verticalAlignment:'center'};
  sh.getRange(`A4:${last}${end}`).format={font:{color:C.text},borders:{insideHorizontal:{style:'thin',color:'#E3EBE7'}},verticalAlignment:'top'};
- const table=sh.tables.add(`A3:${last}${end}`,true,tableName); table.style='TableStyleMedium4'; table.showFilterButton=true;
+ const table=sh.tables.add(`A3:${last}${end}`,true,tableName);table.style='TableStyleMedium4';table.showFilterButton=true;
  headers.forEach((h,i)=>{sh.getRange(`${colLetter(i)}:${colLetter(i)}`).format.columnWidth=widths[i]||16;if(h.includes('Status')){sh.getRange(`${colLetter(i)}4:${colLetter(i)}200`).dataValidation={rule:{type:'list',values:dataStatuses}};addStatusCF(sh.getRange(`${colLetter(i)}4:${colLetter(i)}200`));}if(h==='Właściciel')sh.getRange(`${colLetter(i)}4:${colLetter(i)}200`).dataValidation={rule:{type:'list',formula1:"'Listy'!$D$2:$D$6"}};});
  const notes=headers.indexOf('Notatki');if(notes>=0)sh.getRange(`${colLetter(notes)}4:${colLetter(notes)}${end}`).format.wrapText=true;
  return sh;
@@ -121,6 +121,13 @@ for(const r of racesCfg){modelRows.push([`${r[0]}_male`,`Rasa — ${r[1]} male`,
 modelRows.push(['wood_sword','Drewniany miecz','item','n/a','models/wood_sword.obj','Szkic','Brak','Ty + AI',''],['tree','Drzewo','environment','n/a','models/tree.obj','Szkic','Brak','Ty + AI',''],['slime','Leśny slime','creature','n/a','models/slime.obj','Szkic','Brak','Ty + AI','']);
 addDataSheet('Modele','Biblioteka modeli','Śledzenie modeli, wariantów i gotowości eksportu.', ['ID','Nazwa','Kategoria','Wariant','Ścieżka','Status modelu','Status animacji','Właściciel','Notatki'],modelRows,[24,30,18,14,34,17,17,16,34],'ModelsTable');
 
+const appearanceRows=[];
+for(const race of racesCfg){
+ for(const gender of ['male','female'])for(const bodyType of ['body_type_1','body_type_2'])appearanceRows.push([race[0],'Ciało',gender,bodyType,bodyType==='body_type_1'?1:2,`${race[0]}_body_${gender}_${bodyType}`,bodyType==='body_type_1'?`models/races/${race[0]}_${gender}.obj`:'',bodyType==='body_type_1'?'Szkic':'Brak','Ty + AI','Wspólny pivot przy stopach.']);
+ for(let variant=1;variant<=20;variant++)appearanceRows.push([race[0],'Twarz','all','all',variant,`${race[0]}_face_${String(variant).padStart(2,'0')}`,'','Brak','Ty + AI','']),appearanceRows.push([race[0],'Fryzura','all','all',variant,`${race[0]}_hair_${String(variant).padStart(2,'0')}`,'','Brak','Ty + AI','']);
+}
+addDataSheet('Wyglądy','Biblioteka wyglądu postaci','220 lekkich slotów: 20 twarzy i 20 fryzur na rasę oraz dwa typy ciała male/female.', ['Rasa','Element','Wariant płci','Typ ciała','Numer','ID slotu','Model / referencja','Status modelu','Właściciel','Notatki'],appearanceRows,[16,15,15,17,10,36,38,16,16,31],'CharacterLooksTable');
+
 const matrix=wb.worksheets.add('Macierz postaci'); titleBlock(matrix,'Macierz ras i klas','Kontrola dostępności 35 kombinacji oraz dwóch wariantów wyglądu.','J');
 matrix.getRange('A3:J3').values=[['Rasa','Male','Female',...classesCfg.map(c=>c[1])]];
 matrix.getRange('A4:J8').values=racesCfg.map(r=>[r[1],'Model wymagany','Model wymagany',...classesCfg.map(()=> 'Dozwolona')]);
@@ -137,24 +144,28 @@ const tasks=[
 ];
 tasks.push(['T-021','Dokumentacja','Pełna dokumentacja i instrukcje dla AI','Wysoka','Gotowe','AI',null,'','T-001','README, AGENTS, AI_CONTEXT i dokumenty tematyczne']);
 tasks.push(['T-022','Narzędzia','Lekka aplikacja Windows EXE','Wysoka','Gotowe','AI',null,'','T-002','Neutralinojs + WebView2, pojedynczy plik']);
+tasks.push(['T-023','Narzędzia','Biblioteka części i kreator wyglądu postaci','Wysoka','Gotowe','AI',null,'','T-002','220 slotów, publikowanie z Modelera i składanie zestawu']);
+tasks.push(['T-024','Modele','20 twarzy na każdą z 5 ras','Średnia','Planowane','Ty + AI',null,'','T-023','100 modeli; zacząć od jednej rasy i 3 wariantów']);
+tasks.push(['T-025','Modele','20 fryzur na każdą z 5 ras','Średnia','Planowane','Ty + AI',null,'','T-023','100 modeli; warianty mogą współdzielić palety']);
+tasks.push(['T-026','Modele','Body type 1 i 2 dla male/female każdej rasy','Wysoka','Planowane','Ty + AI',null,'','T-023','20 modeli ciała; wspólny pivot i skala']);
 roadmap.getRange('A3:J3').values=[['ID','Obszar','Zadanie','Priorytet','Status','Właściciel','Termin','Postęp','Zależność','Notatki']];roadmap.getRange(`A4:J${3+tasks.length}`).values=tasks;roadmap.getRange('H4').formulas=[["=IF(E4=\"Gotowe\",1,IF(E4=\"W toku\",0.5,IF(E4=\"Zablokowane\",0.25,0)))"]];roadmap.getRange(`H4:H${3+tasks.length}`).fillDown();roadmap.getRange('H4:H100').format.numberFormat='0%';roadmap.getRange('A3:J3').format={fill:C.green,font:{bold:true,color:C.dark},wrapText:true};roadmap.getRange(`A3:J${3+tasks.length}`).format.borders={insideHorizontal:{style:'thin',color:'#E3EBE7'}};roadmap.tables.add(`A3:J${3+tasks.length}`,true,'RoadmapTable').style='TableStyleMedium4';roadmap.freezePanes.freezeRows(3);['A','B','C','D','E','F','G','H','I','J'].forEach((c,i)=>roadmap.getRange(`${c}:${c}`).format.columnWidth=[12,17,38,15,17,16,14,12,14,34][i]);roadmap.getRange('D4:D100').dataValidation={rule:{type:'list',values:priorities}};roadmap.getRange('E4:E100').dataValidation={rule:{type:'list',values:taskStatuses}};roadmap.getRange('F4:F100').dataValidation={rule:{type:'list',formula1:"'Listy'!$D$2:$D$6"}};addStatusCF(roadmap.getRange('E4:E100'));roadmap.getRange('H4:H100').conditionalFormats.add('dataBar',{color:C.green,gradient:true});roadmap.getRange('J4:J100').format.wrapText=true;
 
 const dash=wb.worksheets.add('Dashboard'); dash.showGridLines=false;dash.mergeCells('A1:L2');dash.getRange('A1').values=[['CUBEFORGE — TRACKER PRODUKCJI']];dash.getRange('A1:L2').format={fill:C.dark,font:{bold:true,color:C.white,size:20},horizontalAlignment:'left',verticalAlignment:'center'};dash.mergeCells('A3:L3');dash.getRange('A3').values=[['Rasy, klasy, modele, balans i roadmapa w jednym miejscu · pola statusów są edytowalne']];dash.getRange('A3:L3').format={fill:C.dark2,font:{color:C.pale,italic:true}};
-const cards=[['A5:C5','A6:C7','Elementy danych',"=COUNTA('Rasy'!$A$4:$A$100)+COUNTA('Klasy'!$A$4:$A$100)+COUNTA('Specjalizacje'!$A$4:$A$100)+COUNTA('Drzewka'!$A$4:$A$100)+COUNTA('Traity'!$A$4:$A$100)+COUNTA('Umiejętności'!$A$4:$A$200)+COUNTA('Przedmioty'!$A$4:$A$100)+COUNTA('Stworzenia'!$A$4:$A$100)+COUNTA('Biomy'!$A$4:$A$100)+COUNTA('Loot'!$A$4:$A$100)+COUNTA('Receptury'!$A$4:$A$100)+COUNTA('Questy'!$A$4:$A$100)"],['D5:F5','D6:F7','Postęp roadmapy',"=IFERROR(AVERAGE('Roadmap'!$H$4:$H$100),0)"],['G5:I5','G6:I7','Gotowe zadania',"=COUNTIF('Roadmap'!$E$4:$E$100,\"Gotowe\")"],['J5:L5','J6:L7','Modele gotowe',"=COUNTIF('Modele'!$F$4:$F$100,\"Gotowe\")"]];
+const cards=[['A5:C5','A6:C7','Elementy danych',"=COUNTA('Rasy'!$A$4:$A$100)+COUNTA('Klasy'!$A$4:$A$100)+COUNTA('Specjalizacje'!$A$4:$A$100)+COUNTA('Drzewka'!$A$4:$A$100)+COUNTA('Traity'!$A$4:$A$100)+COUNTA('Umiejętności'!$A$4:$A$200)+COUNTA('Przedmioty'!$A$4:$A$100)+COUNTA('Stworzenia'!$A$4:$A$100)+COUNTA('Biomy'!$A$4:$A$100)+COUNTA('Loot'!$A$4:$A$100)+COUNTA('Receptury'!$A$4:$A$100)+COUNTA('Questy'!$A$4:$A$100)"],['D5:F5','D6:F7','Postęp roadmapy',"=IFERROR(AVERAGE('Roadmap'!$H$4:$H$100),0)"],['G5:I5','G6:I7','Gotowe zadania',"=COUNTIF('Roadmap'!$E$4:$E$100,\"Gotowe\")"],['J5:L5','J6:L7','Gotowe sloty wyglądu',"=COUNTIF('Wyglądy'!$H$4:$H$223,\"Gotowe\")"]];
 for(const [labelR,valueR,label,formula] of cards){dash.mergeCells(labelR);dash.mergeCells(valueR);dash.getRange(labelR.split(':')[0]).values=[[label]];dash.getRange(valueR.split(':')[0]).formulas=[[formula]];dash.getRange(labelR).format={fill:C.dark2,font:{bold:true,color:C.pale},horizontalAlignment:'center',verticalAlignment:'center',borders:{preset:'outside',style:'thin',color:C.line}};dash.getRange(valueR).format={fill:C.white,font:{bold:true,color:C.dark,size:22},horizontalAlignment:'center',verticalAlignment:'center',borders:{preset:'outside',style:'thin',color:C.line}};}
 dash.getRange('D6').format.numberFormat='0%';
 dash.getRange('A10:B10').values=[['Status roadmapy','Liczba']];dash.getRange('A11:A14').values=taskStatuses.map(x=>[x]);dash.getRange('B11').formulas=[["=COUNTIF('Roadmap'!$E$4:$E$100,A11)"]];dash.getRange('B11:B14').fillDown();dash.getRange('A10:B14').format.borders={preset:'all',style:'thin',color:C.line};dash.getRange('A10:B10').format={fill:C.green,font:{bold:true,color:C.dark}};
-const contentSheets=['Rasy','Klasy','Specjalizacje','Drzewka','Traity','Umiejętności','Przedmioty','Stworzenia','Biomy','Loot','Receptury','Questy','Modele'];dash.getRange('A18:B18').values=[['Kategoria','Liczba']];dash.getRange('A19:A31').values=contentSheets.map(x=>[x]);contentSheets.forEach((s,i)=>dash.getRange(`B${19+i}`).formulas=[[`=COUNTA('${s}'!$A$4:$A$200)`]]);dash.getRange('A18:B31').format.borders={preset:'all',style:'thin',color:C.line};dash.getRange('A18:B18').format={fill:C.green,font:{bold:true,color:C.dark}};
+const contentSheets=['Rasy','Klasy','Specjalizacje','Drzewka','Traity','Umiejętności','Przedmioty','Stworzenia','Biomy','Loot','Receptury','Questy','Modele','Wyglądy'];dash.getRange('A18:B18').values=[['Kategoria','Liczba']];dash.getRange('A19:A32').values=contentSheets.map(x=>[x]);contentSheets.forEach((s,i)=>dash.getRange(`B${19+i}`).formulas=[[`=COUNTA('${s}'!$A$4:$A$300)`]]);dash.getRange('A18:B32').format.borders={preset:'all',style:'thin',color:C.line};dash.getRange('A18:B18').format={fill:C.green,font:{bold:true,color:C.dark}};
 const statusChart=dash.charts.add('doughnut',dash.getRange('A10:B14'));statusChart.title='Status roadmapy';statusChart.hasLegend=true;statusChart.setPosition('D10','H24');
-const contentChart=dash.charts.add('bar',dash.getRange('A18:B31'));contentChart.title='Liczba elementów według kategorii';contentChart.hasLegend=false;contentChart.xAxis={axisType:'textAxis',textStyle:{fontSize:9}};contentChart.yAxis={numberFormatCode:'0'};contentChart.setPosition('D25','L46');
+const contentChart=dash.charts.add('bar',dash.getRange('A18:B32'));contentChart.title='Liczba elementów według kategorii';contentChart.hasLegend=false;contentChart.xAxis={axisType:'textAxis',textStyle:{fontSize:9}};contentChart.yAxis={numberFormatCode:'0'};contentChart.setPosition('D25','L47');
 for(let i=0;i<12;i++)dash.getRange(`${colLetter(i)}:${colLetter(i)}`).format.columnWidth=12;dash.freezePanes.freezeRows(3);
 
 // Reorder is not required for correctness; Dashboard remains easy to select by tab.
-const inspect = await wb.inspect({kind:'table',range:'Dashboard!A1:L31',include:'values,formulas',tableMaxRows:35,tableMaxCols:12});
+const inspect = await wb.inspect({kind:'table',range:'Dashboard!A1:L32',include:'values,formulas',tableMaxRows:35,tableMaxCols:12});
 console.log(inspect.ndjson);
 const errors = await wb.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A',options:{useRegex:true,maxResults:300},summary:'formula error scan'});
 console.log(errors.ndjson);
 
 const xlsx=await SpreadsheetFile.exportXlsx(wb);await xlsx.save(outputPath);console.log(`SAVED ${outputPath}`);
 const drawingCheck=await wb.inspect({kind:'drawing',sheetId:'Dashboard',maxChars:3000});console.log(drawingCheck.ndjson);
-console.log('Tracker generated. The current bundled renderer cannot preview this workbook\'s advanced table/chart objects; open the XLSX in Excel or LibreOffice for visual review.');
+console.log('Tracker generated.');
