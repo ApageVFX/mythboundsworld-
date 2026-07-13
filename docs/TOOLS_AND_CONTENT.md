@@ -97,6 +97,17 @@ Kliknięcie maluje wybranym kolorem. Przeciągnięcie obraca widok, `Shift` + pr
 
 Przewijanie nad siatką 2D zmienia wyłącznie oglądaną wysokość. Pusta wysokość jest opisana jako **podgląd** i nie pojawia się na liście zapisanych warstw, dopóki nie zostanie na niej narysowany voxel.
 
+### Rysowanie kształtów na siatce
+
+Wybierz narzędzie **Kształty** albo naciśnij `6`, a następnie wybierz:
+
+- linię;
+- prostokąt jako obrys lub wypełnienie;
+- kwadrat jako obrys lub wypełnienie;
+- okrąg albo pełne koło.
+
+Dla linii, prostokątów i kwadratów przeciągnij od punktu początkowego do końcowego. Dla koła kliknij jego środek i przeciągnij promień. Półprzezroczysty podgląd pokazuje wynik przed puszczeniem przycisku. LPM dodaje voxele, PPM usuwa, a cały kształt można cofnąć jednym `Ctrl+Z`. Symetria X i Z powiela kompletny kształt.
+
 ### Warstwy i podgląd 3D
 
 Każdy poziom Y może mieć własną nazwę, widoczność i blokadę edycji. Warstwy można tworzyć, duplikować i usuwać. Ukryte warstwy nie pojawiają się w podglądzie, a zablokowanych nie można przypadkowo przemalować.

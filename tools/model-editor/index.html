@@ -44,6 +44,8 @@
     .section h2 { margin:0 0 9px; color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
     .tools { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
     .tools button { text-align:left; }
+    .shape-options { display:grid; gap:5px; margin-top:7px; }
+    .shape-options select { width:100%; }
     .swatches { display:grid; grid-template-columns:repeat(6, 1fr); gap:7px; }
     .swatch { aspect-ratio:1; min-width:0; padding:0; border:2px solid transparent; border-radius:7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
     .swatch.active { border-color:white; outline:2px solid var(--accent); }
@@ -139,7 +141,9 @@
           <button id="pickTool" data-tool="pick">● Pobierz <span class="kbd">3</span></button>
           <button id="paintTool" data-tool="paint">✎ Maluj <span class="kbd">4</span></button>
           <button id="fillTool" data-tool="fill">▦ Wypełnij <span class="kbd">5</span></button>
+          <button id="shapeTool" data-tool="shape">○ Kształty <span class="kbd">6</span></button>
         </div>
+        <div class="shape-options"><select id="shapeSelect"><option value="line">Linia</option><option value="rectangle">Prostokąt — obrys</option><option value="filled_rectangle">Prostokąt — pełny</option><option value="square">Kwadrat — obrys</option><option value="filled_square">Kwadrat — pełny</option><option value="circle">Okrąg — obrys</option><option value="filled_circle">Koło — pełne</option></select><span class="hint" id="shapeHint">Wybierz Kształty i przeciągnij po siatce.</span></div>
         <div class="row" style="margin-top:7px">
           <button id="undoBtn" title="Ctrl+Z">↶ Cofnij</button>
           <button id="redoBtn" title="Ctrl+Y">↷ Ponów</button>
@@ -217,7 +221,7 @@
   const gctx = gridCanvas.getContext('2d'), pctx = previewCanvas.getContext('2d');
   const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
   let gridSize = 16, maxY = 32, layer = 0, tool = 'place', selectedColor = palette[0];
-  let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null;
+  let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false;
   let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon'};
   let yaw = -Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], toastTimer, showWire = false, showGround = true, paint3d = false;
   const key = (x,y,z) => `${x},${y},${z}`;
@@ -281,10 +285,20 @@
   };
   const gridMetrics = () => { const {w,h}=resizeCanvas(gridCanvas,gctx), pad=24, cell=Math.max(6,Math.floor(Math.min(w-pad*2,h-pad*2)/gridSize)), ox=(w-cell*gridSize)/2, oy=(h-cell*gridSize)/2; return {w,h,cell,ox,oy}; };
   const cellAt = e => { const r=gridCanvas.getBoundingClientRect(), m=gridMetrics(), x=Math.floor((e.clientX-r.left-m.ox)/m.cell), z=Math.floor((e.clientY-r.top-m.oy)/m.cell); return x>=0&&z>=0&&x<gridSize&&z<gridSize?{x,z}:null; };
+  const uniqueCells = cells => [...new Map(cells.filter(p=>p.x>=0&&p.z>=0&&p.x<gridSize&&p.z<gridSize).map(p=>[`${p.x},${p.z}`,p])).values()];
+  const symmetryCells = cells => {const result=[];for(const {x,z} of cells){result.push({x,z});if($('#symXCheck').checked)result.push({x:gridSize-1-x,z});if($('#symZCheck').checked)result.push({x,z:gridSize-1-z});if($('#symXCheck').checked&&$('#symZCheck').checked)result.push({x:gridSize-1-x,z:gridSize-1-z});}return uniqueCells(result);};
+  const lineCells = (a,b) => {const out=[];let x=a.x,z=a.z,dx=Math.abs(b.x-x),dz=Math.abs(b.z-z),sx=x<b.x?1:-1,sz=z<b.z?1:-1,err=dx-dz;while(true){out.push({x,z});if(x===b.x&&z===b.z)break;const e=2*err;if(e>-dz){err-=dz;x+=sx}if(e<dx){err+=dx;z+=sz}}return out;};
+  const shapeCellsBetween = (a,b,type=$('#shapeSelect').value) => {
+    if(type==='line')return lineCells(a,b);
+    if(type==='circle'||type==='filled_circle'){const r=Math.max(Math.abs(b.x-a.x),Math.abs(b.z-a.z)),out=[];if(!r)return [{...a}];if(type==='filled_circle'){for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(dx*dx+dz*dz<=r*r)out.push({x:a.x+dx,z:a.z+dz});}else{let x=r,z=0,error=1-r;while(x>=z){out.push({x:a.x+x,z:a.z+z},{x:a.x+z,z:a.z+x},{x:a.x-z,z:a.z+x},{x:a.x-x,z:a.z+z},{x:a.x-x,z:a.z-z},{x:a.x-z,z:a.z-x},{x:a.x+z,z:a.z-x},{x:a.x+x,z:a.z-z});z++;if(error<0)error+=2*z+1;else{x--;error+=2*(z-x)+1;}}}return uniqueCells(out);}
+    let end={...b};if(type==='square'||type==='filled_square'){const size=Math.max(Math.abs(b.x-a.x),Math.abs(b.z-a.z)),sx=b.x<a.x?-1:1,sz=b.z<a.z?-1:1;end={x:a.x+sx*size,z:a.z+sz*size};}
+    const x0=Math.min(a.x,end.x),x1=Math.max(a.x,end.x),z0=Math.min(a.z,end.z),z1=Math.max(a.z,end.z),filled=type==='filled_rectangle'||type==='filled_square',out=[];for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(filled||x===x0||x===x1||z===z0||z===z1)out.push({x,z});return uniqueCells(out);
+  };
   const renderGrid = () => {
     const m=gridMetrics(); gctx.clearRect(0,0,m.w,m.h); gctx.fillStyle='#0c1114';gctx.fillRect(0,0,m.w,m.h);
     if($('#ghostCheck').checked && layer>0 && layerInfo(layer-1).visible){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
     if(layerInfo(layer).visible)for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
+    if(shapeStart&&shapeCells.length){gctx.save();gctx.globalAlpha=.58;gctx.fillStyle=shapeErase?'#ff746c':selectedColor;for(const {x,z} of symmetryCells(shapeCells))gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,m.cell-4);gctx.globalAlpha=1;gctx.strokeStyle='#ffffff';gctx.setLineDash([3,2]);for(const {x,z} of symmetryCells(shapeCells))gctx.strokeRect(m.ox+x*m.cell+2.5,m.oy+z*m.cell+2.5,m.cell-5,m.cell-5);gctx.restore();}
     gctx.strokeStyle='#28343a';gctx.lineWidth=1;gctx.beginPath();for(let i=0;i<=gridSize;i++){const px=Math.round(m.ox+i*m.cell)+.5,py=Math.round(m.oy+i*m.cell)+.5;gctx.moveTo(px,m.oy);gctx.lineTo(px,m.oy+m.cell*gridSize);gctx.moveTo(m.ox,py);gctx.lineTo(m.ox+m.cell*gridSize,py);}gctx.stroke();
     gctx.strokeStyle='#6b7a80';gctx.strokeRect(m.ox+.5,m.oy+.5,m.cell*gridSize,m.cell*gridSize);
     gctx.fillStyle='#718087';gctx.font='11px system-ui';gctx.fillText('X →',m.ox,m.oy-7);gctx.save();gctx.translate(m.ox-9,m.oy);gctx.rotate(Math.PI/2);gctx.fillText('Z →',0,0);gctx.restore();
@@ -346,10 +360,10 @@
     if(overrideTool==='paint'){for(const [tx,tz] of targetsFor(x,z))if(voxels.has(key(tx,layer,tz)))voxels.set(key(tx,layer,tz),selectedColor);return;}
     for(const [tx,tz] of targetsFor(x,z)){if(overrideTool==='erase')voxels.delete(key(tx,layer,tz));else voxels.set(key(tx,layer,tz),selectedColor);}
   };
-  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render(false);if(tool==='pick'||tool==='fill'){drawing=false;endAction();renderLayers();}};
-  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(c){applyAt(c.x,c.z,e.buttons===2?'erase':tool);render(false);}};
-  const pointerUp = () => {if(drawing){drawing=false;endAction();renderLayers();}};
-  const setTool = t => {tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));};
+  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;if(tool==='shape'){if(layerInfo(layer).locked){announce('Warstwa jest zablokowana');return;}drawing=true;shapeStart=c;shapeCells=[c];shapeErase=e.button===2;beginAction();renderGrid();return;}drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render(false);if(tool==='pick'||tool==='fill'){drawing=false;endAction();renderLayers();}};
+  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(!c)return;if(tool==='shape'&&shapeStart){shapeCells=shapeCellsBetween(shapeStart,c);renderGrid();return;}applyAt(c.x,c.z,e.buttons===2?'erase':tool);render(false);};
+  const pointerUp = () => {if(!drawing)return;if(tool==='shape'&&shapeStart){const cells=symmetryCells(shapeCells),meta=ensureLayer(layer);if(!meta.visible)meta.visible=true;for(const {x,z} of cells){const k=key(x,layer,z);if(shapeErase)voxels.delete(k);else voxels.set(k,selectedColor);}const action=shapeErase?'Usunięto':'Narysowano',name=$('#shapeSelect').selectedOptions[0].textContent;drawing=false;shapeStart=null;shapeCells=[];endAction();render();announce(`${action}: ${name} · ${cells.length} pól`);return;}drawing=false;endAction();renderLayers();};
+  const setTool = t => {tool=t;shapeStart=null;shapeCells=[];document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('#shapeHint').textContent=t==='shape'?($('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.'):'Wybierz Kształty i przeciągnij po siatce.';renderGrid();};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
   const modelDocument = () => ({format:'cubeforge-model',version:3,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,gridSize,maxY,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
   const saveJSON = () => download(`${modelMeta.id||'model'}.cubeforge.json`,JSON.stringify(modelDocument(),null,2),'application/json');
@@ -403,6 +417,7 @@
   };
 
   document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+  $('#shapeSelect').onchange=()=>{if(tool==='shape')$('#shapeHint').textContent=$('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.';};
   $('#layerList').addEventListener('click',e=>{if(e.target.closest('button'))return;const item=e.target.closest('.layer-item');if(item)setLayer(Number(item.dataset.layerY));});
   $('#layerList').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const item=e.target.closest('.layer-item');if(item){e.preventDefault();setLayer(Number(item.dataset.layerY));}});
   $('#forgeBtn').onclick=()=>window.location.href='../../index.html';
@@ -432,7 +447,7 @@
   gridCanvas.addEventListener('wheel',e=>{e.preventDefault();setLayer(layer+(e.deltaY<0?1:-1));},{passive:false});
   previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1,button:e.button,moved:false};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(Math.hypot(dx,dy)<4)return;previewDrag.moved=true;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',e=>{if(previewDrag&&paint3d&&!previewDrag.moved&&previewDrag.button===0)paintPreviewFace(e);previewDrag=null;});previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
-  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();setLayer(layer+1);}else if(e.key==='PageDown'){e.preventDefault();setLayer(layer-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
+  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();setLayer(layer+1);}else if(e.key==='PageDown'){e.preventDefault();setLayer(layer-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5','6'].includes(e.key))setTool(['place','erase','pick','paint','fill','shape'][Number(e.key)-1]);});
   let resizeFrame=0;
   new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{renderGrid();renderPreview();});}).observe(document.querySelector('main'));
   renderSwatches();

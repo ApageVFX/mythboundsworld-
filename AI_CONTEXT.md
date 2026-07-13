@@ -51,6 +51,7 @@ CubeForge to lekki toolkit i plan voxelowego action RPG w Godot 4, z autorskim e
 - JSON i OBJ + MTL.
 - publikowanie osadzonego modelu jako broni, pancerza, mikstury lub innego przedmiotu.
 - malowanie w podglądzie 3D: pojedynczy voxel lub cała połączona ścianka; przeciągnięcie obraca bez malowania.
+- narzędzie Kształty na siatce 2D: linie, prostokąty, kwadraty i koła z podglądem, usuwaniem PPM, undo oraz symetrią.
 
 ### Dane startera
 

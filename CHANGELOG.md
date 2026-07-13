@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — 2026-07-13
+
+- Dodano narzędzie Kształty dostępne także skrótem `6`.
+- Dostępne są linia, obrys i wypełnienie prostokąta, obrys i wypełnienie kwadratu oraz obrys i wypełnienie koła.
+- Podczas przeciągania siatka pokazuje półprzezroczysty podgląd kształtu przed zapisaniem.
+- Lewy przycisk dodaje kształt, a prawy usuwa go z warstwy.
+- Cały kształt jest pojedynczą operacją undo/redo i respektuje symetrię X/Z.
+
 ## 0.8.0 — 2026-07-13
 
 - Przewijanie wysokości nie dodaje nawet tymczasowego wiersza do listy warstw.
