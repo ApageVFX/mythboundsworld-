@@ -19,7 +19,7 @@
       --shadow: 0 14px 40px rgba(0,0,0,.28);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    html, body { margin: 0; width:100%; height:100%; overflow:hidden; background: var(--bg); color: var(--text); font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     button, input, select { font: inherit; }
     button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: .15s ease; }
     button:hover { border-color: #607078; transform: translateY(-1px); }
@@ -30,16 +30,16 @@
     input[type="number"], select { color: var(--text); background: #12191d; border: 1px solid var(--line); border-radius: 8px; padding: 7px; }
     input[type="color"] { width: 43px; height: 35px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }
     input[type="range"] { accent-color: var(--accent); }
-    .app { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+    .app { width:100%; height:100vh; min-height:0; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: rgba(25,33,38,.96); }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo { display:grid; place-items:center; width:34px; height:34px; border-radius:9px; color:#152014; background:linear-gradient(145deg,var(--accent-2),var(--accent)); font-size:19px; font-weight:900; box-shadow: 0 5px 18px rgba(119,211,107,.2); }
     .brand strong { display:block; font-size:16px; letter-spacing:.2px; }
     .brand small { color:var(--muted); }
     .header-actions, .row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-    main { min-height: 0; display:grid; grid-template-columns: 278px minmax(320px, .9fr) minmax(390px, 1.25fr); gap: 1px; background: var(--line); }
-    aside, .workspace { background:var(--bg); padding:14px; min-height:0; overflow:auto; }
-    aside { background:var(--panel); }
+    main { min-height:0; height:100%; overflow:hidden; display:grid; grid-template-columns:278px minmax(320px,.9fr) minmax(390px,1.25fr); gap:1px; background:var(--line); }
+    aside, .workspace { background:var(--bg); padding:14px; min-width:0; min-height:0; }
+    aside { background:var(--panel); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
     .section { margin-bottom:18px; }
     .section h2 { margin:0 0 9px; color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
     .tools { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
@@ -51,11 +51,11 @@
     .control output { color:var(--text); min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
     .control input[type="range"] { grid-column:1 / -1; width:100%; margin:0; }
     .checkbox { display:flex; gap:8px; align-items:center; margin:7px 0; color:var(--muted); }
-    .workspace { display:flex; flex-direction:column; gap:9px; }
+    .workspace { display:flex; flex-direction:column; gap:9px; overflow:hidden; }
     .workspace-title { display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:35px; }
     .workspace-title h1 { font-size:14px; margin:0; }
     .hint { color:var(--muted); font-size:12px; }
-    .canvas-wrap { position:relative; flex:1; min-height:430px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#0c1114; box-shadow:var(--shadow); }
+    .canvas-wrap { position:relative; flex:1 1 0; min-width:0; min-height:240px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#0c1114; box-shadow:var(--shadow); }
     canvas { display:block; width:100%; height:100%; touch-action:none; }
     .canvas-label { position:absolute; left:10px; bottom:9px; padding:5px 8px; border-radius:7px; background:rgba(10,14,16,.75); color:var(--muted); pointer-events:none; font-size:11px; }
     .preview-wrap { background: radial-gradient(circle at 50% 42%, #26363c 0, #12191d 65%, #0b1012 100%); }
@@ -92,12 +92,16 @@
     .kbd { padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:#cbd6d2; background:#151d21; }
     @media (max-width: 1050px) {
       main { grid-template-columns:260px 1fr; }
-      .preview-workspace { grid-column:1 / -1; min-height:500px; }
+      main { overflow-y:auto; }
+      .preview-workspace { grid-column:1 / -1; min-height:420px; }
+      aside { grid-row:span 2; }
     }
     @media (max-width: 690px) {
+      html, body { overflow:auto; }
+      .app { height:auto; min-height:100vh; overflow:visible; }
       header { align-items:flex-start; }
       .brand small { display:none; }
-      main { display:block; }
+      main { display:block; height:auto; overflow:visible; }
       aside { max-height:none; }
       .canvas-wrap { min-height:390px; }
       .workspace { min-height:460px; }
@@ -133,6 +137,17 @@
           <button id="redoBtn" title="Ctrl+Y">↷ Ponów</button>
         </div>
       </div>
+      <div class="section layer-panel">
+        <h2>Edytor warstw</h2>
+        <div class="layer-actions">
+          <button id="addLayerBtn">＋ Dodaj nad</button>
+          <button id="duplicateLayerBtn">⧉ Duplikuj</button>
+          <button id="renameLayerBtn">✎ Nazwij</button>
+          <button id="deleteLayerBtn" class="danger">× Usuń</button>
+        </div>
+        <div id="layerList" class="layer-list"></div>
+        <div id="layerLockNote" class="hint"></div>
+      </div>
       <div class="section">
         <h2>Kolor</h2>
         <div id="swatches" class="swatches"></div>
@@ -145,17 +160,6 @@
         <label class="checkbox"><input id="ghostCheck" type="checkbox" checked> Pokaż niższą warstwę</label>
         <label class="checkbox"><input id="symXCheck" type="checkbox"> Symetria osi X</label>
         <label class="checkbox"><input id="symZCheck" type="checkbox"> Symetria osi Z</label>
-      </div>
-      <div class="section layer-panel">
-        <h2>Edytor warstw</h2>
-        <div class="layer-actions">
-          <button id="addLayerBtn">＋ Dodaj nad</button>
-          <button id="duplicateLayerBtn">⧉ Duplikuj</button>
-          <button id="renameLayerBtn">✎ Nazwij</button>
-          <button id="deleteLayerBtn" class="danger">× Usuń</button>
-        </div>
-        <div id="layerList" class="layer-list"></div>
-        <div id="layerLockNote" class="hint"></div>
       </div>
       <div class="section">
         <h2>Szybki start</h2>
@@ -300,7 +304,7 @@
   };
   const exposedFaces = () => {let n=0;for(const k of voxels.keys()){const [x,y,z]=parseKey(k);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(!voxels.has(key(x+d[0],y+d[1],z+d[2])))n++;}return n;};
   const renderStats = () => {const f=exposedFaces();$('#stats').textContent=`Voxele: ${voxels.size} · Widoczne ściany: ${f} · Trójkąty: ${f*2}`;};
-  const render = () => {renderGrid();renderPreview();renderStats();renderLayers();$('#layerOut').value=layer;$('#layerRange').value=layer;updateUndo();};
+  const render = (withLayers=true) => {renderGrid();renderPreview();renderStats();if(withLayers)renderLayers();$('#layerOut').value=layer;$('#layerRange').value=layer;updateUndo();};
   const targetsFor = (x,z) => {const arr=[[x,z]];if($('#symXCheck').checked)arr.push([gridSize-1-x,z]);if($('#symZCheck').checked)arr.push([x,gridSize-1-z]);if($('#symXCheck').checked&&$('#symZCheck').checked)arr.push([gridSize-1-x,gridSize-1-z]);return [...new Map(arr.map(p=>[p.join(','),p])).values()];};
   const applyAt = (x,z,overrideTool=tool) => {
     const activeMeta=ensureLayer(layer);if(activeMeta.locked){announce('Warstwa jest zablokowana');return;}if(!activeMeta.visible){activeMeta.visible=true;}
@@ -309,9 +313,9 @@
     if(overrideTool==='paint'){for(const [tx,tz] of targetsFor(x,z))if(voxels.has(key(tx,layer,tz)))voxels.set(key(tx,layer,tz),selectedColor);return;}
     for(const [tx,tz] of targetsFor(x,z)){if(overrideTool==='erase')voxels.delete(key(tx,layer,tz));else voxels.set(key(tx,layer,tz),selectedColor);}
   };
-  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render();if(tool==='pick'||tool==='fill'){drawing=false;endAction();}};
-  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(c){applyAt(c.x,c.z,e.buttons===2?'erase':tool);render();}};
-  const pointerUp = () => {if(drawing){drawing=false;endAction();}};
+  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render(false);if(tool==='pick'||tool==='fill'){drawing=false;endAction();renderLayers();}};
+  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(c){applyAt(c.x,c.z,e.buttons===2?'erase':tool);render(false);}};
+  const pointerUp = () => {if(drawing){drawing=false;endAction();renderLayers();}};
   const setTool = t => {tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
   const saveJSON = () => download('model.cubeforge.json',JSON.stringify({format:'cubeforge-model',version:2,gridSize,maxY,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))},null,2),'application/json');
@@ -371,7 +375,8 @@
   previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',()=>previewDrag=null);previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
   window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();setLayer(layer+1);}else if(e.key==='PageDown'){e.preventDefault();setLayer(layer-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5'].includes(e.key))setTool(['place','erase','pick','paint','fill'][Number(e.key)-1]);});
-  new ResizeObserver(render).observe(document.querySelector('main'));
+  let resizeFrame=0;
+  new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{renderGrid();renderPreview();});}).observe(document.querySelector('main'));
   renderSwatches();
   try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);}} catch {}
   render();

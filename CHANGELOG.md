@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2 — 2026-07-13
+
+- Naprawiono samoczynne wydłużanie strony i przesuwanie edytora w dół.
+- Obszar roboczy jest teraz ograniczony do wysokości okna, a panel warstw przewija się niezależnie.
+- Lista i miniatury warstw nie są już przebudowywane przy każdej klatce rysowania i zmianie rozmiaru.
+- Poprawiono zachowanie układu w mniejszych oknach.
+
 ## 0.4.1 — 2026-07-12
 
 - Warstwy są teraz pokazane jako wizualny stos z miniaturami zawartości.
