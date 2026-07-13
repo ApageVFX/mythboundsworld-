@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 — 2026-07-13
+
+- Naprawiono tworzenie pustej warstwy podczas zwykłego wybierania warstwy z listy.
+- Odczyt widoczności, blokady i podglądu niższej warstwy nie modyfikuje już modelu.
+- Nowa warstwa jest zapisywana dopiero po dodaniu, duplikowaniu, zmianie jej ustawień albo narysowaniu voxela.
+
 ## 0.7.0 — 2026-07-13
 
 - Modeler publikuje gotowy model bezpośrednio jako broń, pancerz, miksturę, materiał, narzędzie lub zwykły przedmiot.

@@ -226,6 +226,7 @@
   const announce = msg => { $('#toast').textContent=msg; $('#toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),1800); };
   const defaultLayer = y => ({name:`Warstwa ${y}`,visible:true,locked:false});
   const ensureLayer = y => { if(!layerMeta.has(y)) layerMeta.set(y,defaultLayer(y)); return layerMeta.get(y); };
+  const layerInfo = y => layerMeta.get(y)||defaultLayer(y);
   const snapshot = () => JSON.stringify({voxels:[...voxels.entries()],layers:[...layerMeta.entries()]});
   const restore = data => { const parsed=JSON.parse(data); if(Array.isArray(parsed)){voxels=new Map(parsed);}else{voxels=new Map(parsed.voxels||[]);layerMeta=new Map(parsed.layers||[]);} ensureLayer(layer);render();autosave(); };
   const beginAction = () => { strokeBefore = snapshot(); };
@@ -247,27 +248,26 @@
     const box=$('#swatches'); box.innerHTML=''; palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===selectedColor?' active':'');b.style.background=c;b.title=c;b.onclick=()=>{selectedColor=c;$('#colorInput').value=c;renderSwatches();};box.appendChild(b);});
   };
   const layerVoxelCount = y => {let n=0;for(const k of voxels.keys())if(parseKey(k)[1]===y)n++;return n;};
-  const setLayer = y => {layer=Math.max(0,Math.min(maxY-1,y));ensureLayer(layer);render();};
+  const setLayer = y => {layer=Math.max(0,Math.min(maxY-1,y));render();};
   const renderLayers = () => {
-    ensureLayer(layer);
     const used=new Set([...voxels.keys()].map(k=>parseKey(k)[1]));
     const ys=[...new Set([...layerMeta.keys(),...used,layer])].filter(y=>y>=0&&y<maxY).sort((a,b)=>b-a);
     const list=$('#layerList');list.innerHTML='';
     for(const y of ys){
-      const meta=ensureLayer(y),count=layerVoxelCount(y),item=document.createElement('div');
+      const meta=layerInfo(y),count=layerVoxelCount(y),item=document.createElement('div');
       item.className='layer-item'+(y===layer?' active':'')+(meta.visible?'':' hidden');item.dataset.layerY=String(y);item.tabIndex=0;item.setAttribute('role','button');item.setAttribute('aria-label',`Wybierz ${meta.name}, wysokość Y=${y}`);item.setAttribute('aria-selected',String(y===layer));
       const thumb=document.createElement('canvas');thumb.className='layer-thumb';thumb.width=48;thumb.height=48;thumb.title=`Miniatura warstwy Y=${y}`;
       const tctx=thumb.getContext('2d');tctx.fillStyle='#0a0f11';tctx.fillRect(0,0,48,48);const cell=46/gridSize;
       for(const [k,c] of voxels){const [x,vy,z]=parseKey(k);if(vy!==y)continue;tctx.fillStyle=c;tctx.fillRect(1+x*cell,1+z*cell,Math.max(1,cell),Math.max(1,cell));}
       tctx.strokeStyle=y===layer?'#77d36b':'#344249';tctx.strokeRect(.5,.5,47,47);
-      const eye=document.createElement('button');eye.textContent=meta.visible?'◉':'○';eye.title=meta.visible?'Ukryj warstwę':'Pokaż warstwę';eye.onclick=e=>{e.stopPropagation();beginAction();meta.visible=!meta.visible;endAction();render();};
-      const lock=document.createElement('button');lock.textContent=meta.locked?'🔒':'◇';lock.title=meta.locked?'Odblokuj warstwę':'Zablokuj warstwę';lock.onclick=e=>{e.stopPropagation();beginAction();meta.locked=!meta.locked;endAction();render();};
+      const eye=document.createElement('button');eye.textContent=meta.visible?'◉':'○';eye.title=meta.visible?'Ukryj warstwę':'Pokaż warstwę';eye.onclick=e=>{e.stopPropagation();beginAction();const savedMeta=ensureLayer(y);savedMeta.visible=!savedMeta.visible;endAction();render();};
+      const lock=document.createElement('button');lock.textContent=meta.locked?'🔒':'◇';lock.title=meta.locked?'Odblokuj warstwę':'Zablokuj warstwę';lock.onclick=e=>{e.stopPropagation();beginAction();const savedMeta=ensureLayer(y);savedMeta.locked=!savedMeta.locked;endAction();render();};
       const name=document.createElement('div');name.className='layer-name';name.textContent=meta.name;name.title='Kliknij, aby wybrać · kliknij dwa razy, aby zmienić nazwę';name.ondblclick=e=>{e.stopPropagation();renameLayer(y);};
       const details=document.createElement('div');details.className='layer-details';details.innerHTML=`<span class="layer-y">Y=${y}</span> · ${count} ${count===1?'voxel':'voxeli'}`;
       const toggles=document.createElement('div');toggles.className='layer-toggles';toggles.append(eye,lock);
       item.append(thumb,name,details,toggles);list.appendChild(item);
     }
-    const current=ensureLayer(layer);$('#currentLayerLabel').textContent=`${current.name} · Y=${layer}`;$('#layerDownBtn').disabled=layer<=0;$('#layerUpBtn').disabled=layer>=maxY-1;$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':'Miniatury pokazują model jako stos poziomych plastrów.';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
+    const current=layerInfo(layer);$('#currentLayerLabel').textContent=`${current.name} · Y=${layer}`;$('#layerDownBtn').disabled=layer<=0;$('#layerUpBtn').disabled=layer>=maxY-1;$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':'Miniatury pokazują model jako stos poziomych plastrów.';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
   };
   const renameLayer = (y=layer) => {const meta=ensureLayer(y),name=prompt('Nazwa warstwy:',meta.name);if(name&&name.trim()&&name.trim()!==meta.name){beginAction();meta.name=name.trim().slice(0,40);endAction();render();}};
   const nextFreeLayer = () => {const occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);for(let y=0;y<maxY;y++)if(!occupied.has(y))return y;return -1;};
@@ -280,8 +280,8 @@
   const cellAt = e => { const r=gridCanvas.getBoundingClientRect(), m=gridMetrics(), x=Math.floor((e.clientX-r.left-m.ox)/m.cell), z=Math.floor((e.clientY-r.top-m.oy)/m.cell); return x>=0&&z>=0&&x<gridSize&&z<gridSize?{x,z}:null; };
   const renderGrid = () => {
     const m=gridMetrics(); gctx.clearRect(0,0,m.w,m.h); gctx.fillStyle='#0c1114';gctx.fillRect(0,0,m.w,m.h);
-    if($('#ghostCheck').checked && layer>0 && ensureLayer(layer-1).visible){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
-    if(ensureLayer(layer).visible)for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
+    if($('#ghostCheck').checked && layer>0 && layerInfo(layer-1).visible){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
+    if(layerInfo(layer).visible)for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
     gctx.strokeStyle='#28343a';gctx.lineWidth=1;gctx.beginPath();for(let i=0;i<=gridSize;i++){const px=Math.round(m.ox+i*m.cell)+.5,py=Math.round(m.oy+i*m.cell)+.5;gctx.moveTo(px,m.oy);gctx.lineTo(px,m.oy+m.cell*gridSize);gctx.moveTo(m.ox,py);gctx.lineTo(m.ox+m.cell*gridSize,py);}gctx.stroke();
     gctx.strokeStyle='#6b7a80';gctx.strokeRect(m.ox+.5,m.oy+.5,m.cell*gridSize,m.cell*gridSize);
     gctx.fillStyle='#718087';gctx.font='11px system-ui';gctx.fillText('X →',m.ox,m.oy-7);gctx.save();gctx.translate(m.ox-9,m.oy);gctx.rotate(Math.PI/2);gctx.fillText('Z →',0,0);gctx.restore();
@@ -289,7 +289,7 @@
   const normalKey = (x,y,z) => key(x,y,z);
   const renderPreview = () => {
     const {w,h}=resizeCanvas(previewCanvas,pctx);pctx.clearRect(0,0,w,h);
-    const visible=new Map([...voxels.entries()].filter(([k])=>ensureLayer(parseKey(k)[1]).visible));
+    const visible=new Map([...voxels.entries()].filter(([k])=>layerInfo(parseKey(k)[1]).visible));
     if(!visible.size){pctx.fillStyle='#81918c';pctx.textAlign='center';pctx.font='14px system-ui';pctx.fillText(voxels.size?'Wszystkie warstwy są ukryte':'Dodaj kilka kostek na siatce',w/2,h/2);return;}
     const pts=[...visible.keys()].map(parseKey), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), zs=pts.map(p=>p[2]);
     const center=[(Math.min(...xs)+Math.max(...xs)+1)/2,(Math.min(...ys)+Math.max(...ys)+1)/2,(Math.min(...zs)+Math.max(...zs)+1)/2];
@@ -396,12 +396,12 @@
   $('#gridSelect').onchange=e=>{const n=Number(e.target.value);if(n<gridSize&&[...voxels.keys()].some(k=>{const [x,,z]=parseKey(k);return x>=n||z>=n;})){if(!confirm('Zmniejszenie siatki usunie kostki poza nowym obszarem. Kontynuować?')){e.target.value=gridSize;return;}}beginAction();gridSize=n;for(const k of [...voxels.keys()]){const [x,,z]=parseKey(k);if(x>=n||z>=n)voxels.delete(k);}endAction();render();};
   $('#ghostCheck').onchange=renderGrid; $('#symXCheck').onchange=renderGrid; $('#symZCheck').onchange=renderGrid;
   $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
-  $('#clearLayerBtn').onclick=()=>{if(ensureLayer(layer).locked){announce('Najpierw odblokuj warstwę');return;}beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
+  $('#clearLayerBtn').onclick=()=>{if(layerInfo(layer).locked){announce('Najpierw odblokuj warstwę');return;}beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
   $('#addLayerBtn').onclick=()=>insertAbove(false);
   $('#duplicateLayerBtn').onclick=()=>insertAbove(true);
   $('#layerDownBtn').onclick=()=>setLayer(layer-1);$('#layerUpBtn').onclick=()=>setLayer(layer+1);
   $('#renameLayerBtn').onclick=()=>renameLayer();
-  $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${ensureLayer(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);ensureLayer(layer);endAction();render();announce('Warstwa została usunięta');};
+  $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${layerInfo(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);endAction();render();announce('Warstwa została usunięta');};
   $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);layer=0;endAction();render();announce('Utworzono pusty model');};
   $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
   $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=syncMeta;$('#publishBtn').onclick=publishToGame;
