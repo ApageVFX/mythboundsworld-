@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — 2026-07-13
+
+- Kółko myszy nad siatką przeskakuje teraz wyłącznie między istniejącymi warstwami.
+- Przyciski Wyżej/Niżej oraz PageUp/PageDown korzystają z tej samej nawigacji i pomijają puste wysokości.
+- Nawigacja nie tworzy nowych warstw; pustą wysokość można nadal świadomie wybrać suwakiem.
+
 ## 0.9.0 — 2026-07-13
 
 - Dodano narzędzie Kształty dostępne także skrótem `6`.

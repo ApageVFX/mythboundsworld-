@@ -95,7 +95,7 @@ W podglądzie 3D włącz **Malowanie 3D** i wybierz zakres:
 
 Kliknięcie maluje wybranym kolorem. Przeciągnięcie obraca widok, `Shift` + przeciągnięcie przesuwa, a kółko przybliża. Ukryte i zablokowane warstwy nie są malowane.
 
-Przewijanie nad siatką 2D zmienia wyłącznie oglądaną wysokość. Pusta wysokość jest opisana jako **podgląd** i nie pojawia się na liście zapisanych warstw, dopóki nie zostanie na niej narysowany voxel.
+Kółko myszy nad siatką 2D, przyciski **Wyżej/Niżej** oraz klawisze PageUp/PageDown przeskakują wyłącznie między istniejącymi warstwami — pomijają puste wysokości i nigdy nie tworzą nowej warstwy. Suwak wysokości nadal pozwala wybrać pustą wysokość jako **podgląd**; pojawi się ona na liście zapisanych warstw dopiero po narysowaniu pierwszego voxela.
 
 ### Rysowanie kształtów na siatce
 
