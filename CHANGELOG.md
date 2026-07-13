@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 — 2026-07-13
+
+- Uodporniono wybór warstwy na przebudowy miniatur i różne miejsca kliknięcia w karcie.
+- Kliknięcie miniatury, nazwy lub tła karty korzysta teraz z jednego stałego mechanizmu wyboru.
+- Aktywna karta ma dodatkową etykietę „AKTYWNA”.
+- Karty warstw można wybierać klawiszami `Enter` i `Spacja`.
+
 ## 0.4.2 — 2026-07-13
 
 - Naprawiono samoczynne wydłużanie strony i przesuwanie edytora w dół.
