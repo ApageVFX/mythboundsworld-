@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Refaktor game.gd
+
+- Wydzielono z `game.gd` cztery moduły: `debug/playground_actions.gd`, `camping/rest_controller.gd`, `ui/menu_manager.gd` i `npcs/service_contract_builder.gd`; plik zmalał z 2141 do 1703 linii, a `game.gd` pozostaje fasadą o niezmienionym API dla testów.
+- Blok F9 przeniesiono do `_load_full_state()`; nowy licznik `_world_epoch` unieważnia po wczytaniu zapisane timery respawnu i zbierania.
+- Timer zbierania respektuje pauzę (`create_timer(..., false)`).
+- Ujednolicono nazwę węzła questów na `QuestJournal` i przywrócono parytet obu kopii `kostka_database.gd`.
+- Pełna macierz Full 65/65 GREEN na Godot 4.7 headless (Linux); Visual/Benchmark do potwierdzenia na Windows.
+
+
 ## Unreleased — World Roads
 
 - Ustalono deterministyczny graf dróg łączący wyłącznie wioski między krainami; kapliczki, studnie, ruiny i dungeony pozostają dzikimi POI.
