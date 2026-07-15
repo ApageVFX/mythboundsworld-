@@ -1,8 +1,8 @@
-# Game Design — CubeForge
+# Game Design — Mythbounds
 
 ## Założenie
 
-CubeForge ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świecie. Gracz eksploruje, walczy, zbiera wyposażenie, rozwija klasę i wybiera specjalizację. Oprawa jest voxelowa, kolorowa i czytelna, ale projekt nie jest kopią konkretnej istniejącej gry.
+Mythbounds ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świecie. Gracz eksploruje, walczy, zbiera wyposażenie, rozwija klasę i wybiera specjalizację. Oprawa jest voxelowa, kolorowa i czytelna, ale projekt nie jest kopią konkretnej istniejącej gry. CubeForge jest nazwą używanego toolkitu, a nie gry.
 
 ## Filary
 
@@ -54,7 +54,8 @@ Docelowo kamera TPP:
 - podstawowy atak pod LPM;
 - umiejętność dodatkowa pod PPM;
 - 3–4 aktywne zdolności pod klawiszami;
-- unik pod Space lub Shift;
+- sprint pod `Shift`, skok pod `Space` i unik/fikołek pod `Ctrl`;
+- automatyczne wejście na pojedynczy voxel bez konieczności skakania;
 - interakcja pod E;
 - opcjonalny lock-on tylko dla bliskich starć.
 
@@ -72,7 +73,7 @@ Pierwszy prototyp może używać kapsuły i prostych brył zamiast gotowego mode
 - `crit_chance` — szansa krytyczna;
 - `loot_luck` — modyfikator łupu.
 
-Klasy mogą wyświetlać zasób jako mana, spirit, rage lub focus, ale runtime może początkowo używać jednej wspólnej puli z innymi regułami regeneracji.
+Klasy mogą wyświetlać zasób jako mana, spirit, rage lub focus. Runtime rozdziela fizyczną staminę uniku od zasobu klasy: Shaman używa Spiritu do zaklęć, a Warrior obecnie opłaca zdolności staminą.
 
 ### Zasady MVP
 
@@ -95,6 +96,19 @@ critical_damage = final_damage × 1.5
 ```
 
 Wszystkie stałe powinny później trafić do konfiguracji.
+
+### Tempo walki startera
+
+Kontrakt regresyjny 0.23 dla podstawowych ataków obu klas:
+
+- Leśny Slime — 3–4,5 sekundy;
+- Kamienny Żuk — 6–10 sekund;
+- Pradawny Strażnik poziomu 5 — 40–60 sekund;
+- różnica Warriora i Shamana na bossie — maksymalnie 30%.
+
+To okna bez zdolności i ruchu. Pełny balans nadal ocenia przeżywalność, leczenie, kontrolę, dystans i koszt zasobu, a nie wyłącznie identyczny DPS.
+
+Przeciwnik dobiera poziom gracza tylko we własnym autorskim zakresie. Dzięki temu starter reaguje na poziomy 1–8, ale słaby slime nie rośnie w nieskończoność wraz z postacią.
 
 ## Świat i biomy
 
@@ -137,6 +151,22 @@ MVP:
 - NPC questowy.
 
 Nie każdy chunk powinien mieć punkt. Gęstość ma zachować przestrzeń do podróży.
+
+## Wioski, obozy i spotkania 0.25+
+
+First Hearth realizuje pierwszy fragment pętli wyprawy: data-driven rasową wioskę Purrian, czterech usługodawców i trwałe POI w chunku `(-3, 2)`. Trainer zmienia specjalizację w obrębie bieżącej klasy, Recipe Merchant uczy trwałej receptury, General Merchant sprzedaje zapasy, a Blacksmith prowadzi do fizycznego kowadła. Pełny reset talentów i wioski mieszane pozostają późniejszym rozwinięciem.
+
+Podróż zasila obóz: luźne kamienie występują przy górach, odsłonięciach i skrajach lasów, a drewno przy drzewach oraz martwych pniach. Campfire wspiera terenowy crafting, sleeping bag zapewnia podstawowy odpoczynek, a droższy tent zmniejsza ryzyko przerwania.
+
+Sen nie przeskakuje natychmiast do świtu. Przyspiesza noc `5×` i okresowo wykonuje kontrolę zagrożenia właściwą dla biomu. Sen mogą przerwać zwierzęta albo trzyosobowi wrodzy zwiadowcy. Patrol używa klas, wyposażenia, kosztów, cooldownów i abilities Mythbounds przez wspólny kontroler AI; nie otrzymuje wyjątków niedostępnych dla reguł walki gracza.
+
+Pierwsza usługowa wioska jest gotowa i utrzymuje 60/60 FPS przy 501 węzłach oraz czterech mieszkańcach. Następnie powstają campfire, sleeping bag i jedno spotkanie biomu. Łańcuchy zadań oraz kolejne dungeony są rozszerzeniem dopiero po udowodnieniu pełnej pętli. Kontrakt 0.25 opisuje `FIRST_HEARTH_025.md`, a dalszy kierunek `VILLAGES_CAMPING_AND_ENCOUNTERS.md`.
+
+Wyprawę uzupełniają losowe studnie i naturalne źródła wody oraz tierowane rośliny dostępne tylko w odpowiednich krainach, biomach i na wymaganym poziomie profesji. Zagrożenie świata rośnie pierścieniami od miejsca startu: odległość wybiera bazowy zakres krainy, a poziom gracza daje wyłącznie ograniczoną korektę we wspólnym clampie stworzenia i regionu.
+
+Wyłącznie wioski są połączone deterministyczną siecią dróg między krainami. Kapliczki, studnie, ruiny, dungeony i pozostałe POI pozostają dzikimi odkryciami poza grafem. Nawierzchnia ma subtelnie inny, ubity wariant materiału oraz nieregularne szare kostki obrzeża. Co kilkadziesiąt metrów stoi prosta voxelowa latarnia z ciepłą emisją; tylko najbliższe latarnie używają ograniczonego poolu prawdziwych świateł nocnych. Droga może przechodzić przez niebezpieczną przełęcz lub jaskinię i ułatwia orientację, ale nie wyłącza spotkań ani regionalnego poziomu zagrożenia. Pełny kontrakt znajduje się w `WORLD_ROADS_AND_LANTERNS.md`.
+
+Gameplay i jego UI są docelowo angielskie. Lekkie menu z zakładkami wyposażenia, talentów i profesji — także First Aid — może czerpać z czytelności voxel-RPG, ale używa autorskiego layoutu, typografii, ikon i palety Mythbounds. Polskie narzędzia CubeForge pozostają dopuszczalne.
 
 ## Loot
 
@@ -182,11 +212,15 @@ MVP HUD:
 
 Menu:
 
-- ekwipunek;
+- pełny ekran wyposażenia: dziesięć slotów, zgodna lista posiadanych przedmiotów, porównanie, zakładanie/zdejmowanie i podgląd 3D;
 - postać i statystyki;
 - małe drzewko specjalizacji;
 - mapa później;
 - ustawienia grafiki i sterowania.
+
+W prototypie 0.22 `I` otwiera modal zatrzymujący świat, `Tab` porusza fokus, `Esc` zamyka ekran, Enter aktywuje kontrolkę i może założyć wybrany przedmiot, a Delete/Backspace zdejmuje zawartość slotu. Porównanie ma rozdzielać bezpośrednie bonusy przedmiotu od aktywnych statystyk runtime. Podgląd 3D służy decyzji wizualnej i nie uruchamia gameplayu postaci.
+
+Pierwsza rozszerzona pula wyposażenia ma trzy źródła: nagrody Miry, odnawialny crafting na poziomie 1 oraz rzadki łup 7% z Kamiennego Żuka. Dzięki temu ekran nie jest tylko techniczną listą, lecz wspiera eksplorację, questy i profesje.
 
 ## Zakres MVP
 
@@ -213,4 +247,3 @@ Menu:
 - pojazdy i latanie;
 - rozbudowane profesje;
 - pełny endgame.
-

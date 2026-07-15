@@ -4,7 +4,7 @@ Ten plik jest instrukcją dla Codexa i innych agentów programistycznych pracuj�
 
 ## Cel
 
-Budujemy lekkie, voxelowe action RPG 3D w Godot 4, działające na Intel UHD 620. Repo zawiera narzędzia autorskie, format danych i przyszły projekt gry. Priorytetem jest grywalność, czytelna architektura i mały koszt sprzętowy.
+Budujemy Mythbounds — lekkie, voxelowe action RPG 3D w Godot 4, działające na Intel UHD 620. CubeForge jest nazwą autorskich narzędzi i formatu danych, nie nazwą gry. Priorytetem jest grywalność, czytelna architektura i mały koszt sprzętowy.
 
 ## Przed rozpoczęciem pracy
 
@@ -28,7 +28,8 @@ Budujemy lekkie, voxelowe action RPG 3D w Godot 4, działające na Intel UHD 620
 - ID: wyłącznie małe litery, cyfry i podkreślenia.
 - Modele: voxelowe, własne, eksport OBJ + MTL.
 - Świat: deterministyczny seed, chunki, streaming.
-- Multiplayer: poza MVP.
+- Drogi: trwały graf wyłącznie między wioskami; kapliczki, studnie, ruiny i dungeony są dzikimi POI poza siecią. Subtelna nawierzchnia, szare obrzeża, możliwe segmenty jaskiń i najwyżej 8 pobliskich dynamicznych świateł latarni.
+- Multiplayer: aktywny etap alpha od 0.36; host jest źródłem prawdy, a klient wysyła zamiar, nigdy gotową nagrodę ani wynik walki.
 - Inspiracja cudzymi grami nie pozwala kopiować nazw, assetów ani implementacji.
 
 ## Architektura danych
@@ -92,6 +93,8 @@ Dodając typ lub pole, zaktualizuj równocześnie:
 - Chunki generuj poza głównym przebiegiem klatki albo etapami.
 - Unikaj GI, volumetric fog, SSR i ciężkich shaderów w profilu domyślnym.
 - Każdy system runtime powinien mieć scenę testową.
+- Co-op używa ENet/UDP 7777 i wersjonowanego protokołu. Ruch może być zawodny, ale zmiany świata wymagają hosta, walidacji i niezawodnej lub idempotentnej wiadomości.
+- Nie ufaj pozycji, obrażeniom, przedmiotom, XP, goldowi ani postępowi questa przesłanym przez klienta.
 
 ## Budżety wydajności MVP
 

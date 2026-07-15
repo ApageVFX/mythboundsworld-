@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2376d36a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='30' font-family='Arial' font-weight='700' fill='%2310200e'%3EC%3C/text%3E%3C/svg%3E">
   <title>CubeForge Modeler — edytor modeli voxelowych</title>
   <style>
     :root {
@@ -70,9 +71,12 @@
     .view-toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .view-toolbar button { padding:6px 9px; }
     .view-toolbar select { width:auto; min-width:150px; }
-    .preview-wrap.painting { cursor:crosshair; }
+    .preview-wrap.painting { cursor:crosshair; border-color:var(--accent); box-shadow:var(--shadow),0 0 0 2px rgba(119,211,107,.18); }
+    .paint3d-color { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:#12191d; color:var(--muted); font-size:11px; }
+    .paint3d-color i { width:19px; height:19px; border:2px solid #fff; border-radius:5px; box-shadow:0 0 0 1px #0008; }
+    .paint3d-color code { color:var(--text); font:700 11px ui-monospace,Consolas,monospace; }
     .layer-panel { display:flex; flex-direction:column; gap:7px; }
-    .layer-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .layer-actions { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
     .layer-list { display:flex; flex-direction:column; gap:5px; max-height:245px; overflow:auto; padding-right:2px; }
     .layer-item { position:relative; display:grid; grid-template-columns:48px minmax(0,1fr) 30px; grid-template-rows:auto auto; align-items:center; gap:2px 7px; padding:6px; border:1px solid var(--line); border-radius:10px; background:#12191d; cursor:pointer; }
     .layer-item::after { content:''; position:absolute; left:22px; bottom:-7px; width:2px; height:7px; background:var(--line); }
@@ -97,6 +101,12 @@
     .slice-label { min-width:150px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#151d21; text-align:center; font-weight:700; }
     footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:7px 16px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); font-size:12px; }
     .status-ok { color:var(--accent-2); }
+    .budget-ok { color:var(--accent-2); }
+    .budget-warn { color:#ffd587; }
+    .budget-danger { color:var(--danger); font-weight:700; }
+    .generator-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .generator-grid label { color:var(--muted); font-size:11px; }
+    .generator-grid input,.generator-grid select { width:100%; margin-top:3px; }
     .toast { position:fixed; right:18px; bottom:44px; z-index:10; max-width:320px; padding:11px 14px; color:var(--text); background:#263239; border:1px solid #4a5c64; border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
     .toast.show { opacity:1; transform:translateY(0); }
     .kbd { padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:#cbd6d2; background:#151d21; }
@@ -142,8 +152,11 @@
           <button id="paintTool" data-tool="paint">✎ Maluj <span class="kbd">4</span></button>
           <button id="fillTool" data-tool="fill">▦ Wypełnij <span class="kbd">5</span></button>
           <button id="shapeTool" data-tool="shape">○ Kształty <span class="kbd">6</span></button>
+          <button id="selectTool" data-tool="select">▣ Zaznacz <span class="kbd">7</span></button>
         </div>
         <div class="shape-options"><select id="shapeSelect"><option value="line">Linia</option><option value="rectangle">Prostokąt — obrys</option><option value="filled_rectangle">Prostokąt — pełny</option><option value="square">Kwadrat — obrys</option><option value="filled_square">Kwadrat — pełny</option><option value="circle">Okrąg — obrys</option><option value="filled_circle">Koło — pełne</option></select><span class="hint" id="shapeHint">Wybierz Kształty i przeciągnij po siatce.</span></div>
+        <div class="row" style="margin-top:7px"><button id="copySelectionBtn" title="Ctrl+C">⧉ Kopiuj zaznaczenie</button><button id="pasteSelectionBtn" title="Ctrl+V">▣ Wklej na aktywną warstwę</button></div>
+        <span class="hint" id="selectionHint">Zaznaczenie pozwala kopiować fragment między warstwami.</span>
         <div class="row" style="margin-top:7px">
           <button id="undoBtn" title="Ctrl+Z">↶ Cofnij</button>
           <button id="redoBtn" title="Ctrl+Y">↷ Ponów</button>
@@ -155,6 +168,11 @@
           <button id="addLayerBtn">＋ Dodaj nad</button>
           <button id="duplicateLayerBtn">⧉ Duplikuj</button>
           <button id="renameLayerBtn">✎ Nazwij</button>
+          <button id="groupLayerBtn">⌘ Grupuj</button>
+          <button id="isolateLayerBtn">◉ Izoluj</button>
+          <button id="rotateLayerBtn">↻ Obróć 90°</button>
+          <button id="moveLayerBtn">✥ Przesuń</button>
+          <button id="extrudeLayerBtn">▤ Wyciągnij</button>
           <button id="deleteLayerBtn" class="danger">× Usuń</button>
         </div>
         <div id="layerList" class="layer-list"></div>
@@ -167,8 +185,11 @@
       </div>
       <div class="section">
         <h2>Aktywna wysokość i siatka</h2>
+        <div class="control"><label for="resolutionProfile">Profil rozdzielczości</label><select id="resolutionProfile"><option value="item" selected>Mały asset · 16×16×32</option><option value="character">Postać · 24×24×48</option><option value="character_hd">Postać HD · 32×32×64</option><option value="environment">Przyroda · 48×48×96</option><option value="environment_hd">Przyroda HD · 64×64×128</option><option value="experimental">Eksperymentalny · 96×96×192</option><option value="custom">Własny</option></select></div>
         <div class="control"><label for="layerRange">Wysokość Y</label><output id="layerOut">0</output><input id="layerRange" type="range" min="0" max="31" value="0"></div>
-        <div class="control"><label for="gridSelect">Rozmiar X × Z</label><select id="gridSelect"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></div>
+        <div class="control"><label for="gridSelect">Rozmiar X × Z</label><select id="gridSelect"><option>8</option><option selected>16</option><option>24</option><option>32</option><option>40</option><option>48</option><option>64</option><option>96</option></select></div>
+        <div class="control"><label for="heightSelect">Maksymalna wysokość Y</label><select id="heightSelect"><option selected>32</option><option>48</option><option>64</option><option>80</option><option>96</option><option>128</option><option>160</option><option>192</option></select></div>
+        <div class="control"><label for="voxelScaleInput">Rozmiar voxela w Godot</label><input id="voxelScaleInput" type="number" min="0.01" max="1" step="0.01" value="0.10"><small>Postać HD: 0.04 ≈ 1,8–2,0 m wysokości.</small></div>
         <label class="checkbox"><input id="ghostCheck" type="checkbox" checked> Pokaż niższą warstwę</label>
         <label class="checkbox"><input id="symXCheck" type="checkbox"> Symetria osi X</label>
         <label class="checkbox"><input id="symZCheck" type="checkbox"> Symetria osi Z</label>
@@ -176,18 +197,32 @@
       <div class="section">
         <h2>Szybki start</h2>
         <div class="tools">
-          <button id="humanoidBtn">Postać</button>
+          <button id="humanoidBtn">Postać chibi HD</button>
+          <button id="purrianBtn">Purrianin HD</button>
           <button id="treeBtn">Drzewo</button>
+          <button id="rockBtn">Skała</button>
+          <button id="cloudBtn">Chmura</button>
           <button id="platformBtn">Platforma</button>
           <button id="clearLayerBtn" class="danger">Wyczyść Y</button>
         </div>
+      </div>
+      <div class="section">
+        <h2>Generator brył</h2>
+        <div class="generator-grid">
+          <label>Bryła<select id="primitiveType"><option value="box">Prostopadłościan</option><option value="hollow_box">Pusta bryła</option><option value="sphere">Kula</option><option value="ellipsoid">Elipsoida</option><option value="cylinder">Walec</option><option value="cone">Stożek</option></select></label>
+          <label>Promień / półbok<input id="primitiveRadius" type="number" min="1" max="32" value="4"></label>
+          <label>Wysokość<input id="primitiveHeight" type="number" min="1" max="64" value="8"></label>
+          <label>Głębokość Z<input id="primitiveDepth" type="number" min="1" max="32" value="4"></label>
+        </div>
+        <button id="addPrimitiveBtn" style="width:100%;margin-top:7px">＋ Dodaj bryłę na aktywnej warstwie</button>
+        <p class="hint">Bryła używa wybranego koloru i może zostać cofnięta przez Ctrl+Z.</p>
       </div>
       <div class="section">
         <h2>Dodaj model do gry</h2>
         <div class="publish-grid">
           <label>Nazwa modelu<input id="assetName" value="Nowy model"></label>
           <label>ID<input id="assetId" value="nowy_model" pattern="[a-z0-9_]+"></label>
-          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option><option value="character">Postać / element wyglądu</option></select></label>
+          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option><option value="character">Postać / element wyglądu</option><optgroup label="Przyroda"><option value="tree">Drzewo</option><option value="rock">Skała</option><option value="cloud">Chmura</option><option value="plant">Roślina</option></optgroup><optgroup label="Świat"><option value="building">Budowla</option><option value="terrain">Element terenu</option><option value="effect">Efekt / VFX</option></optgroup></select></label>
           <div id="characterAssetFields" class="publish-grid" hidden>
             <label>Rasa<select id="assetRace"></select></label>
             <label>Element<select id="assetPart"><option value="body">Ciało postaci</option><option value="face">Twarz</option><option value="hair">Fryzura</option><option value="complete">Kompletny model postaci</option></select></label>
@@ -211,12 +246,12 @@
       <div class="view-toolbar">
         <button id="viewIsoBtn" class="active">Izometria</button><button id="viewTopBtn">Góra</button><button id="viewFrontBtn">Przód</button><button id="viewSideBtn">Bok</button>
         <button id="wireBtn">Krawędzie</button><button id="groundBtn" class="active">Siatka 3D</button><button id="fitBtn">Dopasuj</button>
-        <button id="paint3dBtn">✎ Malowanie 3D</button><select id="paint3dScope" disabled><option value="voxel">Jedna kostka</option><option value="surface">Cała połączona ścianka</option></select>
+        <button id="paint3dBtn" data-testid="paint-3d-toggle" aria-pressed="false" title="Włącz kliknięcie kolorem bezpośrednio w modelu">🎨 Zastąp w 3D</button><select id="paint3dScope" data-testid="paint-3d-scope" aria-label="Zakres zastępowania koloru w podglądzie 3D" disabled><option value="voxel">Jedna kostka (box)</option><option value="surface">Cała połączona ścianka</option></select><span id="paint3dColor" data-testid="paint-3d-color" class="paint3d-color" title="Kolor używany po kliknięciu w model"><i></i><code>#66c95a</code></span>
       </div>
-      <div class="canvas-wrap preview-wrap" id="previewWrap"><canvas id="previewCanvas" aria-label="Podgląd modelu 3D"></canvas><div class="axis-legend"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="rotRightBtn">↷</button></div><div class="canvas-label" id="previewHint">Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys</div></div>
+      <div class="canvas-wrap preview-wrap" id="previewWrap"><canvas id="previewCanvas" data-testid="preview-canvas" aria-label="Podgląd modelu 3D"></canvas><div class="axis-legend"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="rotRightBtn">↷</button></div><div class="canvas-label" id="previewHint">Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys</div></div>
     </section>
   </main>
-  <footer><span id="stats">Voxele: 0 · Trójkąty: 0</span><span id="status" class="status-ok">Gotowy — zmiany zapisują się lokalnie</span></footer>
+  <footer><span id="stats">Voxele: 0 · Trójkąty: 0</span><span id="budgetStatus" class="budget-ok">Budżet modelu: lekki</span><span id="status" class="status-ok">Gotowy — zmiany zapisują się lokalnie</span></footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -227,10 +262,11 @@
   const gridCanvas = $('#gridCanvas'), previewCanvas = $('#previewCanvas');
   const gctx = gridCanvas.getContext('2d'), pctx = previewCanvas.getContext('2d');
   const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
-  let gridSize = 16, maxY = 32, layer = 0, tool = 'place', selectedColor = palette[0];
-  let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false;
+  let gridSize = 16, maxY = 32, voxelScale = .1, layer = 0, tool = 'place', selectedColor = palette[0];
+  let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false, selectionStart = null, selectionEnd = null, selectionClipboard = null;
   let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1};
-  let yaw = -Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], toastTimer, showWire = false, showGround = true, paint3d = false;
+  const environmentCategories=new Set(['tree','rock','cloud','plant','building','terrain','effect']);
+  let yaw = -3 * Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], hoveredPreviewFaceId = '', toastTimer, showWire = false, showGround = true, paint3d = false;
   const key = (x,y,z) => `${x},${y},${z}`;
   const parseKey = k => k.split(',').map(Number);
   const shade = (hex, amount) => {
@@ -241,8 +277,8 @@
   const defaultLayer = y => ({name:`Warstwa ${y}`,visible:true,locked:false});
   const ensureLayer = y => { if(!layerMeta.has(y)) layerMeta.set(y,defaultLayer(y)); return layerMeta.get(y); };
   const layerInfo = y => layerMeta.get(y)||defaultLayer(y);
-  const snapshot = () => JSON.stringify({voxels:[...voxels.entries()],layers:[...layerMeta.entries()]});
-  const restore = data => { const parsed=JSON.parse(data); if(Array.isArray(parsed)){voxels=new Map(parsed);}else{voxels=new Map(parsed.voxels||[]);layerMeta=new Map(parsed.layers||[]);} ensureLayer(layer);render();autosave(); };
+  const snapshot = () => JSON.stringify({gridSize,maxY,voxelScale,layer,voxels:[...voxels.entries()],layers:[...layerMeta.entries()]});
+  const restore = data => { const parsed=JSON.parse(data); if(Array.isArray(parsed)){voxels=new Map(parsed);}else{gridSize=Math.max(8,Math.min(96,Number(parsed.gridSize)||gridSize));maxY=Math.max(32,Math.min(192,Number(parsed.maxY)||maxY));voxelScale=Math.max(.01,Math.min(1,Number(parsed.voxelScale)||voxelScale));layer=Math.max(0,Math.min(maxY-1,Number(parsed.layer)||0));voxels=new Map(parsed.voxels||[]);layerMeta=new Map(parsed.layers||[]);} ensureLayer(layer);syncWorkspaceControls();render();autosave(); };
   const beginAction = () => { strokeBefore = snapshot(); };
   const endAction = () => {
     if (strokeBefore !== null && strokeBefore !== snapshot()) { undoStack.push(strokeBefore); if(undoStack.length>80) undoStack.shift(); redoStack=[]; }
@@ -252,17 +288,40 @@
   const undo = () => { if(!undoStack.length)return; redoStack.push(snapshot()); restore(undoStack.pop()); updateUndo(); };
   const redo = () => { if(!redoStack.length)return; undoStack.push(snapshot()); restore(redoStack.pop()); updateUndo(); };
   const autosave = () => {
-    try { localStorage.setItem('kostka-studio-autosave', JSON.stringify({version:3,gridSize,maxY,modelMeta,voxels:[...voxels.entries()],layers:[...layerMeta.entries()]})); $('#status').textContent='Zapisano lokalnie'; } catch { $('#status').textContent='Nie udało się zapisać lokalnie'; }
+    try { localStorage.setItem('kostka-studio-autosave', JSON.stringify({version:4,gridSize,maxY,voxelScale,modelMeta,voxels:[...voxels.entries()],layers:[...layerMeta.entries()]})); $('#status').textContent='Zapisano lokalnie'; } catch { $('#status').textContent='Nie udało się zapisać lokalnie'; }
   };
   const resizeCanvas = (canvas, ctx) => {
     const r=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2), w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);} return {w:r.width,h:r.height};
   };
+  const syncPaint3dColor = () => {const badge=$('#paint3dColor');if(!badge)return;badge.querySelector('i').style.background=selectedColor;badge.querySelector('code').textContent=selectedColor.toUpperCase();};
   const renderSwatches = () => {
     const box=$('#swatches'); box.innerHTML=''; palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===selectedColor?' active':'');b.style.background=c;b.title=c;b.onclick=()=>{selectedColor=c;$('#colorInput').value=c;renderSwatches();};box.appendChild(b);});
+    syncPaint3dColor();
   };
   const layerVoxelCount = y => {let n=0;for(const k of voxels.keys())if(parseKey(k)[1]===y)n++;return n;};
   const setLayer = y => {layer=Math.max(0,Math.min(maxY-1,y));render();};
+  const resolutionProfiles = {
+    item:{gridSize:16,maxY:32,voxelScale:.1},
+    character:{gridSize:24,maxY:48,voxelScale:.06},
+    character_hd:{gridSize:32,maxY:64,voxelScale:.04},
+    environment:{gridSize:48,maxY:96,voxelScale:.08},
+    environment_hd:{gridSize:64,maxY:128,voxelScale:.05},
+    experimental:{gridSize:96,maxY:192,voxelScale:.04}
+  };
+  const currentResolutionProfile = () => Object.entries(resolutionProfiles).find(([,p])=>p.gridSize===gridSize&&p.maxY===maxY&&Math.abs(p.voxelScale-voxelScale)<.0001)?.[0]||'custom';
+  const syncWorkspaceControls = () => {
+    $('#gridSelect').value=String(gridSize);$('#heightSelect').value=String(maxY);$('#voxelScaleInput').value=voxelScale.toFixed(2);$('#resolutionProfile').value=currentResolutionProfile();$('#layerRange').max=String(maxY-1);$('#layerRange').value=String(layer);
+  };
+  const resizeWorkspace = (newGrid,newMaxY,newScale=voxelScale,ask=true) => {
+    newGrid=Math.max(8,Math.min(96,Number(newGrid)||gridSize));newMaxY=Math.max(32,Math.min(192,Number(newMaxY)||maxY));newScale=Math.max(.01,Math.min(1,Number(newScale)||voxelScale));
+    const outside=[...voxels.keys()].some(k=>{const [x,y,z]=parseKey(k);return x>=newGrid||z>=newGrid||y>=newMaxY;});
+    if(outside&&ask&&!confirm('Zmniejszenie przestrzeni usunie voxele poza nowym obszarem. Kontynuować?')){syncWorkspaceControls();return false;}
+    beginAction();gridSize=newGrid;maxY=newMaxY;voxelScale=newScale;layer=Math.min(layer,maxY-1);
+    for(const k of [...voxels.keys()]){const [x,y,z]=parseKey(k);if(x>=gridSize||z>=gridSize||y>=maxY)voxels.delete(k);}
+    for(const y of [...layerMeta.keys()])if(y>=maxY)layerMeta.delete(y);
+    ensureLayer(layer);endAction();syncWorkspaceControls();render();return true;
+  };
   const existingLayerYs=()=>[...new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])])].filter(y=>y>=0&&y<maxY).sort((a,b)=>a-b);
   const stepExistingLayer=direction=>{
     const ys=existingLayerYs();
@@ -285,20 +344,25 @@
       const eye=document.createElement('button');eye.textContent=meta.visible?'◉':'○';eye.title=meta.visible?'Ukryj warstwę':'Pokaż warstwę';eye.onclick=e=>{e.stopPropagation();beginAction();const savedMeta=ensureLayer(y);savedMeta.visible=!savedMeta.visible;endAction();render();};
       const lock=document.createElement('button');lock.textContent=meta.locked?'🔒':'◇';lock.title=meta.locked?'Odblokuj warstwę':'Zablokuj warstwę';lock.onclick=e=>{e.stopPropagation();beginAction();const savedMeta=ensureLayer(y);savedMeta.locked=!savedMeta.locked;endAction();render();};
       const name=document.createElement('div');name.className='layer-name';name.textContent=meta.name;name.title='Kliknij, aby wybrać · kliknij dwa razy, aby zmienić nazwę';name.ondblclick=e=>{e.stopPropagation();renameLayer(y);};
-      const details=document.createElement('div');details.className='layer-details';details.innerHTML=`<span class="layer-y">Y=${y}</span> · ${count} ${count===1?'voxel':'voxeli'}`;
+      const details=document.createElement('div');details.className='layer-details';details.innerHTML=`<span class="layer-y">Y=${y}</span> · ${count} ${count===1?'voxel':'voxeli'}${meta.group?` · ${meta.group}`:''}`;
       const toggles=document.createElement('div');toggles.className='layer-toggles';toggles.append(eye,lock);
       item.append(thumb,name,details,toggles);list.appendChild(item);
     }
     const current=layerInfo(layer),temporary=!layerMeta.has(layer)&&!used.has(layer),existing=existingLayerYs();$('#currentLayerLabel').textContent=`${current.name} · Y=${layer}${temporary?' · podgląd':''}`;$('#layerDownBtn').disabled=!existing.some(y=>y<layer);$('#layerUpBtn').disabled=!existing.some(y=>y>layer);$('#layerLockNote').textContent=current.locked?'Ta warstwa jest zablokowana — edycja wyłączona.':temporary?'Ta wysokość jest tylko podglądem. Warstwa pojawi się na liście po narysowaniu pierwszego voxela.':'Miniatury pokazują model jako stos poziomych plastrów.';$('#layerLockNote').className=current.locked?'hint locked-note':'hint';
   };
   const renameLayer = (y=layer) => {const meta=ensureLayer(y),name=prompt('Nazwa warstwy:',meta.name);if(name&&name.trim()&&name.trim()!==meta.name){beginAction();meta.name=name.trim().slice(0,40);endAction();render();}};
+  const groupLayer = () => {const meta=ensureLayer(layer),group=prompt('Nazwa grupy warstwy (np. głowa, tors, zbroja):',meta.group||'');if(group===null)return;beginAction();meta.group=group.trim().slice(0,32);endAction();render();announce(meta.group?`Warstwa należy do grupy „${meta.group}”`:'Usunięto grupę warstwy');};
+  const isolateLayer = () => {const others=[...layerMeta.entries()].filter(([y])=>y!==layer),shouldIsolate=others.some(([,meta])=>meta.visible!==false);beginAction();for(const [y,meta] of layerMeta)meta.visible=y===layer?true:!shouldIsolate;endAction();render();announce(shouldIsolate?'Pokazano tylko aktywną warstwę':'Pokazano wszystkie warstwy');};
+  const rotateLayer = () => {const entries=[...voxels.entries()].filter(([k])=>parseKey(k)[1]===layer);if(!entries.length){announce('Aktywna warstwa jest pusta');return;}beginAction();for(const [k] of entries)voxels.delete(k);for(const [k,color] of entries){const [x,y,z]=parseKey(k);voxels.set(key(gridSize-1-z,y,x),color);}endAction();render();announce('Obrócono aktywną warstwę o 90°');};
+  const moveLayer = () => {const answer=prompt('Przesunięcie warstwy jako X,Z (np. 2,-1):','0,0');if(answer===null)return;const [dx,dz]=answer.split(',').map(Number);if(!Number.isFinite(dx)||!Number.isFinite(dz)){announce('Podaj dwie liczby oddzielone przecinkiem');return;}const entries=[...voxels.entries()].filter(([k])=>parseKey(k)[1]===layer);beginAction();for(const [k] of entries)voxels.delete(k);let kept=0;for(const [k,color] of entries){const [x,y,z]=parseKey(k),nx=x+Math.round(dx),nz=z+Math.round(dz);if(nx>=0&&nz>=0&&nx<gridSize&&nz<gridSize){voxels.set(key(nx,y,nz),color);kept++;}}endAction();render();announce(`Przesunięto warstwę · zachowano ${kept}/${entries.length} voxeli`);};
+  const extrudeLayer = () => {const answer=prompt('Na ile warstw wyciągnąć aktywny kształt w górę?','1');if(answer===null)return;const depth=Math.max(1,Math.min(maxY-layer-1,Math.round(Number(answer)||1))),entries=[...voxels.entries()].filter(([k])=>parseKey(k)[1]===layer);if(!entries.length||depth<1){announce('Brak miejsca albo aktywna warstwa jest pusta');return;}const source=ensureLayer(layer);beginAction();for(let offset=1;offset<=depth;offset++){const y=layer+offset;layerMeta.set(y,{name:`${source.name} +${offset}`,group:source.group||'',visible:true,locked:false});for(const [k,color] of entries){const [x,,z]=parseKey(k);voxels.set(key(x,y,z),color);}}endAction();render();announce(`Wyciągnięto kształt o ${depth} warstw`);};
   const nextFreeLayer = () => {const occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);for(let y=0;y<maxY;y++)if(!occupied.has(y))return y;return -1;};
   const insertAbove = duplicate => {
     const target=layer+1,occupied=new Set([...layerMeta.keys(),...[...voxels.keys()].map(k=>parseKey(k)[1])]);if(target>=maxY){announce('To już najwyższa warstwa');return;}
     if(occupied.has(target)){const highest=Math.max(...occupied);if(highest>=maxY-1){announce('Brak miejsca na nową warstwę');return;}beginAction();for(const [k,c] of [...voxels.entries()].sort((a,b)=>parseKey(b[0])[1]-parseKey(a[0])[1])){const [x,y,z]=parseKey(k);if(y>=target){voxels.delete(k);voxels.set(key(x,y+1,z),c);}}for(const [y,meta] of [...layerMeta.entries()].sort((a,b)=>b[0]-a[0]))if(y>=target){layerMeta.delete(y);layerMeta.set(y+1,meta);}}else beginAction();
     const sourceY=layer,source=ensureLayer(sourceY);layerMeta.set(target,{name:duplicate?`${source.name} — kopia`:`Warstwa ${target}`,visible:true,locked:false});if(duplicate)for(const [k,c] of [...voxels.entries()]){const [x,y,z]=parseKey(k);if(y===sourceY)voxels.set(key(x,target,z),c);}layer=target;endAction();render();announce(duplicate?'Dodano kopię nad aktywną warstwą':'Dodano pustą warstwę nad aktywną');
   };
-  const gridMetrics = () => { const {w,h}=resizeCanvas(gridCanvas,gctx), pad=24, cell=Math.max(6,Math.floor(Math.min(w-pad*2,h-pad*2)/gridSize)), ox=(w-cell*gridSize)/2, oy=(h-cell*gridSize)/2; return {w,h,cell,ox,oy}; };
+  const gridMetrics = () => { const {w,h}=resizeCanvas(gridCanvas,gctx), pad=24, cell=Math.max(2,Math.floor(Math.min(w-pad*2,h-pad*2)/gridSize)), ox=(w-cell*gridSize)/2, oy=(h-cell*gridSize)/2; return {w,h,cell,ox,oy}; };
   const cellAt = e => { const r=gridCanvas.getBoundingClientRect(), m=gridMetrics(), x=Math.floor((e.clientX-r.left-m.ox)/m.cell), z=Math.floor((e.clientY-r.top-m.oy)/m.cell); return x>=0&&z>=0&&x<gridSize&&z<gridSize?{x,z}:null; };
   const uniqueCells = cells => [...new Map(cells.filter(p=>p.x>=0&&p.z>=0&&p.x<gridSize&&p.z<gridSize).map(p=>[`${p.x},${p.z}`,p])).values()];
   const symmetryCells = cells => {const result=[];for(const {x,z} of cells){result.push({x,z});if($('#symXCheck').checked)result.push({x:gridSize-1-x,z});if($('#symZCheck').checked)result.push({x,z:gridSize-1-z});if($('#symXCheck').checked&&$('#symZCheck').checked)result.push({x:gridSize-1-x,z:gridSize-1-z});}return uniqueCells(result);};
@@ -309,11 +373,15 @@
     let end={...b};if(type==='square'||type==='filled_square'){const size=Math.max(Math.abs(b.x-a.x),Math.abs(b.z-a.z)),sx=b.x<a.x?-1:1,sz=b.z<a.z?-1:1;end={x:a.x+sx*size,z:a.z+sz*size};}
     const x0=Math.min(a.x,end.x),x1=Math.max(a.x,end.x),z0=Math.min(a.z,end.z),z1=Math.max(a.z,end.z),filled=type==='filled_rectangle'||type==='filled_square',out=[];for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(filled||x===x0||x===x1||z===z0||z===z1)out.push({x,z});return uniqueCells(out);
   };
+  const selectionBounds = () => selectionStart&&selectionEnd?{x0:Math.min(selectionStart.x,selectionEnd.x),x1:Math.max(selectionStart.x,selectionEnd.x),z0:Math.min(selectionStart.z,selectionEnd.z),z1:Math.max(selectionStart.z,selectionEnd.z)}:null;
+  const copySelection = () => {const b=selectionBounds();if(!b){announce('Najpierw wybierz Zaznacz i przeciągnij po siatce');return;}const cells=[];for(const [k,color] of voxels){const [x,y,z]=parseKey(k);if(y===layer&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1)cells.push({x:x-b.x0,z:z-b.z0,color});}selectionClipboard={cells,width:b.x1-b.x0+1,height:b.z1-b.z0+1,sourceY:layer};$('#selectionHint').textContent=`Schowek: ${cells.length} voxeli · ${selectionClipboard.width}×${selectionClipboard.height} · z Y=${layer}`;announce(`Skopiowano ${cells.length} voxeli z warstwy Y=${layer}`);};
+  const pasteSelection = () => {if(!selectionClipboard){announce('Schowek zaznaczenia jest pusty');return;}if(layerInfo(layer).locked){announce('Warstwa docelowa jest zablokowana');return;}const current=selectionBounds(),x0=current?.x0??Math.max(0,Math.floor((gridSize-selectionClipboard.width)/2)),z0=current?.z0??Math.max(0,Math.floor((gridSize-selectionClipboard.height)/2));beginAction();ensureLayer(layer).visible=true;let pasted=0;for(const cell of selectionClipboard.cells){const x=x0+cell.x,z=z0+cell.z;if(x>=0&&z>=0&&x<gridSize&&z<gridSize){voxels.set(key(x,layer,z),cell.color);pasted++;}}endAction();selectionStart={x:x0,z:z0};selectionEnd={x:Math.min(gridSize-1,x0+selectionClipboard.width-1),z:Math.min(gridSize-1,z0+selectionClipboard.height-1)};render();announce(`Wklejono ${pasted} voxeli na warstwę Y=${layer}`);};
   const renderGrid = () => {
     const m=gridMetrics(); gctx.clearRect(0,0,m.w,m.h); gctx.fillStyle='#0c1114';gctx.fillRect(0,0,m.w,m.h);
     if($('#ghostCheck').checked && layer>0 && layerInfo(layer-1).visible){ for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer-1){gctx.globalAlpha=.22;gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);}}gctx.globalAlpha=1; }
     if(layerInfo(layer).visible)for(const [k,c] of voxels){const [x,y,z]=parseKey(k);if(y===layer){gctx.fillStyle=c;gctx.fillRect(m.ox+x*m.cell+1,m.oy+z*m.cell+1,m.cell-2,m.cell-2);gctx.fillStyle='rgba(255,255,255,.13)';gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,Math.max(1,m.cell*.12));}}
     if(shapeStart&&shapeCells.length){gctx.save();gctx.globalAlpha=.58;gctx.fillStyle=shapeErase?'#ff746c':selectedColor;for(const {x,z} of symmetryCells(shapeCells))gctx.fillRect(m.ox+x*m.cell+2,m.oy+z*m.cell+2,m.cell-4,m.cell-4);gctx.globalAlpha=1;gctx.strokeStyle='#ffffff';gctx.setLineDash([3,2]);for(const {x,z} of symmetryCells(shapeCells))gctx.strokeRect(m.ox+x*m.cell+2.5,m.oy+z*m.cell+2.5,m.cell-5,m.cell-5);gctx.restore();}
+    const selected=selectionBounds();if(selected){gctx.save();gctx.fillStyle='rgba(98,184,232,.14)';gctx.fillRect(m.ox+selected.x0*m.cell,m.oy+selected.z0*m.cell,(selected.x1-selected.x0+1)*m.cell,(selected.z1-selected.z0+1)*m.cell);gctx.strokeStyle='#62b8e8';gctx.lineWidth=2;gctx.setLineDash([6,3]);gctx.strokeRect(m.ox+selected.x0*m.cell+1,m.oy+selected.z0*m.cell+1,(selected.x1-selected.x0+1)*m.cell-2,(selected.z1-selected.z0+1)*m.cell-2);gctx.restore();}
     gctx.strokeStyle='#28343a';gctx.lineWidth=1;gctx.beginPath();for(let i=0;i<=gridSize;i++){const px=Math.round(m.ox+i*m.cell)+.5,py=Math.round(m.oy+i*m.cell)+.5;gctx.moveTo(px,m.oy);gctx.lineTo(px,m.oy+m.cell*gridSize);gctx.moveTo(m.ox,py);gctx.lineTo(m.ox+m.cell*gridSize,py);}gctx.stroke();
     gctx.strokeStyle='#6b7a80';gctx.strokeRect(m.ox+.5,m.oy+.5,m.cell*gridSize,m.cell*gridSize);
     gctx.fillStyle='#718087';gctx.font='11px system-ui';gctx.fillText('X →',m.ox,m.oy-7);gctx.save();gctx.translate(m.ox-9,m.oy);gctx.rotate(Math.PI/2);gctx.fillText('Z →',0,0);gctx.restore();
@@ -346,14 +414,16 @@
       for(let z=gz0;z<=gz1;z++){const a=project([gx0,0,z]),b=project([gx1,0,z]);pctx.moveTo(ox+a.x*base,oy+a.y*base);pctx.lineTo(ox+b.x*base,oy+b.y*base);}pctx.stroke();
     }
     faces.sort((a,b)=>a.depth-b.depth);pctx.lineJoin='round';
-    for(const f of faces){f.screen=f.ps.map(p=>({x:ox+p.x*base,y:oy+p.y*base}));pctx.beginPath();f.screen.forEach((p,i)=>(i?pctx.lineTo(p.x,p.y):pctx.moveTo(p.x,p.y)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle=f.active?'rgba(210,255,181,.9)':(showWire?'rgba(5,8,9,.68)':'rgba(5,8,9,.28)');pctx.lineWidth=f.active?Math.max(1,base*.045):Math.max(.45,base*(showWire?.032:.018));pctx.stroke();}
+    for(const f of faces){f.screen=f.ps.map(p=>({x:ox+p.x*base,y:oy+p.y*base}));pctx.beginPath();f.screen.forEach((p,i)=>(i?pctx.lineTo(p.x,p.y):pctx.moveTo(p.x,p.y)));pctx.closePath();pctx.fillStyle=f.color;pctx.fill();pctx.strokeStyle=f.active?'rgba(210,255,181,.9)':(showWire?'rgba(5,8,9,.68)':'rgba(5,8,9,.28)');pctx.lineWidth=f.active?Math.max(1,base*.045):Math.max(.45,base*(showWire?.032:.018));pctx.stroke();if(paint3d&&previewFaceId(f)===hoveredPreviewFaceId){pctx.save();pctx.globalAlpha=.34;pctx.fillStyle=selectedColor;pctx.fill();pctx.globalAlpha=1;pctx.strokeStyle='#ffffff';pctx.lineWidth=Math.max(2,base*.075);pctx.stroke();pctx.restore();}}
     previewHitFaces=faces;
     const origin={x:58,y:h-55},axisLen=32,axis=[[1,0,0,'#ff746c','X'],[0,1,0,'#77d36b','Y'],[0,0,1,'#55a8d8','Z']];
     pctx.font='bold 11px ui-monospace,Consolas';pctx.textAlign='center';pctx.textBaseline='middle';
     for(const [ax,ay,az,color,label] of axis){const cx=cy*ax-sy*az,depth=sy*ax+cy*az,sx=cx,sy2=-ay*cp+depth*sp,mag=Math.hypot(sx,sy2)||1,ex=origin.x+sx/mag*axisLen,ey=origin.y+sy2/mag*axisLen;pctx.strokeStyle=color;pctx.lineWidth=2;pctx.beginPath();pctx.moveTo(origin.x,origin.y);pctx.lineTo(ex,ey);pctx.stroke();pctx.fillStyle=color;pctx.fillText(label,ex+sx/mag*8,ey+sy2/mag*8);}
   };
   const pointInPolygon = (x,y,points) => {let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j],cross=(a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x;if(cross)inside=!inside;}return inside;};
+  const previewFaceId = face => face?`${face.voxelKey}|${face.n.join(',')}`:'';
   const previewFaceAt = e => {const r=previewCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(let i=previewHitFaces.length-1;i>=0;i--)if(pointInPolygon(x,y,previewHitFaces[i].screen))return previewHitFaces[i];return null;};
+  const updatePreviewHover = e => {if(!paint3d||previewDrag)return;const face=previewFaceAt(e),nextId=previewFaceId(face);if(nextId===hoveredPreviewFaceId)return;hoveredPreviewFaceId=nextId;renderPreview();$('#previewHint').textContent=face?`Kliknij: X=${face.x}, Y=${face.y}, Z=${face.z} → ${selectedColor.toUpperCase()} · przeciągnij: obrót`:'Kliknij kostkę: zastąp kolor · przeciągnij: obrót · Shift+przeciągnięcie: przesuń';};
   const surfaceVoxels = face => {
     const [nx,ny,nz]=face.n,steps=nx?[[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]:ny?[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]],queue=[[face.x,face.y,face.z]],seen=new Set([face.voxelKey]),result=[];
     while(queue.length){const [x,y,z]=queue.shift(),k=key(x,y,z);if(!voxels.has(k)||voxels.has(key(x+nx,y+ny,z+nz))||!layerInfo(y).visible)continue;result.push(k);for(const [dx,dy,dz] of steps){const p=[x+dx,y+dy,z+dz],pk=key(...p);if(p[0]<0||p[2]<0||p[0]>=gridSize||p[2]>=gridSize||p[1]<0||p[1]>=maxY||seen.has(pk))continue;seen.add(pk);if(voxels.has(pk)&&!voxels.has(key(p[0]+nx,p[1]+ny,p[2]+nz)))queue.push(p);}}
@@ -362,10 +432,13 @@
   const paintPreviewFace = e => {
     const face=previewFaceAt(e);if(!face){announce('Kliknij widoczną powierzchnię modelu');return;}
     const scope=$('#paint3dScope').value,targets=scope==='surface'?surfaceVoxels(face):[face.voxelKey];if(!targets.length)return;
-    beginAction();let changed=0;for(const target of targets){const [,y]=parseKey(target);if(layerInfo(y).locked)continue;if(voxels.get(target)!==selectedColor){voxels.set(target,selectedColor);changed++;}}layer=face.y;endAction();render();announce(scope==='surface'?`Pomalowano połączoną ściankę: ${changed} voxeli`:`Pomalowano kostkę Y=${face.y}`);
+    const editable=targets.filter(target=>!layerInfo(parseKey(target)[1]).locked),changedTargets=editable.filter(target=>voxels.get(target)!==selectedColor);
+    if(!editable.length){announce('Ta kostka należy do zablokowanej warstwy');return;}
+    if(!changedTargets.length){announce(`Kostka X=${face.x}, Y=${face.y}, Z=${face.z} ma już kolor ${selectedColor.toUpperCase()}`);return;}
+    beginAction();for(const target of changedTargets)voxels.set(target,selectedColor);layer=face.y;endAction();render();announce(scope==='surface'?`Zastąpiono kolor połączonej ścianki · ${changedTargets.length} voxeli · ${selectedColor.toUpperCase()}`:`Zastąpiono kostkę X=${face.x}, Y=${face.y}, Z=${face.z} · ${selectedColor.toUpperCase()}`);
   };
   const exposedFaces = () => {let n=0;for(const k of voxels.keys()){const [x,y,z]=parseKey(k);for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(!voxels.has(key(x+d[0],y+d[1],z+d[2])))n++;}return n;};
-  const renderStats = () => {const f=exposedFaces();$('#stats').textContent=`Voxele: ${voxels.size} · Widoczne ściany: ${f} · Trójkąty: ${f*2}`;};
+  const renderStats = () => {const f=exposedFaces(),triangles=f*2,budget=$('#budgetStatus');$('#stats').textContent=`Voxele: ${voxels.size} · Widoczne ściany: ${f} · Trójkąty: ${triangles}`;const level=voxels.size>40000||triangles>90000?'danger':voxels.size>16000||triangles>40000?'warn':'ok';budget.className=`budget-${level}`;budget.textContent=level==='danger'?'Budżet: ciężki — zoptymalizuj przed grą':level==='warn'?'Budżet: średni — sprawdź na UHD 620':'Budżet modelu: lekki';};
   const render = (withLayers=true) => {renderGrid();renderPreview();renderStats();if(withLayers)renderLayers();$('#layerOut').value=layer;$('#layerRange').value=layer;updateUndo();};
   const targetsFor = (x,z) => {const arr=[[x,z]];if($('#symXCheck').checked)arr.push([gridSize-1-x,z]);if($('#symZCheck').checked)arr.push([x,gridSize-1-z]);if($('#symXCheck').checked&&$('#symZCheck').checked)arr.push([gridSize-1-x,gridSize-1-z]);return [...new Map(arr.map(p=>[p.join(','),p])).values()];};
   const applyAt = (x,z,overrideTool=tool) => {
@@ -375,23 +448,25 @@
     if(overrideTool==='paint'){for(const [tx,tz] of targetsFor(x,z))if(voxels.has(key(tx,layer,tz)))voxels.set(key(tx,layer,tz),selectedColor);return;}
     for(const [tx,tz] of targetsFor(x,z)){if(overrideTool==='erase')voxels.delete(key(tx,layer,tz));else voxels.set(key(tx,layer,tz),selectedColor);}
   };
-  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;if(tool==='shape'){if(layerInfo(layer).locked){announce('Warstwa jest zablokowana');return;}drawing=true;shapeStart=c;shapeCells=[c];shapeErase=e.button===2;beginAction();renderGrid();return;}drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render(false);if(tool==='pick'||tool==='fill'){drawing=false;endAction();renderLayers();}};
-  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(!c)return;if(tool==='shape'&&shapeStart){shapeCells=shapeCellsBetween(shapeStart,c);renderGrid();return;}applyAt(c.x,c.z,e.buttons===2?'erase':tool);render(false);};
-  const pointerUp = () => {if(!drawing)return;if(tool==='shape'&&shapeStart){const cells=symmetryCells(shapeCells),meta=ensureLayer(layer);if(!meta.visible)meta.visible=true;for(const {x,z} of cells){const k=key(x,layer,z);if(shapeErase)voxels.delete(k);else voxels.set(k,selectedColor);}const action=shapeErase?'Usunięto':'Narysowano',name=$('#shapeSelect').selectedOptions[0].textContent;drawing=false;shapeStart=null;shapeCells=[];endAction();render();announce(`${action}: ${name} · ${cells.length} pól`);return;}drawing=false;endAction();renderLayers();};
-  const setTool = t => {tool=t;shapeStart=null;shapeCells=[];document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('#shapeHint').textContent=t==='shape'?($('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.'):'Wybierz Kształty i przeciągnij po siatce.';renderGrid();};
+  const pointerDown = e => {e.preventDefault();const c=cellAt(e);if(!c)return;if(tool==='select'){drawing=true;selectionStart=c;selectionEnd=c;renderGrid();return;}if(tool==='shape'){if(layerInfo(layer).locked){announce('Warstwa jest zablokowana');return;}drawing=true;shapeStart=c;shapeCells=[c];shapeErase=e.button===2;beginAction();renderGrid();return;}drawing=true;beginAction();applyAt(c.x,c.z,e.button===2?'erase':tool);render(false);if(tool==='pick'||tool==='fill'){drawing=false;endAction();renderLayers();}};
+  const pointerMove = e => {if(!drawing)return;const c=cellAt(e);if(!c)return;if(tool==='select'){selectionEnd=c;renderGrid();return;}if(tool==='shape'&&shapeStart){shapeCells=shapeCellsBetween(shapeStart,c);renderGrid();return;}applyAt(c.x,c.z,e.buttons===2?'erase':tool);render(false);};
+  const pointerUp = () => {if(!drawing)return;if(tool==='select'){drawing=false;const b=selectionBounds();renderGrid();if(b){const count=[...voxels.keys()].filter(k=>{const [x,y,z]=parseKey(k);return y===layer&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1}).length;$('#selectionHint').textContent=`Zaznaczenie ${b.x1-b.x0+1}×${b.z1-b.z0+1} · ${count} voxeli · Y=${layer}`;announce(`Zaznaczono ${count} voxeli`);}return;}if(tool==='shape'&&shapeStart){const cells=symmetryCells(shapeCells),meta=ensureLayer(layer);if(!meta.visible)meta.visible=true;for(const {x,z} of cells){const k=key(x,layer,z);if(shapeErase)voxels.delete(k);else voxels.set(k,selectedColor);}const action=shapeErase?'Usunięto':'Narysowano',name=$('#shapeSelect').selectedOptions[0].textContent;drawing=false;shapeStart=null;shapeCells=[];endAction();render();announce(`${action}: ${name} · ${cells.length} pól`);return;}drawing=false;endAction();renderLayers();};
+  const setPaint3d = (enabled,notify=true) => {paint3d=enabled;hoveredPreviewFaceId='';$('#paint3dBtn').classList.toggle('active',paint3d);$('#paint3dBtn').setAttribute('aria-pressed',String(paint3d));$('#paint3dScope').disabled=!paint3d;$('#previewWrap').classList.toggle('painting',paint3d);$('#previewHint').textContent=paint3d?'Najedź, aby podejrzeć kolor · kliknij kostkę, aby ją zastąpić · przeciągnij: obrót':'Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys';renderPreview();if(notify)announce(paint3d?'Kliknij kostkę w 3D, aby zastąpić ją wybranym kolorem':'Wyłączono zastępowanie koloru w 3D');};
+  const setTool = t => {tool=t;shapeStart=null;shapeCells=[];document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('#shapeHint').textContent=t==='shape'?($('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.'):t==='select'?'Przeciągnij prostokąt, następnie użyj Kopiuj/Wklej.':'Wybierz Kształty i przeciągnij po siatce.';if(t==='paint')setPaint3d(true,false);renderGrid();};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
-  const modelDocument = () => ({format:'cubeforge-model',version:4,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,...(modelMeta.category==='character'?{character:{race_id:modelMeta.race_id,part_type:modelMeta.part_type,gender:modelMeta.gender,body_type:modelMeta.body_type,variant:modelMeta.variant}}:{}),gridSize,maxY,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
+  const modelDocument = () => ({format:'cubeforge-model',version:5,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,...(modelMeta.category==='character'?{character:{race_id:modelMeta.race_id,part_type:modelMeta.part_type,gender:modelMeta.gender,body_type:modelMeta.body_type,variant:modelMeta.variant}}:{}),gridSize,maxY,voxel_scale:voxelScale,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
+  const modelThumbnail = () => {try{const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=180;canvas.height=180;ctx.fillStyle='#10171b';ctx.fillRect(0,0,180,180);ctx.drawImage(previewCanvas,0,0,180,180);return canvas.toDataURL('image/webp',.72);}catch{return ''}};
   const saveJSON = () => download(`${modelMeta.id||'model'}.cubeforge.json`,JSON.stringify(modelDocument(),null,2),'application/json');
   const normalizeId = value => String(value||'model').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48)||'model';
   const refreshCharacterAssetFields = () => {
     const isCharacter=$('#assetCategory').value==='character',part=$('#assetPart').value;
     $('#characterAssetFields').hidden=!isCharacter;$('#assetVariantLabel').hidden=!isCharacter||part==='body'||part==='complete';
     let races=[];try{races=JSON.parse(localStorage.getItem('kostka-forge-project'))?.data?.races||[];}catch{}
-    const raceSelect=$('#assetRace'),selected=modelMeta.race_id||raceSelect.value;raceSelect.innerHTML=races.length?races.map(r=>`<option value="${r.id}">${r.name||r.id}</option>`).join(''):'<option value="czlowiek">Człowiek</option>';raceSelect.value=races.some(r=>r.id===selected)?selected:raceSelect.options[0].value;
-    $('#publishBtn').textContent=isCharacter?'＋ Dodaj do biblioteki postaci':'＋ Dodaj do biblioteki i przedmiotów';
-    $('#publishNote').textContent=isCharacter?'Model trafi do biblioteki części postaci. Ciało, twarz i fryzurę połączysz później w Generatorze postaci.':'Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele przedmiotów może używać tego samego modelu.';
+    const raceSelect=$('#assetRace'),selected=modelMeta.race_id||raceSelect.value;raceSelect.innerHTML=races.length?races.map(r=>`<option value="${r.id}">${r.name||r.id}</option>`).join(''):'<option value="purrianie">Purrianie</option>';raceSelect.value=races.some(r=>r.id===selected)?selected:raceSelect.options[0].value;
+    const environment=environmentCategories.has($('#assetCategory').value);$('#publishBtn').textContent=isCharacter?'＋ Dodaj do biblioteki postaci':environment?'＋ Dodaj do biblioteki świata':'＋ Dodaj do biblioteki i przedmiotów';
+    $('#publishNote').textContent=isCharacter?'Model trafi do biblioteki części postaci. Ciało, twarz i fryzurę połączysz później w Generatorze postaci.':environment?'Model trafi do wizualnej biblioteki Asset Studio bez tworzenia niepotrzebnego przedmiotu.':'Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele przedmiotów może używać tego samego modelu.';
   };
-  const syncMeta = () => {modelMeta={id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category:$('#assetCategory').value,race_id:$('#assetRace').value||modelMeta.race_id||'czlowiek',part_type:$('#assetPart').value||modelMeta.part_type||'body',gender:$('#assetGender').value||modelMeta.gender||'all',body_type:$('#assetBodyType').value||modelMeta.body_type||'body_type_1',variant:Math.max(1,Math.min(20,Number($('#assetVariant').value)||1))};$('#assetId').value=modelMeta.id;$('#assetVariant').value=modelMeta.variant;autosave();};
+  const syncMeta = () => {modelMeta={id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category:$('#assetCategory').value,race_id:$('#assetRace').value||modelMeta.race_id||'purrianie',part_type:$('#assetPart').value||modelMeta.part_type||'body',gender:$('#assetGender').value||modelMeta.gender||'all',body_type:$('#assetBodyType').value||modelMeta.body_type||'body_type_1',variant:Math.max(1,Math.min(20,Number($('#assetVariant').value)||1))};$('#assetId').value=modelMeta.id;$('#assetVariant').value=modelMeta.variant;autosave();};
   const publishToGame = () => {
     if(!voxels.size){announce('Najpierw zbuduj model');return;}
     syncMeta();
@@ -399,7 +474,7 @@
     try {project=JSON.parse(localStorage.getItem('kostka-forge-project'));} catch {}
     if(!project?.data?.items){announce('Najpierw utwórz projekt w CubeForge');return;}
     project.assets??={models:[]};project.assets.models??=[];
-    const ref=`cubeforge://models/${modelMeta.id}`,asset={...modelDocument(),ref,voxel_count:voxels.size};
+    const ref=`cubeforge://models/${modelMeta.id}`,asset={...modelDocument(),ref,voxel_count:voxels.size,thumbnail:modelThumbnail(),updated_at:new Date().toISOString()};
     const existingAsset=project.assets.models.findIndex(x=>typeof x==='object'&&x.id===modelMeta.id);
     if(existingAsset>=0)project.assets.models[existingAsset]=asset;else project.assets.models.push(asset);
     if(modelMeta.category==='character'){
@@ -408,7 +483,7 @@
       if(partIndex>=0)project.assets.character_parts[partIndex]={...project.assets.character_parts[partIndex],...part};else project.assets.character_parts.push(part);
       const race=project.data.races?.find(x=>x.id===modelMeta.race_id);if(race&&modelMeta.part_type==='body'&&modelMeta.gender!=='all')race[`${modelMeta.gender}_${modelMeta.body_type}_model`]=ref;
       if(modelMeta.part_type==='complete'){project.data.character_looks??=[];let look=project.data.character_looks.find(x=>x.id===modelMeta.id);if(!look){look={id:modelMeta.id,name:modelMeta.name,race:modelMeta.race_id,gender:modelMeta.gender,body_type:modelMeta.body_type};project.data.character_looks.push(look);}look.complete_model=ref;}
-    }else{
+    }else if(!environmentCategories.has(modelMeta.category)){
       const kind={weapon:'weapon',armor:'armor',potion:'consumable',material:'material',tool:'tool',item:'misc'}[modelMeta.category]||'misc';
       let item=project.data.items.find(x=>x.id===modelMeta.id);
       if(!item){item={id:modelMeta.id,name:modelMeta.name,description:'Przedmiot utworzony z modelu voxelowego.',kind,slot:modelMeta.category==='weapon'?'main_hand':'none',armor_type:'none',rarity:'common',item_level:1,stack_size:modelMeta.category==='potion'?20:kind==='material'?99:1,random_mode:'fixed',model:ref,value:1,damage:modelMeta.category==='weapon'?1:0,armor:0,tags:modelMeta.category==='potion'?'consumable, potion':modelMeta.category};project.data.items.push(item);}
@@ -416,7 +491,7 @@
       if(modelMeta.category==='potion')Object.assign(item,{consumable_type:'potion',use_time:Number(item.use_time??10),can_move_while_using:item.can_move_while_using??'yes',interrupt_on_damage:item.interrupt_on_damage??'yes',effect_duration:Number(item.effect_duration??3600),cooldown:Number(item.cooldown??0),effect_stat:item.effect_stat||'haste_rating',effect_operation:item.effect_operation||'add',effect_value:Number(item.effect_value??10)});
     }
     project.meta.updated=new Date().toISOString();
-    try {localStorage.setItem('kostka-forge-project',JSON.stringify(project));announce(modelMeta.category==='character'?`Dodano „${modelMeta.name}” do biblioteki postaci.`:`Dodano „${modelMeta.name}” jako ${modelMeta.category}.`);$('#status').textContent='Model jest gotowy do użycia w grze';} catch {announce('Projekt jest za duży dla pamięci lokalnej — zapisz model JSON');}
+    try {localStorage.setItem('kostka-forge-project',JSON.stringify(project));announce(modelMeta.category==='character'?`Dodano „${modelMeta.name}” do biblioteki postaci.`:environmentCategories.has(modelMeta.category)?`Dodano „${modelMeta.name}” do biblioteki świata.`:`Dodano „${modelMeta.name}” jako ${modelMeta.category}.`);$('#status').textContent='Model jest gotowy do użycia w grze';} catch {announce('Projekt jest za duży dla pamięci lokalnej — zapisz model JSON');}
   };
   const exportOBJ = () => {
     if(!voxels.size){announce('Model jest pusty');return;}
@@ -427,24 +502,57 @@
     download(`${modelMeta.id}.obj`,obj);setTimeout(()=>download(`${modelMeta.id}.mtl`,mtl),180);announce(`Wyeksportowano ${modelMeta.id}.obj i ${modelMeta.id}.mtl`);
   };
   const loadData = data => {
-    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(32,Number(data.gridSize)||16));$('#gridSelect').value=String(gridSize);voxels=new Map();layerMeta=new Map();modelMeta={id:normalizeId(data.id||modelMeta.id),name:data.name||modelMeta.name,category:data.category||modelMeta.category,race_id:data.character?.race_id||'',part_type:data.character?.part_type||'body',gender:data.character?.gender||'all',body_type:data.character?.body_type||'body_type_1',variant:Number(data.character?.variant)||1};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id;
+    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(96,Number(data.gridSize)||16));maxY=Math.max(32,Math.min(192,Number(data.maxY)||32));voxelScale=Math.max(.01,Math.min(1,Number(data.voxel_scale)||.1));voxels=new Map();layerMeta=new Map();modelMeta={id:normalizeId(data.id||modelMeta.id),name:data.name||modelMeta.name,category:data.category||modelMeta.category,race_id:data.character?.race_id||'',part_type:data.character?.part_type||'body',gender:data.character?.gender||'all',body_type:data.character?.body_type||'body_type_1',variant:Number(data.character?.variant)||1};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id;
     if(Array.isArray(data.layers))for(const item of data.layers){if(Array.isArray(item)){layerMeta.set(Number(item[0]),item[1]);}else if(Number.isFinite(Number(item.y))){layerMeta.set(Number(item.y),{name:item.name||`Warstwa ${item.y}`,visible:item.visible!==false,locked:item.locked===true});}}
-    for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}undoStack=[];redoStack=[];layer=0;ensureLayer(0);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);render();autosave();announce('Model został otwarty');
+    for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}const highest=Math.max(-1,...[...voxels.keys()].map(k=>parseKey(k)[1]));maxY=Math.max(maxY,Math.min(192,highest+1));undoStack=[];redoStack=[];layer=0;ensureLayer(0);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);syncWorkspaceControls();render();autosave();announce('Model został otwarty');
   };
   const addVoxel = (x,y,z,c) => {if(x>=0&&z>=0&&x<gridSize&&z<gridSize&&y>=0&&y<maxY)voxels.set(key(x,y,z),c);};
+  const addBox = (x0,x1,y0,y1,z0,z1,c) => {for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)addVoxel(x,y,z,c);};
+  const addEllipsoid = (cx,cy,cz,rx,ry,rz,c) => {for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++)for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let z=Math.floor(cz-rz);z<=Math.ceil(cz+rz);z++)if(((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2<=1)addVoxel(x,y,z,c);};
+  const setPresetMetadata = (id,name,category,targetLayer=0) => {layer=Math.max(0,Math.min(maxY-1,targetLayer));modelMeta={...modelMeta,id,name,category};$('#assetId').value=id;$('#assetName').value=name;$('#assetCategory').value=category;refreshCharacterAssetFields();syncMeta();};
+  const addPrimitive = () => {const type=$('#primitiveType').value,r=Math.max(1,Math.min(32,Number($('#primitiveRadius').value)||4)),height=Math.max(1,Math.min(64,Number($('#primitiveHeight').value)||8)),depth=Math.max(1,Math.min(32,Number($('#primitiveDepth').value)||r)),cx=Math.floor(gridSize/2),cz=Math.floor(gridSize/2),base=layer;beginAction();if(type==='sphere'||type==='ellipsoid'){const ry=type==='sphere'?r:Math.max(1,Math.floor(height/2)),rz=type==='sphere'?r:depth;addEllipsoid(cx,base+ry,cz,r,ry,rz,selectedColor);}else if(type==='cylinder'||type==='cone'){for(let y=0;y<height;y++){const radius=type==='cone'?Math.max(0,r*(1-y/Math.max(1,height-1))):r;for(let x=Math.floor(cx-radius);x<=Math.ceil(cx+radius);x++)for(let z=Math.floor(cz-radius);z<=Math.ceil(cz+radius);z++)if((x-cx)**2+(z-cz)**2<=radius**2)addVoxel(x,base+y,z,selectedColor);}}else{for(let x=cx-r;x<=cx+r;x++)for(let y=base;y<base+height;y++)for(let z=cz-depth;z<=cz+depth;z++)if(type==='box'||x===cx-r||x===cx+r||y===base||y===base+height-1||z===cz-depth||z===cz+depth)addVoxel(x,y,z,selectedColor);}for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();render();announce(`Dodano bryłę: ${$('#primitiveType').selectedOptions[0].textContent}`);};
   const preset = name => {
-    beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Podstawa',visible:true,locked:false}]]);const c=Math.floor(gridSize/2);
+    if(voxels.size&&!confirm('Zastąpić obecny model przykładowym presetem?'))return;
+    beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Podstawa',visible:true,locked:false}]]);
     if(name==='humanoid'){
-      const skin='#e2c98b',shirt='#55a8d8',pants='#3f5368',hair='#8b5a35';
-      for(let y=1;y<=3;y++)for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,pants);
-      for(let y=4;y<=7;y++)for(let x=c-2;x<=c+1;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,shirt);
-      for(let y=4;y<=6;y++){addVoxel(c-3,y,c,skin);addVoxel(c+2,y,c,skin);}
-      for(let y=8;y<=10;y++)for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,y,z,skin);
-      for(let x=c-1;x<=c;x++)for(let z=c-1;z<=c;z++)addVoxel(x,11,z,hair);
+      gridSize=32;maxY=64;voxelScale=.04;const c=16,skin='#efbd8f',skinLight='#ffd6ad',coat='#438fc7',coatLight='#67b8df',shoulder='#f39a55',shoulderLight='#ffc27a',pants='#40506f',boots='#5b536e',hair='#7d4e32',hairLight='#ac6d45',white='#fff8e8',iris='#55bfe8',dark='#28343a',belt='#8a5a3c',metal='#e2c76b',mouth='#b95768',blush='#e88787';
+      // Duże buty i krótkie nogi nadają sylwetce proporcje chibi.
+      addBox(c-7,c-1,0,4,c-6,c+2,boots);addBox(c+1,c+7,0,4,c-6,c+2,boots);addBox(c-7,c-1,0,2,c-7,c-6,boots);addBox(c+1,c+7,0,2,c-7,c-6,boots);addBox(c-6,c-2,4,5,c-4,c+1,metal);addBox(c+2,c+6,4,5,c-4,c+1,metal);
+      addBox(c-5,c-1,5,11,c-3,c+2,pants);addBox(c+1,c+5,5,11,c-3,c+2,pants);addBox(c-6,c+6,11,14,c-4,c+3,pants);addBox(c-6,c+6,14,15,c-5,c+3,belt);addBox(c-1,c+1,14,15,c-6,c-5,metal);
+      // Krótki płaszcz i miękkie naramienniki budują czytelny, ale przyjazny kontur.
+      addBox(c-6,c+6,16,25,c-4,c+3,coat);addBox(c-7,c-5,16,22,c-5,c+3,coatLight);addBox(c+5,c+7,16,22,c-5,c+3,coatLight);addBox(c-3,c+3,17,25,c-5,c-4,white);addBox(c-1,c+1,16,19,c-6,c-5,coatLight);
+      addBox(c-9,c-7,23,27,c-5,c+4,shoulder);addBox(c+7,c+9,23,27,c-5,c+4,shoulder);addBox(c-8,c-7,27,28,c-4,c+3,shoulderLight);addBox(c+7,c+8,27,28,c-4,c+3,shoulderLight);
+      addBox(c-10,c-8,17,23,c-4,c+3,coat);addBox(c+8,c+10,17,23,c-4,c+3,coat);addBox(c-10,c-8,15,17,c-5,c+4,skin);addBox(c+8,c+10,15,17,c-5,c+4,skin);addBox(c-9,c-8,15,16,c-6,c-5,skinLight);addBox(c+8,c+9,15,16,c-6,c-5,skinLight);
+      addBox(c-2,c+2,26,28,c-2,c+2,skin);
+      // Duża, niemal kwadratowa głowa z lekko ściętymi narożnikami.
+      addBox(c-7,c+7,29,42,c-6,c+5,skin);addBox(c-8,c+8,32,39,c-5,c+4,skin);addBox(c-6,c+6,28,43,c-5,c+4,skin);addBox(c-6,c+6,32,40,c-7,c-6,skinLight);
+      const faceZ=c-7;addBox(c-6,c-3,36,39,faceZ,faceZ,white);addBox(c+3,c+6,36,39,faceZ,faceZ,white);addBox(c-5,c-4,36,38,faceZ,faceZ,iris);addBox(c+4,c+5,36,38,faceZ,faceZ,iris);addBox(c-4,c-4,36,37,faceZ,faceZ,dark);addBox(c+4,c+4,36,37,faceZ,faceZ,dark);addVoxel(c-5,39,faceZ,white);addVoxel(c+5,39,faceZ,white);
+      addVoxel(c,34,faceZ,skinLight);addBox(c-6,c-5,32,33,faceZ,faceZ,blush);addBox(c+5,c+6,32,33,faceZ,faceZ,blush);addVoxel(c-2,32,faceZ,mouth);addBox(c-1,c+1,31,31,faceZ,faceZ,mouth);addVoxel(c+2,32,faceZ,mouth);
+      addBox(c-9,c-8,34,38,c-2,c+2,skin);addBox(c+8,c+9,34,38,c-2,c+2,skin);
+      // Miękka fryzura z boczną grzywką i małym zawiniętym kosmykiem.
+      addBox(c-7,c+7,41,44,c-5,c+5,hair);addBox(c-8,c-6,38,42,c-3,c+5,hair);addBox(c+6,c+8,38,42,c-3,c+5,hair);addBox(c-6,c+6,36,42,c+4,c+6,hair);addBox(c-6,c-3,40,43,c-7,c-6,hairLight);addBox(c-2,c+2,41,44,c-7,c-6,hair);addBox(c+3,c+6,42,44,c-7,c-6,hairLight);addBox(c-2,c+1,44,47,c-1,c+2,hairLight);addBox(c-3,c-1,47,48,c,c+1,hairLight);
+      layer=37;modelMeta.category='character';modelMeta.part_type='complete';$('#assetCategory').value='character';$('#assetPart').value='complete';refreshCharacterAssetFields();syncMeta();
+    } else if(name==='purrian'){
+      gridSize=32;maxY=64;voxelScale=.04;const c=16,fur='#173640',furLight='#2d5964',furDark='#10252d',glow='#ffe982',glowCore='#fffbd1',scarf='#a84f60',scarfLight='#ce6c79',tunic='#66675d',cloth='#8b806c',pants='#2b3944',boots='#465863',belt='#745440';
+      // Bazowe ciało bez pancerza — zbroja będzie osobnym nakładanym wyposażeniem.
+      addBox(c-7,c-1,0,4,c-6,c+2,boots);addBox(c+1,c+7,0,4,c-6,c+2,boots);addBox(c-6,c-1,5,12,c-3,c+2,pants);addBox(c+1,c+6,5,12,c-3,c+2,pants);addBox(c-6,c+6,12,15,c-4,c+3,belt);
+      addBox(c-6,c+6,16,26,c-4,c+3,tunic);addBox(c-5,c+5,16,20,c-5,c-4,cloth);addBox(c-9,c-7,17,24,c-3,c+3,tunic);addBox(c+7,c+9,17,24,c-3,c+3,tunic);addBox(c-9,c-7,14,17,c-4,c+3,fur);addBox(c+7,c+9,14,17,c-4,c+3,fur);
+      addBox(c-7,c+7,24,28,c-5,c+4,scarf);addBox(c-5,c+5,23,25,c-6,c-5,scarfLight);addBox(c-2,c+2,21,24,c-6,c-5,scarf);
+      addBox(c-7,c+7,29,43,c-6,c+5,fur);addBox(c-8,c+8,33,40,c-5,c+4,fur);addBox(c-6,c+6,32,41,c-7,c-6,furDark);
+      // Kocie uszy są częścią rasy, a oczy są płaskim wzorem na powierzchni -Z.
+      addBox(c-7,c-2,42,45,c-3,c+3,fur);addBox(c-6,c-3,46,48,c-2,c+2,fur);addBox(c-5,c-4,49,51,c-1,c+1,furDark);addBox(c+2,c+7,42,45,c-3,c+3,fur);addBox(c+3,c+6,46,48,c-2,c+2,fur);addBox(c+4,c+5,49,51,c-1,c+1,furDark);addBox(c-5,c-4,44,47,c-4,c-3,furLight);addBox(c+4,c+5,44,47,c-4,c-3,furLight);
+      const faceZ=c-7;addBox(c-5,c-2,36,39,faceZ,faceZ,glow);addBox(c+2,c+5,36,39,faceZ,faceZ,glow);addBox(c-4,c-3,37,38,faceZ,faceZ,glowCore);addBox(c+3,c+4,37,38,faceZ,faceZ,glowCore);addVoxel(c,33,faceZ,furLight);
+      // Prosty ogon referencyjny; finalny rig dostanie osobne segmenty.
+      addBox(c+5,c+7,14,17,c+4,c+6,fur);addBox(c+7,c+10,16,18,c+5,c+7,fur);addBox(c+10,c+12,18,22,c+5,c+7,fur);addBox(c+9,c+11,22,25,c+5,c+7,furLight);
+      layer=37;modelMeta={...modelMeta,id:'purrianin_baza',name:'Purrianin — baza HD',category:'character',race_id:'purrianie',part_type:'complete'};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value='character';$('#assetPart').value='complete';refreshCharacterAssetFields();if([...$('#assetRace').options].some(o=>o.value==='purrianie'))$('#assetRace').value='purrianie';syncMeta();
     } else if(name==='tree'){
-      for(let y=0;y<7;y++)addVoxel(c,y,c,'#8b5a35');for(let y=5;y<10;y++){const r=y===7?3:2;for(let x=c-r;x<=c+r;x++)for(let z=c-r;z<=c+r;z++)if(Math.abs(x-c)+Math.abs(z-c)<=r+1)addVoxel(x,y,z,'#3f8f49');}
+      gridSize=48;maxY=96;voxelScale=.08;const c=24,bark='#765033',barkLight='#9b6942',leaf='#347f48',leafLight='#50a85b';addBox(c-2,c+2,0,35,c-2,c+2,bark);addBox(c-1,c+1,0,35,c-3,c-3,barkLight);addBox(c-12,c+12,26,29,c-1,c+1,bark);addBox(c-1,c+1,21,25,c-11,c+11,bark);addEllipsoid(c,40,c,14,13,14,leaf);addEllipsoid(c-9,35,c,10,9,10,leaf);addEllipsoid(c+9,35,c,10,9,10,leaf);addEllipsoid(c,34,c-9,10,8,10,leafLight);addEllipsoid(c,34,c+9,10,8,10,leaf);setPresetMetadata('drzewo_bazowe','Drzewo — baza','tree',28);
+    } else if(name==='rock'){
+      gridSize=32;maxY=64;voxelScale=.08;const c=16,stone='#69757b',light='#87969b',dark='#465158';addEllipsoid(c,8,c,11,8,9,stone);addEllipsoid(c-5,7,c+2,6,6,7,light);addEllipsoid(c+5,6,c-3,7,5,6,dark);addBox(c-7,c+6,0,3,c-6,c+7,dark);setPresetMetadata('skala_bazowa','Skała — baza','rock',7);
+    } else if(name==='cloud'){
+      gridSize=48;maxY=64;voxelScale=.12;const c=24,white='#f2f4ed',light='#dce6e4',shade='#b9c9cb';addEllipsoid(c,25,c,13,7,8,white);addEllipsoid(c-11,24,c,9,6,7,light);addEllipsoid(c+11,24,c+1,10,6,8,white);addEllipsoid(c-4,30,c-2,8,7,7,white);addEllipsoid(c+5,21,c+3,10,4,7,shade);setPresetMetadata('chmura_bazowa','Chmura — baza','cloud',25);
     } else {for(let x=2;x<gridSize-2;x++)for(let z=2;z<gridSize-2;z++)addVoxel(x,0,z,(x+z)%2?'#727b82':'#879198');}
-    endAction();render();announce('Wczytano przykładowy model');
+    for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();syncWorkspaceControls();render();announce(name==='humanoid'?`Wczytano Postać HD · ${voxels.size} voxeli`:name==='purrian'?`Wczytano Purrianina HD · ${voxels.size} voxeli`:`Wczytano ${$('#assetName').value} · ${voxels.size} voxeli`);
   };
 
   document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
@@ -455,35 +563,41 @@
   $('#colorInput').oninput=e=>{selectedColor=e.target.value;renderSwatches();};
   $('#addColorBtn').onclick=()=>{const c=$('#colorInput').value;if(!palette.includes(c))palette.unshift(c);selectedColor=c;renderSwatches();};
   $('#layerRange').oninput=e=>setLayer(Number(e.target.value));
-  $('#gridSelect').onchange=e=>{const n=Number(e.target.value);if(n<gridSize&&[...voxels.keys()].some(k=>{const [x,,z]=parseKey(k);return x>=n||z>=n;})){if(!confirm('Zmniejszenie siatki usunie kostki poza nowym obszarem. Kontynuować?')){e.target.value=gridSize;return;}}beginAction();gridSize=n;for(const k of [...voxels.keys()]){const [x,,z]=parseKey(k);if(x>=n||z>=n)voxels.delete(k);}endAction();render();};
+  $('#resolutionProfile').onchange=e=>{const profile=resolutionProfiles[e.target.value];if(profile)resizeWorkspace(profile.gridSize,profile.maxY,profile.voxelScale);};
+  $('#gridSelect').onchange=e=>resizeWorkspace(Number(e.target.value),maxY,voxelScale);
+  $('#heightSelect').onchange=e=>resizeWorkspace(gridSize,Number(e.target.value),voxelScale);
+  $('#voxelScaleInput').onchange=e=>{beginAction();voxelScale=Math.max(.01,Math.min(1,Number(e.target.value)||.1));endAction();syncWorkspaceControls();};
   $('#ghostCheck').onchange=renderGrid; $('#symXCheck').onchange=renderGrid; $('#symZCheck').onchange=renderGrid;
   $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
+  $('#copySelectionBtn').onclick=copySelection;$('#pasteSelectionBtn').onclick=pasteSelection;
   $('#clearLayerBtn').onclick=()=>{if(layerInfo(layer).locked){announce('Najpierw odblokuj warstwę');return;}beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);endAction();render();announce(`Wyczyszczono warstwę Y=${layer}`);};
   $('#addLayerBtn').onclick=()=>insertAbove(false);
   $('#duplicateLayerBtn').onclick=()=>insertAbove(true);
   $('#layerDownBtn').onclick=()=>stepExistingLayer(-1);$('#layerUpBtn').onclick=()=>stepExistingLayer(1);
   $('#renameLayerBtn').onclick=()=>renameLayer();
+  $('#groupLayerBtn').onclick=groupLayer;$('#isolateLayerBtn').onclick=isolateLayer;$('#rotateLayerBtn').onclick=rotateLayer;$('#moveLayerBtn').onclick=moveLayer;$('#extrudeLayerBtn').onclick=extrudeLayer;
   $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${layerInfo(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);endAction();render();announce('Warstwa została usunięta');};
   $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);layer=0;endAction();render();announce('Utworzono pusty model');};
   $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
-  $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{refreshCharacterAssetFields();syncMeta();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant'])$(id).onchange=()=>{refreshCharacterAssetFields();syncMeta();};$('#publishBtn').onclick=publishToGame;
+  $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{syncMeta();refreshCharacterAssetFields();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant'])$(id).onchange=()=>{syncMeta();refreshCharacterAssetFields();};$('#publishBtn').onclick=publishToGame;
   $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};
-  $('#humanoidBtn').onclick=()=>preset('humanoid');$('#treeBtn').onclick=()=>preset('tree');$('#platformBtn').onclick=()=>preset('platform');
+  $('#humanoidBtn').onclick=()=>preset('humanoid');$('#purrianBtn').onclick=()=>preset('purrian');$('#treeBtn').onclick=()=>preset('tree');$('#rockBtn').onclick=()=>preset('rock');$('#cloudBtn').onclick=()=>preset('cloud');$('#platformBtn').onclick=()=>preset('platform');$('#addPrimitiveBtn').onclick=addPrimitive;
   const setView=(name,newYaw,newPitch)=>{yaw=newYaw;pitch=newPitch;panX=panY=0;document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.toggle('active',b.id===`view${name}Btn`));renderPreview();};
-  $('#viewIsoBtn').onclick=()=>setView('Iso',-Math.PI/4,.55);$('#viewTopBtn').onclick=()=>setView('Top',0,Math.PI/2-.01);$('#viewFrontBtn').onclick=()=>setView('Front',0,.01);$('#viewSideBtn').onclick=()=>setView('Side',Math.PI/2,.01);
+  $('#viewIsoBtn').onclick=()=>setView('Iso',-3*Math.PI/4,.55);$('#viewTopBtn').onclick=()=>setView('Top',0,Math.PI/2-.01);$('#viewFrontBtn').onclick=()=>setView('Front',Math.PI,.01);$('#viewSideBtn').onclick=()=>setView('Side',Math.PI/2,.01);
   $('#wireBtn').onclick=e=>{showWire=!showWire;e.currentTarget.classList.toggle('active',showWire);renderPreview();};$('#groundBtn').onclick=e=>{showGround=!showGround;e.currentTarget.classList.toggle('active',showGround);renderPreview();};
-  $('#paint3dBtn').onclick=e=>{paint3d=!paint3d;e.currentTarget.classList.toggle('active',paint3d);$('#paint3dScope').disabled=!paint3d;$('#previewWrap').classList.toggle('painting',paint3d);$('#previewHint').textContent=paint3d?'Kliknij: maluj · przeciągnij: obrót · Shift+przeciągnięcie: przesuń':'Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys';announce(paint3d?'Włączono malowanie bezpośrednio w 3D':'Wyłączono malowanie 3D');};
+  $('#paint3dBtn').onclick=()=>setPaint3d(!paint3d);
   $('#rotLeftBtn').onclick=()=>{yaw-=Math.PI/4;renderPreview();};$('#rotRightBtn').onclick=()=>{yaw+=Math.PI/4;renderPreview();};$('#fitBtn').onclick=()=>{zoom=1;panX=panY=0;renderPreview();};
   gridCanvas.addEventListener('pointerdown',pointerDown);gridCanvas.addEventListener('pointermove',pointerMove);window.addEventListener('pointerup',pointerUp);gridCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   gridCanvas.addEventListener('wheel',e=>{e.preventDefault();stepExistingLayer(e.deltaY<0?1:-1);},{passive:false});
-  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1,button:e.button,moved:false};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag)return;const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(Math.hypot(dx,dy)<4)return;previewDrag.moved=true;if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',e=>{if(previewDrag&&paint3d&&!previewDrag.moved&&previewDrag.button===0)paintPreviewFace(e);previewDrag=null;});previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+  previewCanvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===1,button:e.button,moved:false};previewCanvas.setPointerCapture(e.pointerId);});previewCanvas.addEventListener('pointermove',e=>{if(!previewDrag){updatePreviewHover(e);return;}const dx=e.clientX-previewDrag.x,dy=e.clientY-previewDrag.y;if(Math.hypot(dx,dy)<4)return;previewDrag.moved=true;hoveredPreviewFaceId='';if(previewDrag.pan){panX=previewDrag.panX+dx;panY=previewDrag.panY+dy;}else{yaw=previewDrag.yaw+dx*.012;pitch=Math.max(.05,Math.min(Math.PI/2-.01,previewDrag.pitch-dy*.01));document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.remove('active'));}renderPreview();});previewCanvas.addEventListener('pointerup',e=>{if(previewDrag&&paint3d&&!previewDrag.moved&&previewDrag.button===0)paintPreviewFace(e);previewDrag=null;updatePreviewHover(e);});previewCanvas.addEventListener('pointerleave',()=>{if(!hoveredPreviewFaceId||previewDrag)return;hoveredPreviewFaceId='';renderPreview();if(paint3d)$('#previewHint').textContent='Najedź, aby podejrzeć kolor · kliknij kostkę, aby ją zastąpić · przeciągnij: obrót';});previewCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   previewCanvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.5,zoom*(e.deltaY<0?1.1:.9)));renderPreview();},{passive:false});
-  window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();stepExistingLayer(1);}else if(e.key==='PageDown'){e.preventDefault();stepExistingLayer(-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5','6'].includes(e.key))setTool(['place','erase','pick','paint','fill','shape'][Number(e.key)-1]);});
+  window.addEventListener('keydown',e=>{const editing=e.target.matches?.('input,textarea,select');if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='c'){e.preventDefault();copySelection();}else if((e.ctrlKey||e.metaKey)&&!editing&&e.key.toLowerCase()==='v'){e.preventDefault();pasteSelection();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='PageUp'){e.preventDefault();stepExistingLayer(1);}else if(e.key==='PageDown'){e.preventDefault();stepExistingLayer(-1);}else if(!e.ctrlKey&&!e.metaKey&&['1','2','3','4','5','6','7'].includes(e.key))setTool(['place','erase','pick','paint','fill','shape','select'][Number(e.key)-1]);});
   let resizeFrame=0;
   new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{renderGrid();renderPreview();});}).observe(document.querySelector('main'));
   renderSwatches();
-  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=saved.gridSize||16;$('#gridSelect').value=String(gridSize);voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);if(saved.modelMeta)modelMeta={race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1,...saved.modelMeta};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);}} catch {}
+  try {const saved=JSON.parse(localStorage.getItem('kostka-studio-autosave'));if(saved&&Array.isArray(saved.voxels)){gridSize=Math.max(8,Math.min(96,Number(saved.gridSize)||16));maxY=Math.max(32,Math.min(192,Number(saved.maxY)||32));voxelScale=Math.max(.01,Math.min(1,Number(saved.voxelScale)||.1));voxels=new Map(saved.voxels);if(Array.isArray(saved.layers))layerMeta=new Map(saved.layers);if(saved.modelMeta)modelMeta={race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1,...saved.modelMeta};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);const highest=Math.max(-1,...[...voxels.keys()].map(k=>parseKey(k)[1]));maxY=Math.max(maxY,Math.min(192,highest+1));}} catch {}
   refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id||$('#assetRace').value;
+  syncWorkspaceControls();
   render();
 })();
 </script>

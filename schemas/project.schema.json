@@ -38,7 +38,7 @@
     },
     "data": {
       "type": "object",
-      "required": ["races", "classes", "stat_definitions", "stat_profiles", "specializations", "talent_trees", "traits", "abilities", "weapon_skills", "professions", "affixes", "affix_pools", "items", "creatures", "biomes", "loot_tables", "recipes", "quests", "animation_sets"],
+      "required": ["races", "classes", "stat_definitions", "stat_profiles", "specializations", "talent_trees", "traits", "abilities", "weapon_skills", "professions", "affixes", "affix_pools", "items", "creatures", "biomes", "danger_regions", "world_resources", "loot_tables", "recipes", "quests", "animation_sets"],
       "properties": {
         "races": { "$ref": "#/$defs/entities" },
         "character_looks": { "$ref": "#/$defs/entities" },
@@ -56,10 +56,16 @@
         "items": { "$ref": "#/$defs/entities" },
         "creatures": { "$ref": "#/$defs/entities" },
         "biomes": { "$ref": "#/$defs/entities" },
+        "settlements": { "type": "array", "items": { "$ref": "#/$defs/settlement" } },
+        "settlement_npcs": { "type": "array", "items": { "$ref": "#/$defs/settlement_npc" } },
+        "camping_items": { "type": "array", "items": { "$ref": "#/$defs/camping_item" } },
+        "rest_encounters": { "type": "array", "items": { "$ref": "#/$defs/rest_encounter" } },
+        "danger_regions": { "type": "array", "items": { "$ref": "#/$defs/danger_region" } },
+        "world_resources": { "type": "array", "items": { "$ref": "#/$defs/world_resource" } },
         "loot_tables": { "$ref": "#/$defs/entities" },
-        "recipes": { "$ref": "#/$defs/entities" },
-        "quests": { "$ref": "#/$defs/entities" },
-        "animation_sets": { "$ref": "#/$defs/entities" }
+        "recipes": { "type": "array", "items": { "$ref": "#/$defs/recipe" } },
+        "quests": { "type": "array", "items": { "$ref": "#/$defs/quest" } },
+        "animation_sets": { "type": "array", "items": { "$ref": "#/$defs/animation_set" } }
       },
       "additionalProperties": true
     }
@@ -79,6 +85,7 @@
         "format": { "const": "cubeforge-model" },
         "category": { "enum": ["weapon", "armor", "potion", "material", "tool", "item", "character"] },
         "ref": { "type": "string", "pattern": "^cubeforge://models/" },
+        "voxel_scale": { "type": "number", "exclusiveMinimum": 0 },
         "voxels": { "type": "array" }
       },
       "additionalProperties": true
@@ -97,6 +104,256 @@
         "status": { "enum": ["empty", "ready"] }
       },
       "additionalProperties": true
+    },
+    "settlement": {
+      "type": "object",
+      "required": ["id", "name", "settlement_type", "placement_mode", "biomes", "resident_race_weights", "population_min", "population_max", "seed_salt", "generation_version", "poi_layout"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "name_key": { "type": "string" },
+        "description_key": { "type": "string" },
+        "settlement_type": { "enum": ["racial", "mixed"] },
+        "placement_mode": { "enum": ["fixed", "seeded_chunk"] },
+        "biomes": { "type": "string", "minLength": 1 },
+        "host_race": { "type": "string" },
+        "resident_race_weights": { "type": "string", "minLength": 1 },
+        "population_min": { "type": "integer", "minimum": 0 },
+        "population_max": { "type": "integer", "minimum": 0 },
+        "fixed_chunk_x": { "type": "integer" },
+        "fixed_chunk_z": { "type": "integer" },
+        "bounds_radius": { "type": "number", "exclusiveMinimum": 0 },
+        "seed_salt": { "type": "integer" },
+        "generation_version": { "type": "integer", "minimum": 1 },
+        "visual_set": { "type": "string" },
+        "poi_layout": { "type": "string", "minLength": 1 },
+        "enabled": { "enum": ["yes", "no"] },
+        "tags": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "settlement_npc": {
+      "type": "object",
+      "required": ["id", "settlement", "display_name", "npc_kind", "service_type", "spawn_mode", "count_min", "count_max", "race_mode", "poi_id", "station_type", "seed_salt"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "settlement": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "name_key": { "type": "string" },
+        "dialogue_key": { "type": "string" },
+        "npc_kind": { "enum": ["service", "resident"] },
+        "service_type": { "enum": ["none", "trainer", "recipe_merchant", "blacksmith", "general_merchant"] },
+        "spawn_mode": { "enum": ["unique", "population"] },
+        "count_min": { "type": "integer", "minimum": 0 },
+        "count_max": { "type": "integer", "minimum": 0 },
+        "race_mode": { "enum": ["fixed", "settlement_weighted"] },
+        "race": { "type": "string" },
+        "gender": { "enum": ["male", "female", "seeded"] },
+        "body_type": { "enum": ["body_type_1", "body_type_2", "seeded"] },
+        "character_look": { "type": "string" },
+        "class_id": { "type": "string" },
+        "specialization_id": { "type": "string" },
+        "poi_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "station_type": { "enum": ["none", "anvil", "workbench", "alchemy_table", "first_aid"] },
+        "offer_items": { "type": "string" },
+        "offer_recipes": { "type": "string" },
+        "respec_cost": { "type": "number", "minimum": 0 },
+        "price_multiplier": { "type": "number", "exclusiveMinimum": 0 },
+        "seed_salt": { "type": "integer" },
+        "enabled": { "enum": ["yes", "no"] }
+      },
+      "additionalProperties": true
+    },
+    "camping_item": {
+      "type": "object",
+      "required": ["id", "item_id", "recipe_id", "name_key", "description_key", "camp_role", "placement_type", "placement_costs", "setup_seconds", "pack_seconds", "placement_radius", "sleep_enabled", "rest_regen_multiplier", "encounter_risk_multiplier", "rest_quality", "enabled"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "item_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "recipe_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name_key": { "type": "string", "pattern": "^camping\\.[a-z0-9_.]+$" },
+        "description_key": { "type": "string", "pattern": "^camping\\.[a-z0-9_.]+$" },
+        "camp_role": { "enum": ["fire", "bedroll", "tent"] },
+        "placement_type": { "enum": ["ground", "sleep_surface", "shelter"] },
+        "placement_tags": { "type": "string" },
+        "placement_costs": { "type": "string" },
+        "setup_seconds": { "type": "number", "minimum": 0 },
+        "pack_seconds": { "type": "number", "minimum": 0 },
+        "placement_radius": { "type": "number", "exclusiveMinimum": 0 },
+        "sleep_enabled": { "enum": ["yes", "no"] },
+        "rest_regen_multiplier": { "type": "number", "exclusiveMinimum": 0 },
+        "encounter_risk_multiplier": { "type": "number", "exclusiveMinimum": 0 },
+        "rest_quality": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "visual_ref": { "type": "string" },
+        "enabled": { "enum": ["yes", "no"] }
+      },
+      "additionalProperties": true
+    },
+    "rest_encounter": {
+      "type": "object",
+      "required": ["id", "name_key", "description_key", "outcome_type", "biomes", "chance_weight", "minimum_rest_seconds", "wake_player", "party_size", "creature_pool", "class_pool", "tactic_profile", "patrol_loadouts", "focus_range", "retreat_health_ratio", "retreat_member_count", "retreat_timeout_seconds", "level_offset_min", "level_offset_max", "spawn_radius", "disposition", "enabled"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name_key": { "type": "string", "pattern": "^rest_encounter\\.[a-z0-9_.]+$" },
+        "description_key": { "type": "string", "pattern": "^rest_encounter\\.[a-z0-9_.]+$" },
+        "outcome_type": { "enum": ["biome_animal", "class_patrol"] },
+        "biomes": { "type": "string", "minLength": 1 },
+        "chance_weight": { "type": "number", "exclusiveMinimum": 0 },
+        "minimum_rest_seconds": { "type": "number", "minimum": 0 },
+        "wake_player": { "enum": ["yes", "no"] },
+        "party_size": { "type": "integer", "minimum": 1 },
+        "creature_pool": { "type": "string" },
+        "class_pool": { "type": "string" },
+        "tactic_profile": { "enum": ["none", "coordinated_patrol"] },
+        "patrol_loadouts": { "type": "string" },
+        "focus_range": { "type": "number", "minimum": 6, "maximum": 40 },
+        "retreat_health_ratio": { "type": "number", "minimum": 0.05, "maximum": 0.9 },
+        "retreat_member_count": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "retreat_timeout_seconds": { "type": "number", "minimum": 2, "maximum": 20 },
+        "level_offset_min": { "type": "integer" },
+        "level_offset_max": { "type": "integer" },
+        "spawn_radius": { "type": "number", "exclusiveMinimum": 0 },
+        "disposition": { "enum": ["hostile", "neutral"] },
+        "enabled": { "enum": ["yes", "no"] },
+        "tags": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "danger_region": {
+      "type": "object",
+      "required": ["id", "display_name", "distance_min", "distance_max", "level_min", "level_max", "player_correction", "enabled"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "distance_min": { "type": "number", "minimum": 0 },
+        "distance_max": { "type": "number", "minimum": 0 },
+        "level_min": { "type": "integer", "minimum": 1 },
+        "level_max": { "type": "integer", "minimum": 1 },
+        "player_correction": { "type": "integer", "minimum": 0 },
+        "enabled": { "enum": ["yes", "no"] }
+      },
+      "additionalProperties": true
+    },
+    "world_resource": {
+      "type": "object",
+      "required": ["id", "display_name", "placement", "visual_kind", "required_skill", "required_items", "consume_required_items", "yields", "spawn_chance", "interaction_radius", "harvest_time", "respawn_seconds", "enabled"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "placement": { "enum": ["chunk", "settlement_well"] },
+        "visual_kind": { "enum": ["meadow_herb", "ember_bloom", "moonleaf", "heartwood_bloom", "natural_spring", "village_well"] },
+        "danger_regions": { "type": "string" },
+        "biomes": { "type": "string" },
+        "required_profession": { "type": "string" },
+        "required_skill": { "type": "integer", "minimum": 0 },
+        "required_items": { "type": "string" },
+        "consume_required_items": { "type": "boolean" },
+        "yields": { "type": "string", "minLength": 1 },
+        "spawn_chance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "interaction_radius": { "type": "number", "exclusiveMinimum": 0 },
+        "harvest_time": { "type": "number", "exclusiveMinimum": 0 },
+        "respawn_seconds": { "type": "number", "minimum": 0 },
+        "enabled": { "enum": ["yes", "no"] }
+      },
+      "additionalProperties": true
+    },
+    "recipe": {
+      "type": "object",
+      "required": ["id", "profession", "required_skill", "learn_source", "vendor_price", "station", "result_item", "result_count", "ingredients"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "profession": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "required_skill": { "type": "integer", "minimum": 0 },
+        "learn_source": { "enum": ["default", "vendor", "quest", "drop"] },
+        "vendor_price": { "type": "number", "minimum": 0 },
+        "station": { "type": "string" },
+        "result_item": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "result_count": { "type": "integer", "minimum": 1 },
+        "ingredients": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "quest": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "chain_id": { "type": "string", "pattern": "^[a-z0-9_]*$" },
+        "chain_priority": { "type": "integer", "minimum": 0 },
+        "sequence_number": { "type": "integer", "minimum": 0 },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "objective_label": { "type": "string" },
+        "giver_npc_id": { "type": "string" },
+        "turn_in_npc_id": { "type": "string" },
+        "prerequisite_quest_id": { "type": "string" },
+        "kind": { "enum": ["kill", "collect", "explore", "talk", "craft", "purchase", "gather_resource", "place_camp", "encounter"] },
+        "target": { "type": "string" },
+        "target_count": { "type": "integer", "minimum": 1 },
+        "dialogue_offer": { "type": "string" },
+        "dialogue_progress": { "type": "string" },
+        "dialogue_ready": { "type": "string" },
+        "dialogue_complete": { "type": "string" },
+        "reward_items": { "type": "string" },
+        "reward_xp": { "type": "number", "minimum": 0 },
+        "next_quest": { "type": "string" },
+        "reward_gold": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "animation_keyframe": {
+      "type": "object",
+      "required": ["time", "position", "rotation", "scale"],
+      "properties": {
+        "time": { "type": "number", "minimum": 0 },
+        "position": { "$ref": "#/$defs/vector3_array" },
+        "rotation": { "$ref": "#/$defs/vector3_array" },
+        "scale": { "$ref": "#/$defs/vector3_array" },
+        "easing": { "enum": ["linear", "smooth", "step"] }
+      }
+    },
+    "animation_track": {
+      "type": "object",
+      "required": ["part", "keyframes"],
+      "properties": {
+        "part": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "keyframes": { "type": "array", "items": { "$ref": "#/$defs/animation_keyframe" } }
+      }
+    },
+    "animation_clip": {
+      "type": "object",
+      "required": ["id", "duration", "fps", "loop", "tracks"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string" },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "loop": { "type": "boolean" },
+        "tracks": { "type": "array", "items": { "$ref": "#/$defs/animation_track" } },
+        "events": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "animation_set": {
+      "type": "object",
+      "required": ["id", "rig_profile", "fps", "parts", "clips"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string" },
+        "model_ref": { "type": "string" },
+        "rig_profile": { "enum": ["humanoid", "creature", "environment", "custom"] },
+        "skeleton": { "type": "string" },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "blend_time": { "type": "number", "minimum": 0 },
+        "parts": { "type": "array", "contains": { "const": "root" }, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+        "clips": { "type": "array", "items": { "$ref": "#/$defs/animation_clip" } }
+      },
+      "additionalProperties": true
+    },
+    "vector3_array": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
     },
     "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
   }

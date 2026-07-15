@@ -26,4 +26,12 @@ Aplikacja używa stałego lokalnego portu `59321`, dzięki czemu localStorage ma
 
 Eksport JSON/OBJ nadal jest zalecaną kopią zapasową.
 
+Wersja 0.28 dodaje Animation Studio. Klipy są częścią zwykłego eksportu projektu, a pojedynczy zestaw można dodatkowo pobrać jako `*.cubeforge-animation.json`.
+
+Wersja 0.28.2 ulepsza Modeler o widoczny tryb **Zastąp w 3D**: wybrany kolor można nałożyć kliknięciem na pojedynczą kostkę albo całą połączoną ściankę, z podświetleniem celu, współrzędnymi, obsługą undo i blokady warstw.
+
+Wersja 0.28.3 dodaje edycję skoordynowanego patrolu: profil taktyczny, role klasowe, loadouty umiejętności, zasięg wspólnego celu oraz warunki grupowego odwrotu. Walidator sprawdza spójność tych danych przed eksportem do Mythbounds.
+
+Wersja 0.29.0 dodaje pełny kontrakt questów wielu NPC: rozdziały, kolejność, giver/turn-in, dziewięć typów zdarzeń gameplayu, cztery teksty dialogowe, nagrody i podsumowanie pięcioetapowego przepływu First Hearth. Walidator wykrywa również cykle oraz niespójne połączenia `next/prerequisite`.
+
 Wewnętrzny `applicationId` oraz identyfikatory starszego formatu zachowują dawną wartość wyłącznie dla kompatybilności zapisów. Widoczna nazwa produktu to CubeForge.

@@ -21,6 +21,15 @@ Kolejne warstwy składają się zamiast nadpisywać cały rekord. Dzięki temu t
 
 ## Rasy
 
+### Purrianie
+
+- Status: pierwsza autorska rasa CubeForge i domyślna rasa startera.
+- Pasywka: Koci instynkt.
+- Mechanika: +6% szybkości bazowej przez trait rasowy.
+- Wygląd: granatowe futro, kocie uszy, długi ogon i delikatnie świecące oczy bez ust ani wystających detali twarzy.
+- Wariant bazowy: prosty strój i szalik; pancerz nie jest częścią ciała.
+- Fantazja: zwinny, ciekawski wędrowiec; klasy pozostają osobnym wyborem.
+
 ### Człowiek
 
 - Pasywka: Adaptacja.
@@ -48,13 +57,6 @@ Kolejne warstwy składają się zamiast nadpisywać cały rekord. Dzięki temu t
 - Mechanika: mnożnik obrażeń.
 - Wygląd: większa masa, mocne barki i opcjonalne kły.
 - Fantazja: presja ofensywna.
-
-### Lunari
-
-- Pasywka: Księżycowy przepływ.
-- Mechanika: większa pula energii.
-- Wygląd: własna paleta, znaki lub rogi/uszka zależnie od finalnej decyzji artystycznej.
-- Fantazja: rasa magiczna bez bezpośredniego kopiowania istniejących motywów.
 
 ## Warianty male/female
 
@@ -84,6 +86,24 @@ Dla pięciu ras biblioteka rezerwuje łącznie 220 slotów: 20 modeli ciała, 10
 Generator postaci pozwala wybrać te trzy części i zapisać je jako rekord `character_looks`. Male/female oraz typ ciała są wyłącznie wizualne. Twarze i fryzury mogą być uniwersalne albo oznaczone wariantem podczas publikacji.
 
 Wszystkie części muszą używać tej samej skali, orientacji i punktu odniesienia. Pivot ciała, twarzy i fryzury powinien znajdować się w tym samym układzie współrzędnych, aby Godot mógł nałożyć meshe bez ręcznych przesunięć.
+
+### Styl i rozdzielczość postaci
+
+Docelowy bohater ma przyjazne, autorskie proporcje chibi: głowa zajmuje około 40–45% wysokości, a tułów i nogi są krótkie. Oczy, brwi, rumieńce i usta są kolorami zastępującymi voxele na powierzchni `-Z`, a nie dodatkowymi voxelami przed twarzą. Purrianie używają jeszcze prostszej twarzy: tylko płaskich świetlistych oczu i subtelnego nosa. Profil **Postać HD** daje przestrzeń 32×32×64 i skalę voxela `0.04`.
+
+### Widoczne wyposażenie
+
+Bazowe ciało nie powinno zawierać pancerza klasowego. Docelowo postać będzie składana warstwowo:
+
+```text
+ciało rasy + twarz/futro + fryzura/uszy + hełm + tors + rękawice + buty + broń
+```
+
+Każdy element zbroi powinien powstawać jako osobny model w tej samej przestrzeni, skali i z tym samym pivotem. Runtime 0.22 ma pierwszą działającą warstwę nakładek Purrianina: kaptur Miry, pancerz Kamiennego Żuka, karwasze, buty tropiciela, totem oraz pierścień. Wersja 0.23 dodaje Nogawice Zielonego Szlaku i domyka wizualny slot `legs`. Broń i Amulet Strażnika pozostają obsługiwane przez wcześniejsze moduły. Nakładki są przebudowywane po zmianie `GameState.equipped` i pojawiają się również w podglądzie 3D menu.
+
+Obecne nakładki są lekkimi bryłami proceduralnymi potwierdzającymi pipeline, nie finalnymi assetami wszystkich ras. Docelowy model z CubeForge musi zastąpić właściwą warstwę bez zmiany logiki slotu, statystyk ani zapisu.
+
+Początkowy budżet to około 2–8 tys. zapisanych voxeli na kompletną postać i możliwie mało kolorów-materiałów. To nie jest sztywny limit; zostanie skorygowany po pomiarze w Godot na Intel UHD 620. Kierunek artystyczny może przypominać kolorowe voxelowe RPG, lecz wszystkie sylwetki, twarze, fryzury, palety i stroje CubeForge muszą być autorskie.
 
 ## Klasy i specjalizacje
 

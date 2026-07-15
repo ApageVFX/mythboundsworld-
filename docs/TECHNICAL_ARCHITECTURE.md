@@ -46,7 +46,7 @@ KostkaDB nie powinien sterować scenami ani AI.
 
 ### Gameplay
 
-Planowane komponenty:
+Docelowe komponenty oraz ich obecne odpowiedniki:
 
 - CharacterController;
 - StatsComponent;
@@ -58,14 +58,48 @@ Planowane komponenty:
 - ExperienceComponent;
 - InteractionComponent.
 
+W działającym prototypie `GameState` pełni autorytatywną rolę Inventory/Equipment dla dziesięciu slotów i save v7. `Player` subskrybuje `equipment_changed`, przelicza wspólny snapshot przez `KostkaDB.calculate_class_stats()` i przebudowuje wyłącznie warstwy wizualne. `EquipmentMenu` jest klientem tego stanu, nie osobnym komponentem przechowującym ekwipunek.
+
+### Ekran wyposażenia
+
+```text
+Input I
+  → game.gd otwiera modal i pauzuje świat
+  → EquipmentMenu buduje leniwe UI + SubViewport
+  → Tab porusza fokus po kontrolkach
+  → wybór slotu filtruje GameState.inventory przez KostkaDB
+  → equip_requested / unequip_requested
+  → GameState waliduje, zmienia slot i wykonuje autosave
+  → equipment_changed odświeża Player, HUD i otwarte menu
+```
+
+Zamknięcie usuwa ciężkie drzewo menu. Kopia w `SubViewport` zawiera wyłącznie wizual postaci i aktywne nakładki, bez fizyki, walki, AI lub drugiego źródła statystyk.
+
+### First Hearth i usługi osady
+
+```text
+CubeForge settlements + settlement_npcs
+  → SettlementCatalog rozwiązuje trwałą instancję
+  → WorldPoiSystem streamuje POI razem z chunkami
+  → PurrianVillageBuilder tworzy 5 MultiMesh + 6 kolizji
+  → NpcServiceProvider opisuje czterech mieszkańców
+  → VillageServiceMenu wysyła żądanie
+  → VillageServiceSystem ponownie waliduje i dopiero wtedy mutuje stan
+```
+
+Menu nie pobiera złota i nie uczy receptury samodzielnie. Blacksmith zwraca link do fizycznego kowadła; istniejący crafting pozostaje jedyną ścieżką wykonania przedmiotu. Statyczna osada i providerzy są zwalniani poza aktywnym POI, a zapisywana jest stabilna instancja, nie całe drzewo sceny.
+
 ### Walka
 
+- `MythboundsCombatBalance` — czysta funkcja skalowania stworzeń i estymacji podstawowego TTK;
 - DamageService lub CombatResolver;
 - Hitbox/Hurtbox;
 - AbilityExecution;
 - Projectile;
 - StatusEffects później;
 - CombatEvents do UI i VFX.
+
+Kontrolery stworzeń odczytują rekord z KostkaDB, przekazują go wraz z poziomem gracza do `resolve_enemy_stats()` i zapisują wynik na instancji. Skalowanie wykonuje się przy spawnie, nie co klatkę. Player pobiera bonus zapisanej biegłości z KostkaDB i przekazuje ten sam mnożnik do ataku podstawowego oraz kontekstu zdolności.
 
 ### AI
 
@@ -171,17 +205,30 @@ Oddziel:
 - różnice świata;
 - ustawienia użytkownika.
 
-Przykład save:
+Uproszczony przykład save; działający prototyp 0.25 używa wersji 7:
 
 ```json
 {
-  "save_version": 1,
+  "save_version": 7,
   "data_version": 1,
   "character": {},
   "inventory": [],
   "world_seed": 12345,
   "chunk_diffs": {},
-  "quests": {}
+  "quests": {},
+  "poi_instances": {},
+  "equipped": {
+    "weapon": "",
+    "off_hand": "",
+    "head": "",
+    "chest": "",
+    "hands": "",
+    "legs": "",
+    "feet": "",
+    "amulet": "",
+    "ring_1": "",
+    "ring_2": ""
+  }
 }
 ```
 
@@ -229,4 +276,3 @@ Medium:
 - standardowa liczba dekoracji.
 
 High nie jest priorytetem przed MVP.
-

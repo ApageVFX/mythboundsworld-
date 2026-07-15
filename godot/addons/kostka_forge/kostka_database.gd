@@ -7,6 +7,7 @@ const LEGACY_DATA_PATH := "res://data/kostka_forge_game_data.json"
 var project: Dictionary = {}
 var indexes: Dictionary = {}
 var last_error: String = ""
+var _loot_entries_cache: Dictionary = {}
 
 func _ready() -> void:
 	if FileAccess.file_exists(DEFAULT_DATA_PATH):
@@ -35,6 +36,7 @@ func load_database(path: String = DEFAULT_DATA_PATH) -> bool:
 
 func _build_indexes() -> void:
 	indexes.clear()
+	_loot_entries_cache.clear()
 	var data: Dictionary = project.get("data", {})
 	for type_name in data:
 		var by_id: Dictionary = {}
@@ -66,13 +68,13 @@ func csv_ids(value: Variant) -> Array[String]:
 func apply_traits(base_stats: Dictionary, trait_ids: Array[String]) -> Dictionary:
 	var stats := base_stats.duplicate(true)
 	for trait_id in trait_ids:
-		var trait := get_entry("traits", trait_id)
-		if trait.is_empty():
+		var trait_data := get_entry("traits", trait_id)
+		if trait_data.is_empty():
 			push_warning("CubeForge: brak traitu %s" % trait_id)
 			continue
-		var stat: String = str(trait.get("stat", ""))
-		var value: float = float(trait.get("value", 0.0))
-		match str(trait.get("operation", "add")):
+		var stat: String = str(trait_data.get("stat", ""))
+		var value: float = float(trait_data.get("value", 0.0))
+		match str(trait_data.get("operation", "add")):
 			"multiply": stats[stat] = float(stats.get(stat, 0.0)) * value
 			"override": stats[stat] = value
 			_: stats[stat] = float(stats.get(stat, 0.0)) + value
@@ -173,6 +175,9 @@ func calculate_class_stats(race_id: String, class_id: String, level: int, core_s
 	}
 
 func can_equip_item(class_id: String, item: Dictionary) -> bool:
+	var allowed_classes := csv_ids(item.get("allowed_classes", ""))
+	if not allowed_classes.is_empty() and not allowed_classes.has(class_id):
+		return false
 	if str(item.get("kind", "")) != "armor" or str(item.get("armor_type", "none")) == "none":
 		return true
 	var character_class := get_entry("classes", class_id)
@@ -220,7 +225,7 @@ func resolve_character_look(look_id: String) -> Dictionary:
 		result.hair_model = str(get_character_part(race_id, "hair", int(look.get("hair_slot", 1))).get("model_ref", ""))
 	return result
 
-func create_character_look_model(look_id: String, voxel_scale: float = 0.1) -> Node3D:
+func create_character_look_model(look_id: String, voxel_scale: float = -1.0) -> Node3D:
 	var root := Node3D.new()
 	var look := resolve_character_look(look_id)
 	root.name = str(look.get("name", look_id))
@@ -269,7 +274,7 @@ func get_item_use_action(item_id: String) -> Dictionary:
 		}
 	}
 
-func create_item_model(item_id: String, voxel_scale: float = 0.1) -> MeshInstance3D:
+func create_item_model(item_id: String, voxel_scale: float = -1.0) -> MeshInstance3D:
 	var item := get_entry("items", item_id)
 	var instance := MeshInstance3D.new()
 	instance.name = str(item.get("name", item_id))
@@ -278,8 +283,9 @@ func create_item_model(item_id: String, voxel_scale: float = 0.1) -> MeshInstanc
 		instance.mesh = build_voxel_mesh(asset, voxel_scale)
 	return instance
 
-func build_voxel_mesh(asset: Dictionary, voxel_scale: float = 0.1) -> ArrayMesh:
+func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
+	var effective_voxel_scale := voxel_scale if voxel_scale > 0.0 else maxf(0.001, float(asset.get("voxel_scale", 0.1)))
 	var source: Variant = asset.get("voxels", [])
 	if not source is Array or source.is_empty():
 		return mesh
@@ -305,15 +311,6 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = 0.1) -> ArrayMesh:
 	if voxels.is_empty():
 		return mesh
 	var origin := Vector3((minimum.x + maximum.x + 1) * 0.5, minimum.y, (minimum.z + maximum.z + 1) * 0.5)
-	var faces := [
-		{"offset": Vector3i(1, 0, 0), "normal": Vector3.RIGHT, "vertices": [Vector3(1,0,0), Vector3(1,0,1), Vector3(1,1,1), Vector3(1,1,0)]},
-		{"offset": Vector3i(-1, 0, 0), "normal": Vector3.LEFT, "vertices": [Vector3(0,0,1), Vector3(0,0,0), Vector3(0,1,0), Vector3(0,1,1)]},
-		{"offset": Vector3i(0, 1, 0), "normal": Vector3.UP, "vertices": [Vector3(0,1,0), Vector3(1,1,0), Vector3(1,1,1), Vector3(0,1,1)]},
-		{"offset": Vector3i(0, -1, 0), "normal": Vector3.DOWN, "vertices": [Vector3(0,0,1), Vector3(1,0,1), Vector3(1,0,0), Vector3(0,0,0)]},
-		{"offset": Vector3i(0, 0, 1), "normal": Vector3.BACK, "vertices": [Vector3(1,0,1), Vector3(0,0,1), Vector3(0,1,1), Vector3(1,1,1)]},
-		{"offset": Vector3i(0, 0, -1), "normal": Vector3.FORWARD, "vertices": [Vector3(0,0,0), Vector3(1,0,0), Vector3(1,1,0), Vector3(0,1,0)]}
-	]
-	var triangle_order := [0, 1, 2, 0, 2, 3]
 	for color in colors:
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -322,21 +319,87 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = 0.1) -> ArrayMesh:
 		material.albedo_color = Color.html(color) if Color.html_is_valid(color) else Color.WHITE
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		surface.set_material(material)
+		added_vertices = _add_greedy_color(surface, voxels, occupied, str(color), origin, effective_voxel_scale)
+		if added_vertices > 0:
+			surface.commit(mesh)
+	return mesh
+
+func _add_greedy_color(surface: SurfaceTool, voxels: Array[Dictionary], occupied: Dictionary, color: String, origin: Vector3, scale: float) -> int:
+	var offsets := [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP, Vector3i.DOWN, Vector3i.BACK, Vector3i.FORWARD]
+	var added_vertices := 0
+	for face_index in range(6):
+		var planes: Dictionary = {}
 		for voxel in voxels:
 			if str(voxel.color) != color:
 				continue
 			var position: Vector3i = voxel.position
-			for face in faces:
-				if occupied.has(_voxel_key(position + face.offset)):
-					continue
-				for vertex_index in triangle_order:
-					surface.set_normal(face.normal)
-					var vertex: Vector3 = Vector3(position) + face.vertices[vertex_index] - origin
-					surface.add_vertex(vertex * voxel_scale)
-					added_vertices += 1
-		if added_vertices > 0:
-			surface.commit(mesh)
-	return mesh
+			if occupied.has(_voxel_key(position + offsets[face_index])):
+				continue
+			var plane := 0
+			var cell := Vector2i.ZERO
+			match face_index:
+				0: plane = position.x + 1; cell = Vector2i(position.z, position.y)
+				1: plane = position.x; cell = Vector2i(position.z, position.y)
+				2: plane = position.y + 1; cell = Vector2i(position.x, position.z)
+				3: plane = position.y; cell = Vector2i(position.x, position.z)
+				4: plane = position.z + 1; cell = Vector2i(position.x, position.y)
+				_: plane = position.z; cell = Vector2i(position.x, position.y)
+			if not planes.has(plane):
+				planes[plane] = {}
+			planes[plane][cell] = true
+		for plane_key in planes:
+			var cells: Dictionary = planes[plane_key]
+			while not cells.is_empty():
+				var start: Vector2i = cells.keys()[0]
+				var width := 1
+				while cells.has(Vector2i(start.x + width, start.y)):
+					width += 1
+				var height := 1
+				while true:
+					var complete_row := true
+					for offset_u in range(width):
+						if not cells.has(Vector2i(start.x + offset_u, start.y + height)):
+							complete_row = false
+							break
+					if not complete_row:
+						break
+					height += 1
+				for offset_u in range(width):
+					for offset_v in range(height):
+						cells.erase(Vector2i(start.x + offset_u, start.y + offset_v))
+				added_vertices += _emit_greedy_quad(surface, face_index, int(plane_key), start, width, height, origin, scale)
+	return added_vertices
+
+func _emit_greedy_quad(surface: SurfaceTool, face_index: int, plane: int, start: Vector2i, width: int, height: int, origin: Vector3, scale: float) -> int:
+	var u := float(start.x)
+	var v := float(start.y)
+	var w := float(width)
+	var h := float(height)
+	var normal := Vector3.ZERO
+	var corners: Array[Vector3] = []
+	match face_index:
+		0:
+			normal = Vector3.RIGHT
+			corners = [Vector3(plane, v, u), Vector3(plane, v, u + w), Vector3(plane, v + h, u + w), Vector3(plane, v + h, u)]
+		1:
+			normal = Vector3.LEFT
+			corners = [Vector3(plane, v, u + w), Vector3(plane, v, u), Vector3(plane, v + h, u), Vector3(plane, v + h, u + w)]
+		2:
+			normal = Vector3.UP
+			corners = [Vector3(u, plane, v), Vector3(u + w, plane, v), Vector3(u + w, plane, v + h), Vector3(u, plane, v + h)]
+		3:
+			normal = Vector3.DOWN
+			corners = [Vector3(u, plane, v + h), Vector3(u + w, plane, v + h), Vector3(u + w, plane, v), Vector3(u, plane, v)]
+		4:
+			normal = Vector3.BACK
+			corners = [Vector3(u + w, v, plane), Vector3(u, v, plane), Vector3(u, v + h, plane), Vector3(u + w, v + h, plane)]
+		_:
+			normal = Vector3.FORWARD
+			corners = [Vector3(u, v, plane), Vector3(u + w, v, plane), Vector3(u + w, v + h, plane), Vector3(u, v + h, plane)]
+	for vertex_index in [0, 1, 2, 0, 2, 3]:
+		surface.set_normal(normal)
+		surface.add_vertex((corners[vertex_index] - origin) * scale)
+	return 6
 
 func _voxel_key(position: Vector3i) -> String:
 	return "%d,%d,%d" % [position.x, position.y, position.z]
@@ -361,7 +424,12 @@ func roll_loot(table_id: String, rng: RandomNumberGenerator = null) -> Array[Dic
 	var random := rng if rng != null else RandomNumberGenerator.new()
 	if rng == null:
 		random.randomize()
-	var entries := _parse_loot_entries(str(table.get("entries", "")))
+	var entries: Array[Dictionary]
+	if _loot_entries_cache.has(table_id):
+		entries = _loot_entries_cache[table_id]
+	else:
+		entries = _parse_loot_entries(str(table.get("entries", "")))
+		_loot_entries_cache[table_id] = entries
 	var result: Array[Dictionary] = []
 	for _roll in range(maxi(0, int(table.get("rolls", 1)))):
 		var total_weight := 0.0

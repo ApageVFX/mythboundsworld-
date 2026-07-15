@@ -13,6 +13,12 @@ Model zostaje osadzony w `assets.models`, a w `data.items` powstaje wpis z odwo�
 
 Wyjątkiem jest kategoria **Postać / element wyglądu**. Taki model wypełnia slot `assets.character_parts` i nie tworzy wpisu w `data.items`. Ciało, twarz i fryzura są następnie zapisywane jako gotowa kombinacja w `data.character_looks`.
 
+Każdy osadzony model może zapisać własne `voxel_scale`. Profil **Postać HD** używa `0.04`, dzięki czemu większa liczba voxeli zwiększa szczegółowość, ale nie powiększa postaci w świecie gry.
+
+Modele pancerza można publikować jako przedmioty. Bazowe modele ras — zaczynając od Purrian — powstają bez pancerza. Runtime potwierdza nakładanie osobnych warstw dla kaptura, torsu, karwaszy, nogawic, butów, totemu i pierścienia; wcześniejsze moduły obsługują broń oraz amulet. Obecne warianty są proceduralne, dlatego finalny asset z CubeForge nadal musi używać wspólnej przestrzeni, skali i pivotu, aby zastąpić warstwę bez przesunięcia.
+
+Pełny ekran wyposażenia używa tego samego zestawu warstw w żywej postaci i w kopii podglądu 3D. Nie twórz osobnej definicji wyglądu tylko dla menu; model przedmiotu i jego slot muszą pozostać danymi wspólnymi dla runtime.
+
 ## Użycie w Godot
 
 `KostkaDatabase` udostępnia:
@@ -28,6 +34,10 @@ Wyjątkiem jest kategoria **Postać / element wyglądu**. Taki model wypełnia s
 ```gdscript
 var bottle := database.create_item_model("mikstura_leczenia", 0.08)
 add_child(bottle)
+
+# Bez drugiego argumentu model użyje własnego voxel_scale.
+var hero := database.create_character_look_model("wyglad_czlowiek_01")
+add_child(hero)
 
 var action := database.get_item_use_action("eliksir_pospiechu")
 # action.use_time == 10.0

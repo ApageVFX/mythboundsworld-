@@ -6,3 +6,4 @@ builds/
 *.inspect.ndjson
 node_modules/
 work-desktop/
+work-game/

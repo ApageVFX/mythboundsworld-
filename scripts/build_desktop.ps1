@@ -24,7 +24,17 @@ Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/neutralino.config.json") -D
 
 Push-Location $BuildRoot
 try {
-    & $NeuCommand build --release --embed-resources
+    if ($NeuCommand -eq "neu" -and -not (Get-Command $NeuCommand -ErrorAction SilentlyContinue)) {
+        $BundledNode = Join-Path $env:USERPROFILE ".cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
+        $BundledNeu = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot "..\..\work\desktop-build\neu-runtime\node_modules\@neutralinojs\neu\bin\neu.js"))
+        if (-not (Test-Path -LiteralPath $BundledNode) -or -not (Test-Path -LiteralPath $BundledNeu)) {
+            throw "Nie znaleziono polecenia neu ani lokalnego runtime Neutralino."
+        }
+        & $BundledNode $BundledNeu build --release --embed-resources
+    }
+    else {
+        & $NeuCommand build --release --embed-resources
+    }
     if ($LASTEXITCODE -ne 0) { throw "Neutralino build failed with exit code $LASTEXITCODE" }
 }
 finally {

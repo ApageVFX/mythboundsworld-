@@ -1,0 +1,582 @@
+class_name CubeForgeChunkWorld
+extends Node3D
+
+const SteppedTerrain := preload("res://scripts/world/stepped_terrain.gd")
+
+## Lekki streamer dekoracyjnych chunkow dla pierwszego otwartego obszaru.
+##
+## Modul celowo nie buduje jeszcze pelnych voxelowych gor. Zapewnia stabilny
+## kontrakt streamingu, deterministyczny seed i tanie dekoracje MultiMesh, na
+## ktorych mozna pozniej osadzic biomy, spawny i zapis roznic swiata.
+
+signal chunk_loaded(chunk_coord: Vector2i)
+signal chunk_unloaded(chunk_coord: Vector2i)
+signal chunk_detail_loaded(chunk_coord: Vector2i)
+signal chunk_detail_unloaded(chunk_coord: Vector2i)
+signal stats_changed(stats: Dictionary)
+
+const DEFAULT_WORLD_SEED := 70421
+const DEFAULT_CHUNK_SIZE := 16
+const DEFAULT_ACTIVE_CHUNKS := 5
+const DEFAULT_VIEW_RADIUS_CHUNKS := 0
+const DEFAULT_DETAIL_RADIUS_CHUNKS := 0
+const DEFAULT_DECORATIONS_PER_CHUNK := 32
+const DEFAULT_BUILD_BUDGET := 2
+const DEFAULT_TREE_MODEL_REF := "cubeforge://models/drzewo_bazowe"
+const DEFAULT_TREE_SCALE_MIN := 1.35
+const DEFAULT_TREE_SCALE_MAX := 1.70
+const MAX_ACTIVE_CHUNKS := 9
+const MAX_VIEW_RADIUS_CHUNKS := 5
+const MAX_DECORATIONS_PER_CHUNK := 48
+
+const STREAM_OFFSETS: Array[Vector2i] = [
+	Vector2i(0, 0),
+	Vector2i(1, 0),
+	Vector2i(-1, 0),
+	Vector2i(0, 1),
+	Vector2i(0, -1),
+	Vector2i(1, 1),
+	Vector2i(-1, 1),
+	Vector2i(1, -1),
+	Vector2i(-1, -1),
+]
+
+var world_seed: int = DEFAULT_WORLD_SEED
+var chunk_size: int = DEFAULT_CHUNK_SIZE
+var active_chunk_limit: int = DEFAULT_ACTIVE_CHUNKS
+var view_radius_chunks: int = DEFAULT_VIEW_RADIUS_CHUNKS
+var detail_radius_chunks: int = DEFAULT_DETAIL_RADIUS_CHUNKS
+var decorations_per_chunk: int = DEFAULT_DECORATIONS_PER_CHUNK
+var build_budget_per_frame: int = DEFAULT_BUILD_BUDGET
+var decoration_exclusion_rects: Array[Rect2] = []
+var tree_model_ref: String = DEFAULT_TREE_MODEL_REF
+var tree_scale_min: float = DEFAULT_TREE_SCALE_MIN
+var tree_scale_max: float = DEFAULT_TREE_SCALE_MAX
+
+var _follow_target: Node3D
+var _center_chunk := Vector2i(2147483647, 2147483647)
+var _active_chunks: Dictionary = {}
+var _pending_chunks: Array[Vector2i] = []
+var _shared_meshes: Dictionary = {}
+var _shared_ground_materials: Array[StandardMaterial3D] = []
+var _terrain: RefCounted
+var _generation_serial := 0
+var _last_stats_fingerprint := ""
+
+
+static func attach(
+	parent: Node3D,
+	target: Node3D = null,
+	seed_value: int = DEFAULT_WORLD_SEED,
+	options: Dictionary = {}
+) -> CubeForgeChunkWorld:
+	var world := CubeForgeChunkWorld.new()
+	world.name = "ChunkWorld"
+	world.configure(seed_value, options)
+	parent.add_child(world)
+	world.set_follow_target(target)
+	var initial_position := target.global_position if is_instance_valid(target) else Vector3.ZERO
+	world.update_streaming(initial_position, true)
+	return world
+
+
+func configure(seed_value: int = DEFAULT_WORLD_SEED, options: Dictionary = {}) -> void:
+	world_seed = seed_value
+	chunk_size = clampi(int(options.get("chunk_size", DEFAULT_CHUNK_SIZE)), 8, 32)
+	active_chunk_limit = clampi(int(options.get("active_chunks", DEFAULT_ACTIVE_CHUNKS)), 1, MAX_ACTIVE_CHUNKS)
+	view_radius_chunks = clampi(
+		int(options.get("view_radius_chunks", DEFAULT_VIEW_RADIUS_CHUNKS)),
+		0,
+		MAX_VIEW_RADIUS_CHUNKS
+	)
+	detail_radius_chunks = clampi(
+		int(options.get("detail_radius_chunks", view_radius_chunks)),
+		0,
+		view_radius_chunks
+	)
+	decorations_per_chunk = clampi(
+		int(options.get("decorations_per_chunk", DEFAULT_DECORATIONS_PER_CHUNK)),
+		8,
+		MAX_DECORATIONS_PER_CHUNK
+	)
+	build_budget_per_frame = clampi(int(options.get("build_budget", DEFAULT_BUILD_BUDGET)), 1, 4)
+	tree_model_ref = str(options.get("tree_model_ref", DEFAULT_TREE_MODEL_REF))
+	tree_scale_min = clampf(float(options.get("tree_scale_min", DEFAULT_TREE_SCALE_MIN)), 0.5, 3.0)
+	tree_scale_max = clampf(float(options.get("tree_scale_max", DEFAULT_TREE_SCALE_MAX)), tree_scale_min, 3.0)
+	decoration_exclusion_rects.clear()
+	var exclusions: Variant = options.get("decoration_exclusions", [])
+	if exclusions is Array:
+		for exclusion in exclusions:
+			if exclusion is Rect2:
+				decoration_exclusion_rects.append(exclusion)
+	_terrain = SteppedTerrain.new(world_seed, chunk_size)
+	var flatten_regions: Array[Rect2] = []
+	var flatten_options: Variant = options.get("terrain_flatten_regions", [])
+	if flatten_options is Array:
+		for region in flatten_options:
+			if region is Rect2:
+				flatten_regions.append(region)
+	_terrain.set_flatten_regions(flatten_regions)
+	_create_shared_resources()
+
+
+func set_follow_target(target: Node3D) -> void:
+	_follow_target = target
+	set_process(is_instance_valid(_follow_target) or not _pending_chunks.is_empty())
+
+
+func update_streaming(world_position: Vector3, force: bool = false) -> void:
+	var requested_center := world_to_chunk(world_position)
+	if not force and requested_center == _center_chunk:
+		return
+	_center_chunk = requested_center
+	var desired := _get_desired_coords(requested_center)
+
+	var active_coords: Array = _active_chunks.keys()
+	for coord_variant in active_coords:
+		var coord: Vector2i = coord_variant
+		if not desired.has(coord):
+			_unload_chunk(coord)
+
+	_pending_chunks.clear()
+	for coord in desired:
+		if not _active_chunks.has(coord):
+			_pending_chunks.append(coord)
+	_reconcile_chunk_details()
+	set_process(is_instance_valid(_follow_target) or not _pending_chunks.is_empty())
+	_emit_stats_if_changed()
+
+
+func process_pending(max_builds: int = -1) -> int:
+	var build_limit := build_budget_per_frame if max_builds < 0 else maxi(0, max_builds)
+	var built := 0
+	while built < build_limit and not _pending_chunks.is_empty():
+		var coord: Vector2i = _pending_chunks.pop_front()
+		if not _active_chunks.has(coord):
+			_build_chunk(coord)
+			built += 1
+	set_process(is_instance_valid(_follow_target) or not _pending_chunks.is_empty())
+	_emit_stats_if_changed()
+	return built
+
+
+func clear() -> void:
+	_pending_chunks.clear()
+	var coords: Array = _active_chunks.keys()
+	for coord_variant in coords:
+		_unload_chunk(coord_variant)
+	_center_chunk = Vector2i(2147483647, 2147483647)
+	set_process(is_instance_valid(_follow_target))
+	_emit_stats_if_changed()
+
+
+func world_to_chunk(world_position: Vector3) -> Vector2i:
+	return Vector2i(
+		floori(world_position.x / float(chunk_size)),
+		floori(world_position.z / float(chunk_size))
+	)
+
+
+func get_active_chunk_coords() -> Array[Vector2i]:
+	var coords: Array[Vector2i] = []
+	for coord_variant in _active_chunks.keys():
+		coords.append(coord_variant)
+	coords.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.x < b.x or (a.x == b.x and a.y < b.y)
+	)
+	return coords
+
+
+func get_detailed_chunk_coords() -> Array[Vector2i]:
+	var coords: Array[Vector2i] = []
+	for coord_variant in _active_chunks.keys():
+		var coord: Vector2i = coord_variant
+		var chunk: Node3D = _active_chunks[coord]
+		if bool(chunk.get_meta("detail_loaded", false)):
+			coords.append(coord)
+	coords.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.x < b.x or (a.x == b.x and a.y < b.y)
+	)
+	return coords
+
+
+func get_active_chunk_snapshot() -> Dictionary:
+	var snapshot := {}
+	for coord in get_active_chunk_coords():
+		var chunk: Node3D = _active_chunks[coord]
+		snapshot[_coord_key(coord)] = {
+			"coord": coord,
+			"seed": int(chunk.get_meta("chunk_seed", 0)),
+			"decorations": int(chunk.get_meta("decoration_instances", 0)),
+			"multimeshes": int(chunk.get_meta("multimesh_groups", 0)),
+			"terrain_vertices": int(chunk.get_meta("terrain_vertices", 0)),
+			"terrain_triangles": int(chunk.get_meta("terrain_triangles", 0)),
+			"terrain_min_height": float(chunk.get_meta("terrain_min_height", 0.0)),
+			"terrain_max_height": float(chunk.get_meta("terrain_max_height", 0.0)),
+			"terrain_fingerprint": str(chunk.get_meta("terrain_fingerprint", "")),
+			"fingerprint": str(chunk.get_meta("fingerprint", "")),
+		}
+	return snapshot
+
+
+func get_stats() -> Dictionary:
+	var decoration_count := 0
+	var multimesh_count := 0
+	var terrain_vertices := 0
+	var terrain_triangles := 0
+	var detail_chunks := 0
+	for chunk_variant in _active_chunks.values():
+		var chunk: Node3D = chunk_variant
+		if bool(chunk.get_meta("detail_loaded", false)):
+			detail_chunks += 1
+		decoration_count += int(chunk.get_meta("decoration_instances", 0))
+		multimesh_count += int(chunk.get_meta("multimesh_groups", 0))
+		terrain_vertices += int(chunk.get_meta("terrain_vertices", 0))
+		terrain_triangles += int(chunk.get_meta("terrain_triangles", 0))
+	return {
+		"world_seed": world_seed,
+		"chunk_size": chunk_size,
+		"center_chunk": _center_chunk,
+		"active_chunks": _active_chunks.size(),
+		"pending_chunks": _pending_chunks.size(),
+		"target_chunks": _get_desired_coords(_center_chunk).size() if _center_chunk.x != 2147483647 else 0,
+		"detail_chunks": detail_chunks,
+		"view_radius_chunks": view_radius_chunks,
+		"view_diameter_chunks": view_radius_chunks * 2,
+		"horizon_distance": float(view_radius_chunks * chunk_size),
+		"decoration_instances": decoration_count,
+		"multimesh_groups": multimesh_count,
+		"terrain_vertices": terrain_vertices,
+		"terrain_triangles": terrain_triangles,
+		"terrain_cells_per_chunk": SteppedTerrain.CELLS_PER_CHUNK,
+		"generation_serial": _generation_serial,
+		"tree_model_ref": tree_model_ref,
+		"custom_tree_mesh": _shared_meshes.has("trees"),
+		"tree_scale_min": tree_scale_min,
+		"tree_scale_max": tree_scale_max,
+	}
+
+
+func get_terrain_height_at_world(world_position: Vector3) -> float:
+	return _terrain.get_height_at_world(world_position) if _terrain != null else 0.0
+
+
+func get_terrain_height_for_cell(global_cell: Vector2i) -> float:
+	return _terrain.get_height_for_cell(global_cell) if _terrain != null else 0.0
+
+
+func get_terrain_cell_size() -> float:
+	return _terrain.cell_size if _terrain != null else float(chunk_size) / SteppedTerrain.CELLS_PER_CHUNK
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(_follow_target):
+		update_streaming(_follow_target.global_position)
+	process_pending()
+
+
+func _get_desired_coords(center: Vector2i) -> Array[Vector2i]:
+	var desired: Array[Vector2i] = []
+	if view_radius_chunks > 0:
+		for z_offset in range(-view_radius_chunks, view_radius_chunks + 1):
+			for x_offset in range(-view_radius_chunks, view_radius_chunks + 1):
+				if absi(x_offset) + absi(z_offset) <= view_radius_chunks:
+					desired.append(center + Vector2i(x_offset, z_offset))
+		desired.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var offset_a := a - center
+			var offset_b := b - center
+			var distance_a := absi(offset_a.x) + absi(offset_a.y)
+			var distance_b := absi(offset_b.x) + absi(offset_b.y)
+			if distance_a != distance_b:
+				return distance_a < distance_b
+			if offset_a.y != offset_b.y:
+				return offset_a.y < offset_b.y
+			return offset_a.x < offset_b.x
+		)
+		return desired
+	for index in range(active_chunk_limit):
+		desired.append(center + STREAM_OFFSETS[index])
+	return desired
+
+
+func _build_chunk(coord: Vector2i) -> void:
+	var chunk := Node3D.new()
+	chunk.name = "Chunk_%d_%d" % [coord.x, coord.y]
+	chunk.position = Vector3(coord.x * chunk_size, 0.0, coord.y * chunk_size)
+	chunk.set_meta("chunk_coord", coord)
+	var chunk_seed := _seed_for_chunk(coord)
+	chunk.set_meta("chunk_seed", chunk_seed)
+	add_child(chunk)
+
+	_add_ground(chunk, chunk_seed)
+	chunk.set_meta("decoration_instances", 0)
+	chunk.set_meta("multimesh_groups", 0)
+	chunk.set_meta("fingerprint", "")
+	chunk.set_meta("detail_loaded", false)
+	_active_chunks[coord] = chunk
+	if _should_have_detail(coord):
+		_add_chunk_detail(coord, chunk, chunk_seed)
+	_generation_serial += 1
+	chunk_loaded.emit(coord)
+
+
+func _add_chunk_detail(coord: Vector2i, chunk: Node3D, chunk_seed: int) -> void:
+	if bool(chunk.get_meta("detail_loaded", false)):
+		return
+	var detail := Node3D.new()
+	detail.name = "Detail"
+	chunk.add_child(detail)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = chunk_seed
+	var decoration_data := _make_decoration_transforms(rng, coord)
+	var fingerprint_parts := PackedStringArray()
+	var decoration_instances := 0
+	var multimesh_groups := 0
+	for group_name in ["grass", "flowers", "stones", "trees", "trunks", "crowns"]:
+		var transforms: Array[Transform3D] = decoration_data[group_name]
+		if transforms.is_empty():
+			continue
+		_add_multimesh(detail, group_name, transforms)
+		decoration_instances += transforms.size()
+		multimesh_groups += 1
+		for transform in transforms:
+			fingerprint_parts.append("%s:%d:%d:%d" % [
+				group_name.left(1),
+				roundi(transform.origin.x * 100.0),
+				roundi(transform.origin.y * 100.0),
+				roundi(transform.origin.z * 100.0),
+			])
+
+	chunk.set_meta("decoration_instances", decoration_instances)
+	chunk.set_meta("multimesh_groups", multimesh_groups)
+	chunk.set_meta("fingerprint", ",".join(fingerprint_parts))
+	chunk.set_meta("detail_loaded", true)
+	chunk_detail_loaded.emit(coord)
+
+
+func _remove_chunk_detail(coord: Vector2i, chunk: Node3D) -> void:
+	if not bool(chunk.get_meta("detail_loaded", false)):
+		return
+	var detail := chunk.get_node_or_null("Detail")
+	if is_instance_valid(detail):
+		chunk.remove_child(detail)
+		detail.queue_free()
+	chunk.set_meta("decoration_instances", 0)
+	chunk.set_meta("multimesh_groups", 0)
+	chunk.set_meta("fingerprint", "")
+	chunk.set_meta("detail_loaded", false)
+	chunk_detail_unloaded.emit(coord)
+
+
+func _reconcile_chunk_details() -> void:
+	for coord_variant in _active_chunks.keys():
+		var coord: Vector2i = coord_variant
+		var chunk: Node3D = _active_chunks[coord]
+		if _should_have_detail(coord):
+			_add_chunk_detail(coord, chunk, int(chunk.get_meta("chunk_seed", _seed_for_chunk(coord))))
+		else:
+			_remove_chunk_detail(coord, chunk)
+
+
+func _should_have_detail(coord: Vector2i) -> bool:
+	if view_radius_chunks <= 0:
+		return true
+	var offset := coord - _center_chunk
+	return absi(offset.x) + absi(offset.y) <= detail_radius_chunks
+
+
+func _unload_chunk(coord: Vector2i) -> void:
+	if not _active_chunks.has(coord):
+		return
+	var chunk: Node3D = _active_chunks[coord]
+	_remove_chunk_detail(coord, chunk)
+	_active_chunks.erase(coord)
+	if is_instance_valid(chunk):
+		chunk.queue_free()
+	chunk_unloaded.emit(coord)
+
+
+func _add_ground(chunk: Node3D, chunk_seed: int) -> void:
+	var terrain_data: Dictionary = _terrain.build_chunk(chunk.get_meta("chunk_coord"))
+	var terrain_mesh: ArrayMesh = terrain_data.mesh
+	var body := StaticBody3D.new()
+	body.name = "Ground"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	chunk.add_child(body)
+
+	var visual := MeshInstance3D.new()
+	visual.name = "GroundVisual"
+	visual.mesh = terrain_mesh
+	visual.material_override = _shared_ground_materials[chunk_seed % _shared_ground_materials.size()]
+	body.add_child(visual)
+
+	var collision := CollisionShape3D.new()
+	collision.name = "GroundCollision"
+	collision.shape = terrain_mesh.create_trimesh_shape()
+	body.add_child(collision)
+	chunk.set_meta("terrain_vertices", int(terrain_data.vertices))
+	chunk.set_meta("terrain_triangles", int(terrain_data.triangles))
+	chunk.set_meta("terrain_min_height", float(terrain_data.min_height))
+	chunk.set_meta("terrain_max_height", float(terrain_data.max_height))
+	chunk.set_meta("terrain_fingerprint", str(terrain_data.fingerprint))
+
+
+func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) -> Dictionary:
+	var grass: Array[Transform3D] = []
+	var flowers: Array[Transform3D] = []
+	var stones: Array[Transform3D] = []
+	var trees: Array[Transform3D] = []
+	var trunks: Array[Transform3D] = []
+	var crowns: Array[Transform3D] = []
+	var tree_count := clampi(decorations_per_chunk / 20, 1, 2)
+	var stone_count := clampi(decorations_per_chunk / 8, 2, 6)
+	var flower_count := clampi(decorations_per_chunk / 10, 1, 4)
+	var grass_count := maxi(4, decorations_per_chunk - tree_count - stone_count - flower_count)
+
+	for _index in range(grass_count):
+		var position := _random_local_position(rng, coord, 0.22)
+		if _is_decoration_excluded(position, coord):
+			continue
+		var scale := rng.randf_range(0.72, 1.18)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(scale, rng.randf_range(0.7, 1.3), scale))
+		grass.append(Transform3D(basis, position))
+	for _index in range(flower_count):
+		var position := _random_local_position(rng, coord, 0.24)
+		if not _is_decoration_excluded(position, coord):
+			flowers.append(Transform3D(Basis.IDENTITY, position))
+	for _index in range(stone_count):
+		var position := _random_local_position(rng, coord, 0.18)
+		if _is_decoration_excluded(position, coord):
+			continue
+		var scale := rng.randf_range(0.55, 1.0)
+		stones.append(Transform3D(Basis.IDENTITY.scaled(Vector3(scale, rng.randf_range(0.5, 0.85), scale)), position))
+	for _index in range(tree_count):
+		var uses_custom_tree := _shared_meshes.has("trees")
+		var position := _random_local_position(rng, coord, 0.02 if uses_custom_tree else 0.8)
+		if _is_decoration_excluded(position, coord):
+			continue
+		var tree_scale := rng.randf_range(tree_scale_min, tree_scale_max)
+		var tree_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * tree_scale)
+		if uses_custom_tree:
+			trees.append(Transform3D(tree_basis, position))
+		else:
+			trunks.append(Transform3D(tree_basis, position))
+			crowns.append(Transform3D(tree_basis, position + Vector3(0.0, 2.05 * tree_scale, 0.0)))
+	return {
+		"grass": grass,
+		"flowers": flowers,
+		"stones": stones,
+		"trees": trees,
+		"trunks": trunks,
+		"crowns": crowns,
+	}
+
+
+func _random_local_position(rng: RandomNumberGenerator, coord: Vector2i, height: float) -> Vector3:
+	var margin := 1.0
+	var position := Vector3(
+		rng.randf_range(margin, chunk_size - margin),
+		0.0,
+		rng.randf_range(margin, chunk_size - margin)
+	)
+	# Startowa przestrzen wokol (0, 0) pozostaje czytelna dla gracza i NPC.
+	var chunk_origin := Vector2(coord.x * chunk_size, coord.y * chunk_size)
+	var global_position_2d := chunk_origin + Vector2(position.x, position.z)
+	if global_position_2d.length() < 3.25:
+		var outward := global_position_2d.normalized() if not global_position_2d.is_zero_approx() else Vector2.RIGHT
+		global_position_2d = outward * 4.25
+		position.x = clampf(global_position_2d.x - chunk_origin.x, margin, chunk_size - margin)
+		position.z = clampf(global_position_2d.y - chunk_origin.y, margin, chunk_size - margin)
+	position.y = get_terrain_height_at_world(Vector3(
+		chunk_origin.x + position.x,
+		0.0,
+		chunk_origin.y + position.z
+	)) + height
+	return position
+
+
+func _is_decoration_excluded(local_position: Vector3, coord: Vector2i) -> bool:
+	var world_point := Vector2(
+		coord.x * chunk_size + local_position.x,
+		coord.y * chunk_size + local_position.z
+	)
+	for exclusion in decoration_exclusion_rects:
+		if exclusion.has_point(world_point):
+			return true
+	return false
+
+
+func _add_multimesh(chunk: Node3D, group_name: String, transforms: Array[Transform3D]) -> void:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = _shared_meshes[group_name]
+	multimesh.instance_count = transforms.size()
+	for index in range(transforms.size()):
+		multimesh.set_instance_transform(index, transforms[index])
+	var instance := MultiMeshInstance3D.new()
+	instance.name = group_name.capitalize()
+	instance.multimesh = multimesh
+	chunk.add_child(instance)
+
+
+func _create_shared_resources() -> void:
+	_shared_meshes.clear()
+	_shared_ground_materials.clear()
+	_shared_meshes["grass"] = _make_box_mesh(Vector3(0.11, 0.42, 0.11), Color("#4ea957"))
+	_shared_meshes["flowers"] = _make_box_mesh(Vector3(0.17, 0.17, 0.17), Color("#ffe27a"))
+	_shared_meshes["stones"] = _make_box_mesh(Vector3(0.68, 0.52, 0.62), Color("#89968e"))
+	_shared_meshes["trunks"] = _make_box_mesh(Vector3(0.66, 1.8, 0.66), Color("#765239"))
+	_shared_meshes["crowns"] = _make_box_mesh(Vector3(2.35, 1.8, 2.35), Color("#398b4d"))
+	var database: Node = null
+	var main_loop := Engine.get_main_loop()
+	if main_loop is SceneTree:
+		database = main_loop.root.get_node_or_null("KostkaDB")
+	var tree_asset: Dictionary = database.get_model_asset(tree_model_ref) if is_instance_valid(database) else {}
+	if not tree_asset.is_empty():
+		var tree_mesh: ArrayMesh = database.build_voxel_mesh(tree_asset)
+		if tree_mesh.get_surface_count() > 0:
+			_shared_meshes["trees"] = tree_mesh
+	for color in [Color("#69bd5b"), Color("#65b657"), Color("#70c260")]:
+		_shared_ground_materials.append(_make_material(color))
+
+
+func _make_box_mesh(size: Vector3, color: Color) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = _make_material(color)
+	return mesh
+
+
+func _make_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.95
+	return material
+
+
+func _seed_for_chunk(coord: Vector2i) -> int:
+	var mixed := world_seed & 0x7fffffff
+	mixed = (mixed * 1103515245 + 12345) & 0x7fffffff
+	mixed = (mixed + coord.x * 73856093 + coord.y * 19349663) & 0x7fffffff
+	mixed = (mixed ^ ((coord.x * coord.y + 31) * 83492791)) & 0x7fffffff
+	return maxi(1, mixed)
+
+
+func _coord_key(coord: Vector2i) -> String:
+	return "%d,%d" % [coord.x, coord.y]
+
+
+func _emit_stats_if_changed() -> void:
+	var stats := get_stats()
+	var fingerprint := "%d:%d:%d:%d:%d" % [
+		stats.active_chunks,
+		stats.pending_chunks,
+		stats.decoration_instances,
+		stats.multimesh_groups,
+		stats.generation_serial,
+	]
+	if fingerprint == _last_stats_fingerprint:
+		return
+	_last_stats_fingerprint = fingerprint
+	stats_changed.emit(stats)

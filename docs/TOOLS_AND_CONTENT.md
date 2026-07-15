@@ -74,6 +74,21 @@ Plik: `tools/model-editor/index.html`.
 
 Godot używa osi Y jako góry, więc eksport odpowiada oczekiwanej orientacji.
 
+### Profile rozdzielczości
+
+Modeler rozdziela liczbę pól od fizycznego rozmiaru voxela:
+
+| Profil | Przestrzeń robocza | `voxel_scale` | Zastosowanie |
+|---|---:|---:|---|
+| Mały asset | 16×16×32 | 0.10 | broń, mikstury, materiały i małe obiekty |
+| Postać | 24×24×48 | 0.06 | prostsze NPC i prototypy |
+| Postać HD | 32×32×64 | 0.04 | ciała, twarze, fryzury i bohater gracza |
+| Środowisko | 48×48×96 | 0.05 | drzewa, skały, chmury i typowe obiekty świata |
+| Środowisko HD | 64×64×128 | 0.05 | ważniejsze budynki i większe elementy terenu |
+| Eksperymentalny | 96×96×192 | 0.04 | testy bardzo szczegółowych modeli; możliwe spowolnienie |
+
+Można też wybrać własną siatkę do 96×96 i wysokość do 192. Zmniejszenie przestrzeni wymaga potwierdzenia, jeśli usunęłoby voxele. Zmiana profilu, wymiarów i skali wchodzi do undo/redo oraz autozapisu. Dla sprzętu docelowego domyślnym limitem produkcyjnym pozostaje 48×48×96; większe profile należy mierzyć wskaźnikiem budżetu i później w Godot.
+
 ### Narzędzia
 
 - Dodaj — ustawia voxel w pustej lub zajętej komórce i nadaje aktywny kolor.
@@ -86,14 +101,14 @@ Godot używa osi Y jako góry, więc eksport odpowiada oczekiwanej orientacji.
 
 Symetria X i Z powiela operację. Przy modelu postaci najczęściej używaj jednej osi symetrii, a asymetryczne szczegóły dodawaj po jej wyłączeniu.
 
-### Malowanie bezpośrednio w 3D
+### Zastępowanie koloru bezpośrednio w 3D
 
-W podglądzie 3D włącz **Malowanie 3D** i wybierz zakres:
+Wybierz kolor z palety, a następnie w podglądzie 3D włącz **🎨 Zastąp w 3D**. Obok przełącznika zawsze widać kolor, który zostanie użyty. Wybranie narzędzia **Maluj** albo skrótu `4` również automatycznie włącza ten tryb. Następnie wybierz zakres:
 
-- **Jedna kostka** — zmienia kolor jednego wskazanego voxela;
+- **Jedna kostka (box)** — zmienia kolor jednego wskazanego voxela i podaje jego współrzędne `X/Y/Z`;
 - **Cała połączona ścianka** — zmienia kolor wszystkich połączonych voxeli tworzących odsłoniętą powierzchnię o tym samym kierunku.
 
-Kliknięcie maluje wybranym kolorem. Przeciągnięcie obraca widok, `Shift` + przeciągnięcie przesuwa, a kółko przybliża. Ukryte i zablokowane warstwy nie są malowane.
+Najechanie podświetla docelową kostkę wybranym kolorem i pokazuje jej współrzędne przed zmianą. Kliknięcie zastępuje wyłącznie kolor istniejących voxeli — nie dodaje kostek ani warstw. Przeciągnięcie nadal obraca widok, `Shift` + przeciągnięcie przesuwa, a kółko przybliża. Każde kliknięcie jest jednym krokiem `Ctrl+Z`. Ukryte i zablokowane warstwy nie są malowane; przy blokadzie pojawia się czytelny komunikat.
 
 Kółko myszy nad siatką 2D, przyciski **Wyżej/Niżej** oraz klawisze PageUp/PageDown przeskakują wyłącznie między istniejącymi warstwami — pomijają puste wysokości i nigdy nie tworzą nowej warstwy. Suwak wysokości nadal pozwala wybrać pustą wysokość jako **podgląd**; pojawi się ona na liście zapisanych warstw dopiero po narysowaniu pierwszego voxela.
 
@@ -110,19 +125,35 @@ Dla linii, prostokątów i kwadratów przeciągnij od punktu początkowego do ko
 
 ### Warstwy i podgląd 3D
 
-Każdy poziom Y może mieć własną nazwę, widoczność i blokadę edycji. Warstwy można tworzyć, duplikować i usuwać. Ukryte warstwy nie pojawiają się w podglądzie, a zablokowanych nie można przypadkowo przemalować.
+Każdy poziom Y może mieć własną nazwę, grupę, widoczność i blokadę edycji. Warstwy można tworzyć, duplikować, grupować, izolować, obracać o 90°, przesuwać w poziomie, wyciągać w pionie i usuwać. Ukryte warstwy nie pojawiają się w podglądzie, a zablokowanych nie można przypadkowo przemalować. Operacje warstw są pojedynczymi krokami undo/redo.
 
 Podgląd obsługuje orbitę kamery w dwóch osiach, zoom, przesuwanie z klawiszem `Shift`, cztery gotowe rzuty, siatkę podłoża, osie XYZ i opcjonalnie mocniejsze krawędzie voxeli. Aktywna warstwa jest zaznaczona jasnym obrysem.
 
+Rzut **Przód** pokazuje powierzchnię skierowaną ku `-Z`, czyli standardowy kierunek forward Godota. Domyślna izometria również eksponuje twarz, aby od razu było widać oczy, usta i linię włosów.
+
 ### Presety
 
-Presety są testami funkcji, nie assetami produkcyjnymi. Można je nadpisać i zapisać jako nowy projekt.
+**Postać chibi HD** jest przyjaznym modelem referencyjnym: używa 32×32×64, skali `0.04`, dużej kwadratowej głowy, krótkich nóg i miękkich naramienników. Duże oczy mają źrenice oraz jasne refleksy, usta tworzą mały uśmiech, a policzki mają subtelny rumieniec. Twarz, warstwowa fryzura, strój, pas, dłonie i buty mają osobne kolory oraz czytelne powierzchnie do przemalowania. Pozostaje bazą do przeróbki, a nie finalnym assetem konkretnej rasy.
+
+**Purrianin HD** tworzy pierwszy szkic autorskiej kociej rasy: uszy, segmentowy ogon, granatowe futro, szalik i świetliste oczy. Oczy leżą na tej samej płaszczyźnie co przód głowy. Preset ustawia rasę `purrianie`, kategorię postaci i kompletny model referencyjny.
+
+**Drzewo**, **Skała** i **Chmura** ustawiają profil środowiska, poprawną kategorię oraz gotową bazę do przemalowania. Generator brył dodaje pudełko, pustą skrzynię, kulę, elipsoidę, walec albo stożek do aktualnego modelu.
 
 ### Format JSON modelu
 
-Modeler zapisuje metadane `id`, `name` i `category`. Dla broni, pancerza, mikstury, materiału, narzędzia i zwykłego przedmiotu przycisk publikowania osadza model w projekcie, tworzy odwołanie `cubeforge://models/<id>` i automatycznie tworzy albo aktualizuje wpis w `data.items`.
+Modeler zapisuje metadane `id`, `name`, `category`, wymiary przestrzeni oraz `voxel_scale`. Dla broni, pancerza, mikstury, materiału, narzędzia i zwykłego przedmiotu przycisk publikowania osadza model w projekcie, tworzy odwołanie `cubeforge://models/<id>` i automatycznie tworzy albo aktualizuje wpis w `data.items`.
 
 Kategoria **Postać / element wyglądu** nie tworzy przedmiotu. Pokazuje dodatkowe pola: rasa, element (`body`, `face`, `hair`, `complete`), wariant male/female, body type 1/2 i numer wariantu 1–20. Model trafia do `assets.models`, a odpowiadający mu slot w `assets.character_parts` otrzymuje referencję. Gotowy zestaw składa się i zapisuje w **Generatorze postaci**.
+
+Kategorie środowiska (`tree`, `rock`, `cloud`, `plant`, `building`, `terrain`, `effect`) również nie tworzą przedmiotu. Publikują model wraz z miniaturą WebP do `assets.models`, skąd pojawia się on w Asset Studio.
+
+## Asset Studio, powiązania i import
+
+**Asset Studio** jest wspólną biblioteką opublikowanych modeli. Karty można filtrować po kategorii i nazwie; każda pokazuje miniaturę, liczbę voxeli i liczbę rekordów używających assetu. Przycisk **Edytuj w Modelerze** ładuje pełny model do autozapisu Modelera.
+
+Formularze danych pokazują sekcję powiązań wychodzących i przychodzących. Zmiana ID aktualizuje zarówno pojedyncze pola `ref:`, jak i listy `refs:`. Przed usunięciem używanego rekordu pojawia się lista zależności i ostrzeżenie.
+
+Import ma cztery tryby: zastąpienie projektu, import tylko modeli, scalenie z zachowaniem bieżących konfliktów oraz scalenie z nadpisaniem konfliktów. Przed zastosowaniem program pokazuje liczby rekordów, modeli i konfliktów. Historia przechowuje maksymalnie trzy lokalne migawki pełnego projektu; przed dużą zmianą warto utworzyć ręczny punkt przywracania.
 
 Każdy voxel ma:
 
@@ -163,12 +194,20 @@ MTL powinien leżeć obok odpowiadającego OBJ.
 2. Zbuduj ciało w modelerze i opublikuj je jako **Postać → Ciało**.
 3. Zbuduj twarz, wybierz numer 1–20 i opublikuj ją do tego slotu.
 4. Zbuduj fryzurę, wybierz numer 1–20 i opublikuj ją do tego slotu.
-5. Zachowaj wspólną skalę, osie i pivot dla wszystkich części.
+5. Dla wszystkich części wybierz **Postać HD**, zachowaj skalę `0.04`, osie i wspólny pivot.
 6. Otwórz Generator postaci i wybierz ciało, twarz oraz fryzurę.
 7. Kliknij **Zapisz jako postać**, aby utworzyć rekord `character_looks`.
 8. Eksportuj projekt do Godota.
 9. Użyj `create_character_look_model()` do złożenia meshy.
 10. Dopiero po potwierdzeniu pipeline jednej postaci przygotuj pozostałe 20 wariantów.
+
+### Pipeline widocznej zbroi — plan
+
+1. Bazowe ciało modeluj bez hełmu i pancerza klasowego.
+2. Dla hełmu, torsu, rękawic i butów użyj tej samej siatki 32×32×64, skali `0.04` i pivotu.
+3. Publikuj zbroję jako przedmiot z odpowiednim slotem.
+4. Runtime Godota będzie włączał model przedmiotu nad ciałem i ukrywał poprzedni model tego slotu.
+5. Przed produkcją wielu zestawów sprawdź przenikanie części na jednym kompletnym zestawie Purrianina.
 
 ## Pipeline stworzenia
 

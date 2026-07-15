@@ -30,7 +30,9 @@ Koszt kolejnego punktu rośnie łagodnie:
 required_xp = xp_per_level × (1 + current_points × 0.02)
 ```
 
-Biegłość daje niewielkie bonusy do obrażeń i celności. Większość mocy nadal powinna pochodzić z poziomu postaci, klasy i przedmiotu. Zmiana rodzaju broni ma być odczuwalna, ale nie może uczynić nowej broni bezużyteczną przez wiele godzin.
+Biegłość daje niewielkie bonusy do obrażeń i celności. W runtime 0.23 bonus obrażeń działa dla ataku podstawowego oraz zdolności: miecze otrzymują 0,05% za punkt, a kostury 0,04%, do limitu 300 punktów. Odpowiada to maksymalnie +15% i +12%. Bonus celności jest na razie metadanym i nie uruchamia losowego pudła.
+
+Większość mocy nadal powinna pochodzić z poziomu postaci, klasy i przedmiotu. Zmiana rodzaju broni ma być odczuwalna, ale nie może uczynić nowej broni bezużyteczną przez wiele godzin. HUD oraz ekran wyposażenia pokazują punkty, XP biegłości i aktywny procent obrażeń.
 
 ## Profesje dostępne dla wszystkich
 

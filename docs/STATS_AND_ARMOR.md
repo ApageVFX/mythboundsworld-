@@ -72,3 +72,26 @@ Jeżeli klasa może założyć przedmiot, wszystkie jego statystyki działają. 
 7. Traity, pasywki, buffy i efekty czasowe.
 
 Ta kolejność powinna być wspólna dla interfejsu, walki i zapisu postaci.
+
+## Porównanie w ekranie wyposażenia
+
+Ekran 0.22 pokazuje dwa świadomie rozdzielone poziomy informacji:
+
+- porównanie kandydata — bezpośrednia różnica pól przedmiotu względem przedmiotu w aktywnym slocie, z kolorem dodatnim, ujemnym lub neutralnym;
+- statystyki aktywne — aktualny snapshot runtime po uwzględnieniu rasy, klasy, poziomu i całego założonego zestawu.
+
+Porównanie nie symuluje pełnych wartości po założeniu kandydata. Na przykład +1 Agility jest pokazane wprost, podczas gdy wynikająca z niego zmiana ruchu i `class_power` pojawi się w panelu runtime dopiero po założeniu. Ta granica zapobiega prezentowaniu przybliżenia jako dokładnego wyniku.
+
+Equip i unequip nie mogą przeliczać liczb w UI własnym wzorem. Po zmianie `GameState` emituje sygnał, Player ponownie używa `KostkaDB.calculate_class_stats()`, a menu odczytuje świeży snapshot.
+
+## Biegłość broni 0.23
+
+Biegłość jest osobnym mnożnikiem nakładanym na końcowe bazowe obrażenia broni przed mnożnikiem zdolności:
+
+```text
+mastery_damage_multiplier = 1 + points × damage_per_point / 100
+```
+
+Miecze używają 0,05% za punkt, a kostury 0,04%. Przy limicie 300 oznacza to odpowiednio +15% i +12%. Ten sam mnożnik jest stosowany do ataku podstawowego i damage przekazanego do kontrolera zdolności. `effective_damage` w snapshotcie oraz HUD-zie uwzględnia biegłość; surowe `damage` pozostaje wynikiem rasy, klasy i wyposażenia.
+
+`allowed_classes` jest sprawdzane przed statystykami i `allowed_armor`. Nieprawidłowa broń nie może wpłynąć na postać nawet wtedy, gdy pojawi się w uszkodzonym zapisie.

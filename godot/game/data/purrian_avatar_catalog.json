@@ -1,0 +1,28 @@
+{
+  "schema": "cubeforge.purrian-avatar-catalog.v1",
+  "race_id": "purrianie",
+  "body_types": [
+    { "id": 1, "name": "Zwarty", "description": "Kompaktowa, klasyczna sylwetka voxel RPG." },
+    { "id": 2, "name": "Smukły", "description": "Nieco wyższa i lżejsza sylwetka." }
+  ],
+  "faces": [
+    "Spokojna", "Ciekawska", "Pogodna", "Nieśmiała", "Wesoła",
+    "Skupiona", "Czujna", "Łagodna", "Zamyślona", "Ufna",
+    "Rumiana", "Marzycielska", "Życzliwa", "Odważna", "Figlarna",
+    "Rumiana spokojna", "Rumiana czujna", "Rumiana łagodna", "Rumiana zamyślona", "Rumiana wesoła"
+  ],
+  "hairstyles": [
+    "Dwa kosmyki", "Trzy kosmyki", "Cztery kosmyki", "Pięć kosmyków", "Sześć kosmyków",
+    "Krótka grzywka", "Równa grzywka", "Lekka grzywka", "Warstwowa grzywka", "Pełna grzywka",
+    "Niski grzebień", "Krótki grzebień", "Leśny grzebień", "Wędrowny grzebień", "Długi grzebień",
+    "Boczne kosmyki", "Krótka kitka", "Warstwowa kitka", "Długa kitka", "Pełna kitka"
+  ],
+  "palettes": [
+    { "id": "ocean", "name": "Oceaniczny", "fur": "#294f5b", "fur_light": "#376b72", "eyes": "#f5d86e", "scarf": "#a94752", "armor": "#487080" },
+    { "id": "moon", "name": "Księżycowy", "fur": "#52586b", "fur_light": "#747b91", "eyes": "#b9f4dc", "scarf": "#72536f", "armor": "#687a91" },
+    { "id": "forest", "name": "Leśny", "fur": "#354f46", "fur_light": "#557469", "eyes": "#f0cc64", "scarf": "#934b3c", "armor": "#4d7066" },
+    { "id": "ember", "name": "Żar", "fur": "#553d3b", "fur_light": "#76534b", "eyes": "#f5df83", "scarf": "#a73f3f", "armor": "#735d58" },
+    { "id": "snow", "name": "Śnieżny", "fur": "#697783", "fur_light": "#91a0a8", "eyes": "#ffe582", "scarf": "#9a495c", "armor": "#607b8a" }
+  ],
+  "equipment_slots": ["chest", "sword", "shield"]
+}
