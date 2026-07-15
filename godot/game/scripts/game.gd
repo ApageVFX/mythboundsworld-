@@ -40,6 +40,7 @@ const Text = preload("res://scripts/localization/game_text.gd")
 const PlaygroundActionsScript = preload("res://scripts/debug/playground_actions.gd")
 const RestControllerScript = preload("res://scripts/camping/rest_controller.gd")
 const MenuManagerScript = preload("res://scripts/ui/menu_manager.gd")
+const ServiceContractBuilder = preload("res://scripts/npcs/service_contract_builder.gd")
 const CoopSessionScript = preload("res://scripts/network/coop_session.gd")
 const CoopLobbyScript = preload("res://scripts/network/coop_lobby.gd")
 
@@ -82,6 +83,7 @@ var _atmosphere_snapshot: Dictionary = {}
 var _atmosphere_dungeon_blend := 0.0
 var playground_panel: CanvasLayer
 var _playground_actions: RefCounted
+var _world_epoch := 0
 var menus: RefCounted
 var _is_playground_build := false
 var _is_test_build := false
@@ -220,37 +222,42 @@ func _process(_delta: float) -> void:
 		_sync_runtime_state(false)
 		GameState.save_game(player.global_position)
 	if Input.is_action_just_pressed("quick_load") and not is_remote_client_world_locked():
-		if _resting:
-			_end_rest("", false)
-		if GameState.load_game() and is_instance_valid(player):
-			if player.has_method("reconfigure_class"):
-				player.reconfigure_class()
-			_refresh_enemy_scaling()
-			player.global_position = GameState.player_position
-			player.respawn(GameState.player_position)
-			quest_manager.import_state(GameState.quest_state)
-			_reconcile_current_quest_from_state()
-			profession_system.import_state(GameState.profession_state)
-			_import_gathering_state()
-			if is_instance_valid(streamed_loose_resources):
-				streamed_loose_resources.import_state(GameState.world_state.get("loose_resources", {}))
-			if is_instance_valid(streamed_world_resources):
-				streamed_world_resources.import_state(GameState.world_state.get("regional_resources", {}))
-			if is_instance_valid(world_clock):
-				world_clock.import_data(GameState.world_state.get("world_time", {}))
-			if is_instance_valid(camp_placement_system):
-				camp_placement_system.import_state(GameState.world_state.get("placed_camps", {}))
-			if is_instance_valid(rest_encounter_system):
-				rest_encounter_system.import_state(GameState.world_state.get("rest_encounters", {}))
-			_sync_profession_state(false)
-			if is_instance_valid(crafting_menu):
-				crafting_menu.bind(profession_system, GameState.inventory)
-			_update_quest_marker()
-			if is_instance_valid(chunk_world):
-				chunk_world.update_streaming(player.global_position, true)
-			_reconcile_dungeon_from_state(true)
+		_load_full_state()
 	if is_instance_valid(player) and player.global_position.y < -6.0:
 		player.respawn(spawn_point)
+
+
+func _load_full_state() -> void:
+	_world_epoch += 1
+	if _resting:
+		_end_rest("", false)
+	if GameState.load_game() and is_instance_valid(player):
+		if player.has_method("reconfigure_class"):
+			player.reconfigure_class()
+		_refresh_enemy_scaling()
+		player.global_position = GameState.player_position
+		player.respawn(GameState.player_position)
+		quest_manager.import_state(GameState.quest_state)
+		_reconcile_current_quest_from_state()
+		profession_system.import_state(GameState.profession_state)
+		_import_gathering_state()
+		if is_instance_valid(streamed_loose_resources):
+			streamed_loose_resources.import_state(GameState.world_state.get("loose_resources", {}))
+		if is_instance_valid(streamed_world_resources):
+			streamed_world_resources.import_state(GameState.world_state.get("regional_resources", {}))
+		if is_instance_valid(world_clock):
+			world_clock.import_data(GameState.world_state.get("world_time", {}))
+		if is_instance_valid(camp_placement_system):
+			camp_placement_system.import_state(GameState.world_state.get("placed_camps", {}))
+		if is_instance_valid(rest_encounter_system):
+			rest_encounter_system.import_state(GameState.world_state.get("rest_encounters", {}))
+		_sync_profession_state(false)
+		if is_instance_valid(crafting_menu):
+			crafting_menu.bind(profession_system, GameState.inventory)
+		_update_quest_marker()
+		if is_instance_valid(chunk_world):
+			chunk_world.update_streaming(player.global_position, true)
+		_reconcile_dungeon_from_state(true)
 
 
 func _refresh_enemy_scaling() -> void:
@@ -489,92 +496,11 @@ func _interact_with_quest_npc(npc_id: String, continue_service_on_progress: bool
 
 
 func _build_service_contract(provider: Area3D) -> Dictionary:
-	var summary: Dictionary = provider.get_summary()
-	var record: Dictionary = provider.get_meta("settlement_record", {})
-	var role_id := str(summary.get("role_id", "general_merchant"))
-	var service_ids: Array[String] = []
-	var offers: Array[Dictionary] = []
-	match role_id:
-		"trainer":
-			service_ids.append(VillageServiceSystemScript.SPECIALIZATION_RETRAINING)
-			var class_specializations: Array = GameState.CLASS_SPECIALIZATIONS.get(GameState.player_class, [])
-			for specialization_id_value in class_specializations:
-				var specialization_id := str(specialization_id_value)
-				offers.append({
-					"id": "retrain_%s" % specialization_id,
-					"service_id": VillageServiceSystemScript.SPECIALIZATION_RETRAINING,
-					"name": "Retrain: %s" % _specialization_display_name(specialization_id),
-					"class_id": GameState.player_class,
-					"specialization_id": specialization_id,
-					"price": maxi(0, int(record.get("respec_cost", 10))),
-				})
-		"recipe_merchant":
-			service_ids.append(VillageServiceSystemScript.RECIPE_MERCHANT)
-			for recipe_id in _csv_ids(record.get("offer_recipes", "")):
-				var profession_id := _profession_for_recipe(recipe_id)
-				if profession_id.is_empty():
-					continue
-				var recipe: Dictionary = (profession_system.get_definition(profession_id).get("recipes", {}) as Dictionary).get(recipe_id, {})
-				offers.append({
-					"id": "learn_%s" % recipe_id,
-					"service_id": VillageServiceSystemScript.RECIPE_MERCHANT,
-					"name": "Learn: %s" % str(recipe.get("name", recipe_id.replace("_", " ").capitalize())),
-					"profession_id": profession_id,
-					"recipe_id": recipe_id,
-					"price": maxi(0, int(recipe.get("vendor_price", 10))),
-				})
-		"blacksmith":
-			service_ids.append(VillageServiceSystemScript.BLACKSMITH_LINK)
-		"general_merchant":
-			service_ids.append(VillageServiceSystemScript.GENERAL_MERCHANT)
-			var multiplier := maxf(0.1, float(record.get("price_multiplier", 1.0)))
-			for item_id in _csv_ids(record.get("offer_items", "")):
-				var item: Dictionary = KostkaDB.get_entry("items", item_id)
-				if item.is_empty():
-					continue
-				offers.append({
-					"id": "buy_%s" % item_id,
-					"service_id": VillageServiceSystemScript.GENERAL_MERCHANT,
-					"name": "Buy: %s" % str(item.get("name", item_id.replace("_", " ").capitalize())),
-					"item_id": item_id,
-					"count": 1,
-					"price": maxi(1, roundi(float(item.get("value", 1)) * multiplier)),
-				})
-	return {
-		"stable_id": str(summary.get("stable_id", "")),
-		"role_id": role_id,
-		"display_name": str(summary.get("display_name", "Village Service")),
-		"linked_station_id": str(summary.get("linked_station_id", "")),
-		"enabled": true,
-		"service_ids": service_ids,
-		"offers": offers,
-	}
-
-
-func _profession_for_recipe(recipe_id: String) -> String:
-	for profession_id in profession_system.get_profession_ids():
-		var recipes: Dictionary = profession_system.get_definition(profession_id).get("recipes", {})
-		if recipes.has(recipe_id):
-			return str(profession_id)
-	return ""
-
-
-func _csv_ids(value: Variant) -> Array[String]:
-	var result: Array[String] = []
-	for part in str(value).replace("\n", ",").split(",", false):
-		var clean := part.strip_edges()
-		if not clean.is_empty() and clean not in result:
-			result.append(clean)
-	return result
+	return ServiceContractBuilder.build(provider, profession_system)
 
 
 func _specialization_display_name(specialization_id: String) -> String:
-	match specialization_id:
-		"warrior_guardian": return "Guardian"
-		"warrior_blademaster": return "Blademaster"
-		"shaman_spirit_caller": return "Spirit Caller"
-		"shaman_storm_weaver": return "Storm Weaver"
-	return specialization_id.replace("_", " ").capitalize()
+	return ServiceContractBuilder.specialization_display_name(specialization_id)
 
 
 func _spawn_player() -> void:
@@ -878,8 +804,11 @@ func _begin_gathering(actor: Node3D, resource: Node3D) -> bool:
 		return true
 	_active_harvest = resource
 	GameState.message_requested.emit("Gathering: %s (%.1f s)" % [str(resource.display_name), float(resource.harvest_time)])
-	var timer := get_tree().create_timer(float(resource.harvest_time))
-	timer.timeout.connect(func(): _complete_gathering(actor, resource))
+	var timer := get_tree().create_timer(float(resource.harvest_time), false)
+	var epoch := _world_epoch
+	timer.timeout.connect(func():
+		if epoch == _world_epoch:
+			_complete_gathering(actor, resource))
 	return true
 
 
@@ -1636,13 +1565,19 @@ func _update_quest_marker() -> void:
 func _on_slime_defeated(position: Vector3, loot_table: String, xp_reward: int) -> void:
 	_handle_enemy_defeated("lesny_slime", position, loot_table, xp_reward, [{"item_id": "galaz", "count": 1}])
 	var timer := get_tree().create_timer(6.0)
-	timer.timeout.connect(func(): _spawn_slime(_slime_spawns[randi() % _slime_spawns.size()]))
+	var epoch := _world_epoch
+	timer.timeout.connect(func():
+		if epoch == _world_epoch:
+			_spawn_slime(_slime_spawns[randi() % _slime_spawns.size()]))
 
 
 func _on_beetle_defeated(position: Vector3, loot_table: String, xp_reward: int) -> void:
 	_handle_enemy_defeated("kamienny_zuk", position, loot_table, xp_reward, [{"item_id": "ruda_zlota", "count": 1}])
 	var timer := get_tree().create_timer(9.0)
-	timer.timeout.connect(func(): _spawn_stone_beetle(_beetle_spawns[randi() % _beetle_spawns.size()]))
+	var epoch := _world_epoch
+	timer.timeout.connect(func():
+		if epoch == _world_epoch:
+			_spawn_stone_beetle(_beetle_spawns[randi() % _beetle_spawns.size()]))
 
 
 func _on_rest_slime_defeated(position: Vector3, loot_table: String, xp_reward: int) -> void:
