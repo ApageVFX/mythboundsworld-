@@ -39,6 +39,7 @@ const AncientGuardianScript = preload("res://scripts/ancient_guardian.gd")
 const Text = preload("res://scripts/localization/game_text.gd")
 const PlaygroundActionsScript = preload("res://scripts/debug/playground_actions.gd")
 const RestControllerScript = preload("res://scripts/camping/rest_controller.gd")
+const MenuManagerScript = preload("res://scripts/ui/menu_manager.gd")
 const CoopSessionScript = preload("res://scripts/network/coop_session.gd")
 const CoopLobbyScript = preload("res://scripts/network/coop_lobby.gd")
 
@@ -81,6 +82,7 @@ var _atmosphere_snapshot: Dictionary = {}
 var _atmosphere_dungeon_blend := 0.0
 var playground_panel: CanvasLayer
 var _playground_actions: RefCounted
+var menus: RefCounted
 var _is_playground_build := false
 var _is_test_build := false
 var _playground_invincible := false
@@ -110,6 +112,7 @@ var coop_lobby: CanvasLayer
 
 
 func _ready() -> void:
+	menus = MenuManagerScript.new(self)
 	_configure_build_mode()
 	_build_environment()
 	GameState.initialize(KostkaDB)
@@ -389,7 +392,7 @@ func _nearest_camp_object(actor_position: Vector3) -> Node3D:
 func _interact_camp_object(object: Node3D) -> bool:
 	var camp_type := str(object.get("camp_type"))
 	if camp_type == "campfire":
-		if get_tree().paused or _is_camp_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open():
+		if not menus.can_open():
 			return false
 		crafting_menu.bind(profession_system, GameState.inventory)
 		crafting_menu.open_for_station({
@@ -398,8 +401,7 @@ func _interact_camp_object(object: Node3D) -> bool:
 			"supported_professions": ["blacksmithing"],
 			"recipe_station_ids": ["campfire", "workbench"],
 		})
-		get_tree().paused = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		menus.mark_opened()
 		GameState.message_requested.emit("Opened: Campfire Workbench")
 		return true
 	if camp_type in ["bedroll", "tent"]:
@@ -447,9 +449,7 @@ func _nearest_service_npc(actor_position: Vector3) -> Area3D:
 
 
 func _open_village_service(actor: Node3D, provider: Area3D) -> bool:
-	if get_tree().paused or not _ensure_village_service_menu():
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not _ensure_village_service_menu() or not menus.can_open():
 		return false
 	var interaction: Dictionary = provider.request_interaction(actor.global_position)
 	if not bool(interaction.get("ok", false)):
@@ -460,8 +460,7 @@ func _open_village_service(actor: Node3D, provider: Area3D) -> bool:
 	_active_service_contract = _build_service_contract(provider)
 	if _active_service_contract.is_empty() or not village_service_menu.open_for_provider(_active_service_contract):
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -664,6 +663,7 @@ func _ensure_village_service_menu() -> bool:
 	village_service_menu.name = "VillageServiceMenu"
 	add_child(village_service_menu)
 	village_service_menu.bind(village_service_system, GameState)
+	menus.register("village_service", village_service_menu)
 	village_service_menu.service_action_requested.connect(_on_village_service_action_requested)
 	village_service_menu.forge_requested.connect(_on_village_forge_requested)
 	village_service_menu.closed.connect(_on_village_service_menu_closed)
@@ -833,7 +833,7 @@ func _nearest_crafting_station(actor_position: Vector3) -> Node3D:
 
 
 func _open_crafting_station(actor: Node3D, station: Node3D) -> bool:
-	if get_tree().paused or _is_equipment_menu_open() or _is_class_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not menus.can_open():
 		return false
 	var interaction: Dictionary = station.request_interaction(actor.global_position)
 	if not bool(interaction.get("ok", false)):
@@ -843,8 +843,7 @@ func _open_crafting_station(actor: Node3D, station: Node3D) -> bool:
 	crafting_menu.bind(profession_system, GameState.inventory)
 	crafting_menu.open_for_station(station.get_summary())
 	crafting_menu.process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	GameState.message_requested.emit("Opened: %s" % str(station.display_name))
 	return true
 
@@ -1155,6 +1154,7 @@ func _setup_crafting_menu() -> void:
 	crafting_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(crafting_menu)
 	crafting_menu.bind(profession_system, GameState.inventory)
+	menus.register("crafting", crafting_menu)
 	crafting_menu.craft_requested.connect(_on_craft_requested)
 	crafting_menu.closed.connect(_on_crafting_menu_closed)
 
@@ -1166,6 +1166,7 @@ func _setup_class_menu() -> void:
 	add_child(class_menu)
 	class_menu.layer = 50
 	class_menu.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	menus.register("class", class_menu)
 	class_menu.selection_requested.connect(_on_class_selection_requested)
 	class_menu.closed.connect(_on_class_menu_closed)
 
@@ -1177,6 +1178,7 @@ func _setup_equipment_menu() -> void:
 	equipment_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(equipment_menu)
 	equipment_menu.bind_player(player)
+	menus.register("equipment", equipment_menu)
 	equipment_menu.equip_requested.connect(_on_equipment_equip_requested)
 	equipment_menu.unequip_requested.connect(_on_equipment_unequip_requested)
 	equipment_menu.closed.connect(_on_equipment_menu_closed)
@@ -1189,6 +1191,7 @@ func _setup_adventure_menu() -> void:
 	adventure_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(adventure_menu)
 	adventure_menu.bind(profession_system, player)
+	menus.register("adventure", adventure_menu)
 	adventure_menu.equipment_requested.connect(_on_adventure_equipment_requested)
 	adventure_menu.closed.connect(_on_adventure_menu_closed)
 
@@ -1202,6 +1205,7 @@ func _setup_camping() -> void:
 	camp_menu.name = "CampMenu"
 	add_child(camp_menu)
 	camp_menu.bind(camp_placement_system, GameState.inventory)
+	menus.register("camp", camp_menu)
 	camp_menu.preview_requested.connect(_on_camp_preview_requested)
 	camp_menu.preview_cancel_requested.connect(_on_camp_preview_cancel_requested)
 	camp_menu.placement_requested.connect(_on_camp_placement_requested)
@@ -1240,16 +1244,11 @@ func _camp_definitions_from_database() -> Dictionary:
 
 
 func _open_class_menu() -> bool:
-	if get_tree().paused or not is_instance_valid(class_menu):
-		return false
-	if _is_crafting_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
-		return false
-	if class_menu.has_method("is_open") and class_menu.is_open():
+	if not is_instance_valid(class_menu) or not menus.can_open():
 		return false
 	if not class_menu.open_menu(GameState.player_class, GameState.specialization):
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1272,19 +1271,15 @@ func _on_class_menu_closed() -> void:
 
 
 func _resume_after_class_menu() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _open_equipment_menu() -> bool:
-	if get_tree().paused or not is_instance_valid(equipment_menu):
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not is_instance_valid(equipment_menu) or not menus.can_open():
 		return false
 	if not equipment_menu.open_menu():
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1297,19 +1292,15 @@ func _on_equipment_unequip_requested(slot_id: String) -> void:
 
 
 func _on_equipment_menu_closed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _open_adventure_menu(initial_tab: String = "professions") -> bool:
-	if get_tree().paused or not is_instance_valid(adventure_menu):
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not is_instance_valid(adventure_menu) or not menus.can_open():
 		return false
 	if not adventure_menu.open_menu(initial_tab):
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1321,20 +1312,16 @@ func _on_adventure_equipment_requested() -> void:
 
 
 func _on_adventure_menu_closed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _open_camp_menu() -> bool:
-	if get_tree().paused or _resting or not is_instance_valid(camp_menu):
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open() or _is_camp_menu_open():
+	if _resting or not is_instance_valid(camp_menu) or not menus.can_open():
 		return false
 	camp_menu.bind(camp_placement_system, GameState.inventory)
 	if not camp_menu.open_menu():
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1345,8 +1332,7 @@ func _on_camp_preview_requested(camp_type: String) -> void:
 		camp_menu.finish_placement(false)
 		return
 	camp_menu.enter_world_preview()
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 	GameState.message_requested.emit("Aim with movement, then press E or LMB to place. Esc cancels.")
 
 
@@ -1354,8 +1340,7 @@ func _on_camp_preview_cancel_requested() -> void:
 	if is_instance_valid(camp_placement_system):
 		camp_placement_system.cancel_preview()
 	if is_instance_valid(camp_menu) and camp_menu.return_from_world_preview():
-		get_tree().paused = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		menus.mark_opened()
 
 
 func _on_camp_placement_requested(_camp_type: String) -> void:
@@ -1386,32 +1371,31 @@ func _confirm_camp_preview() -> void:
 func _on_camp_menu_closed() -> void:
 	if is_instance_valid(camp_placement_system) and camp_placement_system.is_preview_active():
 		camp_placement_system.cancel_preview()
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _is_crafting_menu_open() -> bool:
-	return is_instance_valid(crafting_menu) and crafting_menu.has_method("is_open") and crafting_menu.is_open()
+	return menus.is_open("crafting")
 
 
 func _is_class_menu_open() -> bool:
-	return is_instance_valid(class_menu) and class_menu.has_method("is_open") and class_menu.is_open()
+	return menus.is_open("class")
 
 
 func _is_equipment_menu_open() -> bool:
-	return is_instance_valid(equipment_menu) and equipment_menu.has_method("is_open") and equipment_menu.is_open()
+	return menus.is_open("equipment")
 
 
 func _is_adventure_menu_open() -> bool:
-	return is_instance_valid(adventure_menu) and adventure_menu.has_method("is_open") and adventure_menu.is_open()
+	return menus.is_open("adventure")
 
 
 func _is_village_service_menu_open() -> bool:
-	return is_instance_valid(village_service_menu) and village_service_menu.has_method("is_open") and village_service_menu.is_open()
+	return menus.is_open("village_service")
 
 
 func _is_camp_menu_open() -> bool:
-	return is_instance_valid(camp_menu) and camp_menu.has_method("is_open") and camp_menu.is_open()
+	return menus.is_open("camp")
 
 
 func _on_village_service_action_requested(_npc_id: String, service_id: String, offer_id: String) -> void:
@@ -1452,8 +1436,7 @@ func _on_village_forge_requested(linked_station_id: String) -> void:
 
 func _on_village_service_menu_closed() -> void:
 	_active_service_contract.clear()
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _on_craft_requested(profession_id: String, recipe_id: String, quantity: int) -> void:
@@ -1477,8 +1460,7 @@ func _on_craft_requested(profession_id: String, recipe_id: String, quantity: int
 
 
 func _on_crafting_menu_closed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _item_name(item_id: String) -> String:
