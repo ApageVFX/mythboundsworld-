@@ -61,7 +61,7 @@ func _run() -> void:
 	var crafting_menu := game.get_node_or_null("CraftingMenu")
 	_check(crafting_menu != null, "crafting menu spawned")
 	_check(game.get_node_or_null("PurrianScoutMira") != null, "Purrian scout NPC spawned")
-	var quest_manager := game.get_node_or_null("PurrianScoutQuestChain")
+	var quest_manager := game.get_node_or_null("QuestJournal")
 	_check(quest_manager != null, "NPC quest chain spawned")
 	# The dedicated First Hearth integration test exercises the five-step starter
 	# chapter. This smoke section keeps the older Scout's Trail regression focused.

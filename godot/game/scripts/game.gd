@@ -1886,7 +1886,7 @@ func _set_service_quest_marker(provider: Area3D, marker_state: String) -> void:
 
 func _setup_quest_chain() -> void:
 	quest_manager = QuestJournalScript.new()
-	quest_manager.name = "PurrianScoutQuestChain"
+	quest_manager.name = "QuestJournal"
 	add_child(quest_manager)
 	quest_manager.configure(KostkaDB.get_all("quests"), _quest_npc_names())
 	if not GameState.quest_state.is_empty():

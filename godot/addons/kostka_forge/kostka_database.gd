@@ -8,6 +8,7 @@ var project: Dictionary = {}
 var indexes: Dictionary = {}
 var last_error: String = ""
 var _loot_entries_cache: Dictionary = {}
+var _model_mesh_cache: Dictionary = {}
 
 func _ready() -> void:
 	if FileAccess.file_exists(DEFAULT_DATA_PATH):
@@ -37,6 +38,7 @@ func load_database(path: String = DEFAULT_DATA_PATH) -> bool:
 func _build_indexes() -> void:
 	indexes.clear()
 	_loot_entries_cache.clear()
+	_model_mesh_cache.clear()
 	var data: Dictionary = project.get("data", {})
 	for type_name in data:
 		var by_id: Dictionary = {}
@@ -284,11 +286,33 @@ func create_item_model(item_id: String, voxel_scale: float = -1.0) -> MeshInstan
 	return instance
 
 func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh:
+	var asset_id := str(asset.get("id", asset.get("ref", "")))
+	var requested_scale := voxel_scale if voxel_scale > 0.0 else maxf(0.001, float(asset.get("voxel_scale", 0.1)))
+	var cache_key := "%s@%.6f" % [asset_id, requested_scale]
+	if not asset_id.is_empty() and _model_mesh_cache.has(cache_key):
+		return _model_mesh_cache[cache_key]
 	var mesh := ArrayMesh.new()
-	var effective_voxel_scale := voxel_scale if voxel_scale > 0.0 else maxf(0.001, float(asset.get("voxel_scale", 0.1)))
+	var effective_voxel_scale := requested_scale
 	var source: Variant = asset.get("voxels", [])
 	if not source is Array or source.is_empty():
 		return mesh
+	var precomputed_quads: Variant = asset.get("greedy_quads", [])
+	var encoded_bounds: Variant = asset.get("bounds", {})
+	if precomputed_quads is Array and not precomputed_quads.is_empty() and encoded_bounds is Dictionary:
+		var encoded_minimum: Variant = encoded_bounds.get("min", [])
+		var encoded_maximum: Variant = encoded_bounds.get("max", [])
+		if encoded_minimum is Array and encoded_minimum.size() >= 3 and encoded_maximum is Array and encoded_maximum.size() >= 3:
+			var minimum := Vector3i(int(encoded_minimum[0]), int(encoded_minimum[1]), int(encoded_minimum[2]))
+			var maximum := Vector3i(int(encoded_maximum[0]), int(encoded_maximum[1]), int(encoded_maximum[2]))
+			var colors := PackedStringArray()
+			for raw_quad in precomputed_quads:
+				if raw_quad is Array and raw_quad.size() >= 7 and not colors.has(str(raw_quad[6])):
+					colors.append(str(raw_quad[6]))
+			var origin := Vector3((minimum.x + maximum.x + 1) * 0.5, minimum.y, (minimum.z + maximum.z + 1) * 0.5)
+			_build_precomputed_voxel_mesh(mesh, precomputed_quads, colors, origin, effective_voxel_scale)
+			if not asset_id.is_empty():
+				_model_mesh_cache[cache_key] = mesh
+			return mesh
 	var voxels: Array[Dictionary] = []
 	var occupied: Dictionary = {}
 	var colors := PackedStringArray()
@@ -322,7 +346,34 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh
 		added_vertices = _add_greedy_color(surface, voxels, occupied, str(color), origin, effective_voxel_scale)
 		if added_vertices > 0:
 			surface.commit(mesh)
+	if not asset_id.is_empty():
+		_model_mesh_cache[cache_key] = mesh
 	return mesh
+
+func _build_precomputed_voxel_mesh(mesh: ArrayMesh, quads: Array, colors: PackedStringArray, origin: Vector3, scale: float) -> void:
+	for color in colors:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color.html(color) if Color.html_is_valid(color) else Color.WHITE
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		surface.set_material(material)
+		var added_vertices := 0
+		for raw_quad in quads:
+			if not raw_quad is Array or raw_quad.size() < 7 or str(raw_quad[6]) != color:
+				continue
+			added_vertices += _emit_greedy_quad(
+				surface,
+				int(raw_quad[0]),
+				int(raw_quad[1]),
+				Vector2i(int(raw_quad[2]), int(raw_quad[3])),
+				int(raw_quad[4]),
+				int(raw_quad[5]),
+				origin,
+				scale
+			)
+		if added_vertices > 0:
+			surface.commit(mesh)
 
 func _add_greedy_color(surface: SurfaceTool, voxels: Array[Dictionary], occupied: Dictionary, color: String, origin: Vector3, scale: float) -> int:
 	var offsets := [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.UP, Vector3i.DOWN, Vector3i.BACK, Vector3i.FORWARD]
@@ -347,10 +398,18 @@ func _add_greedy_color(surface: SurfaceTool, voxels: Array[Dictionary], occupied
 			if not planes.has(plane):
 				planes[plane] = {}
 			planes[plane][cell] = true
-		for plane_key in planes:
+		var plane_keys: Array = planes.keys()
+		plane_keys.sort()
+		for plane_key in plane_keys:
 			var cells: Dictionary = planes[plane_key]
-			while not cells.is_empty():
-				var start: Vector2i = cells.keys()[0]
+			var ordered_cells: Array = cells.keys()
+			ordered_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+				return a.y < b.y or (a.y == b.y and a.x < b.x)
+			)
+			for start_variant in ordered_cells:
+				var start: Vector2i = start_variant
+				if not cells.has(start):
+					continue
 				var width := 1
 				while cells.has(Vector2i(start.x + width, start.y)):
 					width += 1
