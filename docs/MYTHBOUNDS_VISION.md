@@ -236,6 +236,33 @@ Profesja rośnie przy poprawnym zbieraniu lub wytwarzaniu. Receptury mają `prof
 - zdobyte z zadania;
 - wylosowane z potwora lub bossa.
 
+### Znajomość biomu
+
+Aby profesje nie kończyły progresji po jednorazowym wbiciu limitu,
+obok globalnego poziomu istnieje **Znajomość biomu**:
+
+- globalny poziom profesji (1–300) nigdy nie spada i pozostaje wspólny
+  dla całej gry — filar trwałego postępu obowiązuje;
+- każda para profesja × TYP biomu ma osobną Znajomość 0–50
+  (np. Herbalism: Las 50, Mroczny Las 12, Lawa 0); druga kraina tego
+  samego typu korzysta z tej samej Znajomości;
+- zasoby wspólne (podstawowy kamień, drewno opałowe, zwykłe zioła)
+  działają wyłącznie na poziomie globalnym — wejście do nowego biomu
+  niczego nie odbiera;
+- zasoby unikalne biomu mają progi Znajomości: tier podstawowy od 0
+  (dłuższe zbieranie, mniejszy uzysk), kolejne tiery od 10/25/40;
+- Znajomość rośnie tylko przy poprawnym zbieraniu lub przetwarzaniu
+  zasobów danego typu biomu; wyższe tiery dają więcej punktów;
+- tempo nauki Znajomości skaluje się z globalnym poziomem profesji
+  (orientacyjnie do +50% przy 300), więc mistrz poznaje nowy teren
+  szybciej niż nowicjusz;
+- Znajomość odblokowuje: wyższe tiery zasobów biomu, większy uzysk,
+  szansę na rzadki dodatkowy materiał, krótszy czas zbierania oraz
+  opcjonalnie 1–2 receptury biomowe u lokalnego recipe merchanta;
+- Znajomość zapisuje się per postać i nie resetuje się nigdy;
+  pełny reset profesji per kraina (wzorzec Cube World 2019) pozostaje
+  zakazany.
+
 ## Statystyki
 
 Każda dozwolona statystyka działa na każdą klasę, ale profil klasy określa jej ofensywną wagę.

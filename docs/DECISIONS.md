@@ -384,6 +384,25 @@ LMB jest podstawową akcją broni i generuje zasób wyłącznie po zatwierdzonym
 
 Powód: jedna czytelna pętla zachowuje prostotę walki, ogranicza liczbę przycisków i jest łatwa do zreplikowania przez host-authoritative AI oraz co-op.
 
+## D-052 — Profesje: globalny poziom plus Znajomość biomu
+
+Status: zaakceptowane (właściciel projektu, 2026-07-17).
+
+Globalny poziom profesji 1–300 pozostaje trwały i wspólny dla całej gry.
+Progresję w nowych terenach zapewnia osobna Znajomość biomu 0–50 dla
+każdej pary profesja × typ biomu. Znajomość odblokowuje unikalne zasoby
+i bonusy biomu, uczy się szybciej przy wysokim poziomie globalnym i nigdy
+się nie resetuje. Szczegóły: `MYTHBOUNDS_VISION.md`, sekcja "Znajomość biomu".
+
+Powód: po jednorazowym wbiciu limitu profesje traciły sens na resztę gry;
+pełny reset per kraina odrzucono jako sprzeczny z filarem trwałego
+postępu i główną wadę Cube World 2019.
+
+Konsekwencje: rekordy zasobów biomowych wymagają pól progu Znajomości;
+save postaci przechowuje mapę znajomości; UI profesji pokazuje dwa paski.
+
+Ponowne rozważenie: jeśli 0–50 okaże się zbyt krótkie przy 10–20 biomach.
+
 ## Jak dodać decyzję
 
 Dodaj numer, status, datę opcjonalną, treść, powód, konsekwencje i warunek ponownego rozważenia. Nie usuwaj starych decyzji; oznacz je jako zastąpione.
