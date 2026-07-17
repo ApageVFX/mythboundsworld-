@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Przejęcie i konsolidacja
+
+- Przywrócono refaktor `game.gd` (moduły playground/rest/menu/service) na kodzie 0.38; plik ma 1707 linii i niezmienione API testów.
+- Wprowadzono wspólną stałą `GAME_VERSION` (badge nie pokazuje już 0.35 przy kodzie 0.38).
+- Ponownie przywrócono parytet obu kopii `kostka_database.gd` i nazwę węzła `QuestJournal`.
+- D-052: profesje otrzymują Znajomość biomu (0–50 per profesja × typ biomu) obok trwałego globalnego poziomu 1–300; reset per kraina odrzucony.
+- Zweryfikowano pełną macierz Full: 66/66 GREEN na Godot 4.7 headless (Linux).
+
+
 ## Unreleased — Main Menu 0.38
 
 - Dodano angielskie menu główne Mythbounds z lekką sceną voxelową, osobnymi wejściami Continue, New Journey, Co-op, Testing Grounds, Playground, Settings i Quit.
