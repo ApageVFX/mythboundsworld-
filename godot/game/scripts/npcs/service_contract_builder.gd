@@ -88,8 +88,8 @@ static func csv_ids(value: Variant) -> Array[String]:
 
 static func specialization_display_name(specialization_id: String) -> String:
 	match specialization_id:
-		"warrior_guardian": return "Guardian"
-		"warrior_blademaster": return "Blademaster"
-		"shaman_spirit_caller": return "Spirit Caller"
-		"shaman_storm_weaver": return "Storm Weaver"
+		"warrior_guardian": return "Berserker"
+		"warrior_blademaster": return "Weapon Master"
+		"shaman_spirit_caller": return "Spirit Shaman"
+		"shaman_storm_weaver": return "Elementalist"
 	return specialization_id.replace("_", " ").capitalize()
