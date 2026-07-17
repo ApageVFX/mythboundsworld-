@@ -44,7 +44,7 @@ const ServiceContractBuilder = preload("res://scripts/npcs/service_contract_buil
 const CoopSessionScript = preload("res://scripts/network/coop_session.gd")
 const CoopLobbyScript = preload("res://scripts/network/coop_lobby.gd")
 
-const GAME_VERSION := "0.39"
+const GAME_VERSION := "0.40"
 const WORLD_SEED := 70421
 const SHRINE_ID := "stare_sanktuarium"
 const DUNGEON_ID := "zapomniany_gaj"

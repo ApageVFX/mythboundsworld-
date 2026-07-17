@@ -42,6 +42,8 @@ func _run() -> void:
 	_check(is_instance_valid(menu) and not menu.is_open(), "equipment controller starts closed")
 	_check(menu.get_child_count() == 0, "closed equipment controller does not keep the heavy UI tree")
 	game.chunk_world.process_pending(64)
+	if is_instance_valid(game.chunk_world):
+		game.chunk_world.process_pending(400)
 	var baseline_nodes := _count_nodes(game)
 	_check(game._open_equipment_menu(), "game controller opens the equipment screen")
 	await process_frame
@@ -82,6 +84,8 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(not paused and not menu.is_open(), "closing resumes the world")
+	if is_instance_valid(game.chunk_world):
+		game.chunk_world.process_pending(400)
 	var equipped_closed_nodes := _count_nodes(game)
 	_check(menu.get_child_count() == 0 and equipped_closed_nodes <= baseline_nodes + 4, "closing frees the complete menu tree and retains only active wearable nodes")
 	for _cycle in range(4):
@@ -90,6 +94,8 @@ func _run() -> void:
 		menu.close_menu()
 		await process_frame
 		await process_frame
+	if is_instance_valid(game.chunk_world):
+		game.chunk_world.process_pending(400)
 	_check(menu.get_child_count() == 0 and _count_nodes(game) <= equipped_closed_nodes + 5 and not paused, "repeated open-close cycles free the modal tree and keep a stable pause state")
 	_send_inventory_key(true)
 	await process_frame

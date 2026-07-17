@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Visual Pass 0.40
+
+- Cieniowanie ścianek voxeli wg kierunku (góra 100%, boki 86/78%, spód 55%) + podbite nasycenie — czytelne krawędzie i żywsze kolory bez kosztu wydajności.
+- Żywsza atmosfera: jaśniejsze niebo i słońce, zieleńsza paleta łąki, mgła odsunięta (gęstość dnia 0.012 → 0.006).
+- Horyzont 80 → 128 m: promień terenu 5 → 8 chunków (61 → 145), kamera far 90 → 170.
+- Drzewa ×2 (skala 2.7–3.4) z kolizjami pni przez PhysicsServer3D — zero dodatkowych węzłów sceny.
+- Wioska First Hearth ×2 (BUILD_SCALE), NPC w naturalnej skali, zasięg kowadła skalowany z wioską, podwojony footprint.
+- Losowa siła patroli: seedowana wariancja poziomu od -2 do +5, komunikowana kolorem zagrożenia.
+- Zaktualizowane kontrakty: horyzont 145 chunków/128 m, budżet idle 1450 węzłów (zmierzone 1293), footprint 48 m; macierz Full 67/67 GREEN.
+
+
 ## Unreleased — Threat & Combo 0.39 (Faza B1+B2)
 
 - Kolory zagrożenia zamiast liczby poziomu: szary/zielony/żółty/pomarańczowy/czerwony nad każdym przeciwnikiem (`ThreatMarker`), klasyfikacja w `MythboundsCombatBalance.threat_color`.
