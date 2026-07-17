@@ -310,11 +310,12 @@ func _refresh_abilities() -> void:
 		return
 	var snapshot: Dictionary = player.get_ability_snapshot()
 	var resource_name := str(snapshot.get("resource_name", "stamina"))
-	var show_class_resource := resource_name == "spirit"
+	var resource_display_name := str(snapshot.get("resource_display_name", resource_name.capitalize()))
+	var show_class_resource := resource_name != "stamina" and not resource_name.is_empty()
 	class_resource_label.visible = show_class_resource
 	class_resource_bar.visible = show_class_resource
 	if show_class_resource:
-		class_resource_label.text = "Spirit %.0f / %.0f" % [float(snapshot.get("resource_current", 0.0)), float(snapshot.get("resource_max", 100.0))]
+		class_resource_label.text = "%s %.0f / %.0f" % [resource_display_name, float(snapshot.get("resource_current", 0.0)), float(snapshot.get("resource_max", 100.0))]
 		class_resource_bar.max_value = float(snapshot.get("resource_max", 100.0))
 		class_resource_bar.value = float(snapshot.get("resource_current", 0.0))
 	var entries: Array = snapshot.get("abilities", [])
@@ -445,7 +446,7 @@ func _build_ui() -> void:
 	controls_panel.size = Vector2(730, 40)
 	root.add_child(controls_panel)
 	var controls := Label.new()
-	controls.text = "WASD · Shift run · Space jump · Ctrl roll · LMB attack · 1/2/3 · E · I/P/B · F5/F9"
+	controls.text = "WASD · Shift run · Space jump · Ctrl climb · MMB roll · LMB attack · 1/2/3 · E · I/P/B · F5/F9"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	controls.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls_panel.add_child(controls)

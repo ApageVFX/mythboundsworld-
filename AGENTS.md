@@ -28,8 +28,17 @@ Budujemy Mythbounds — lekkie, voxelowe action RPG 3D w Godot 4, działające n
 - ID: wyłącznie małe litery, cyfry i podkreślenia.
 - Modele: voxelowe, własne, eksport OBJ + MTL.
 - Świat: deterministyczny seed, chunki, streaming.
+- Główna pętla: podróż przez proceduralne krainy w duchu swobodnej eksploracji Cube World Alpha; statystyki, profesje i klasy mogą czerpać z klasycznych MMORPG, ale nazwy, kod, assety oraz UI są autorskie. Kanon: `docs/MYTHBOUNDS_VISION.md`.
+- Kraina standardowa ma 1 wioskę i 1 główny dungeon. Duża kraina może mieć 2 wioski oddalone o co najmniej 6 chunków oraz drugi opcjonalny dungeon.
 - Drogi: trwały graf wyłącznie między wioskami; kapliczki, studnie, ruiny i dungeony są dzikimi POI poza siecią. Subtelna nawierzchnia, szare obrzeża, możliwe segmenty jaskiń i najwyżej 8 pobliskich dynamicznych świateł latarni.
+- Trudność przeciwnika jest widoczna jako szary/zielony/żółty/pomarańczowy/czerwony, nie jako numer poziomu. Niebieski oznacza rozpoznanego przyjaznego NPC.
+- Progresja użycia: weapon skill, Defense i profesje rosną wyłącznie przez ważne, host-authoritative zdarzenia; nie przyznawaj postępu za szare cele, środowisko, samookaleczenie ani bezczynny spam.
+- Śmierć nie obniża poziomu. Może zabrać część złota i XP bieżącego poziomu, po czym odradza przy aktywowanym waystone lub w wiosce.
+- Klasa ma 2 stałe akcje broni (LMB/RMB), 6 zdolności specjalizacji i 4 sloty aktywne. Zdolności podróżne nie zajmują klasowego paska.
+- LMB generuje zasób tylko po zatwierdzonym trafieniu; RMB i aktywne zdolności wydają zasób klasy. Fizyczna stamina sprintu, MMB uniku i Ctrl wspinania jest oddzielna.
+- Teren nie jest swobodnie niszczalny: brak ścinania drzew i kopania; ładunki działają tylko na oznaczonych blockerach.
 - Multiplayer: aktywny etap alpha od 0.36; host jest źródłem prawdy, a klient wysyła zamiar, nigdy gotową nagrodę ani wynik walki.
+- Co-op loot: zwykły drop jest wspólny i zabiera go pierwsze zatwierdzone podniesienie; boss używa trwałych personal loot claimów dla każdego uprawnionego uczestnika.
 - Inspiracja cudzymi grami nie pozwala kopiować nazw, assetów ani implementacji.
 
 ## Architektura danych
@@ -56,6 +65,7 @@ Aktualne kolekcje:
 - `recipes`;
 - `quests`;
 - `animation_sets`.
+- Planowane kolekcje po stabilizacji sieci: `regions`, `region_templates`, `adventure_skills`, `defense_skills`, `gems` i `loot_claims`. Nie dodawaj ich częściowo bez schematu, migracji, CubeForge oraz testów runtime.
 - `assets.models` zawiera ścieżki zewnętrzne lub osadzone modele voxelowe publikowane przez Modeler.
 - `assets.character_parts` zawiera lekkie sloty ciał, twarzy i fryzur; nie duplikuj w nim danych voxelowych.
 - `items` obejmuje również mikstury i inne przedmioty użytkowe z czasem użycia oraz czasowym efektem.
@@ -113,9 +123,9 @@ Dodając typ lub pole, zaktualizuj równocześnie:
 Narzędzia:
 
 - kontrola składni JavaScript obu HTML;
-- starter tworzy 5 ras, 7 klas, 14 specjalizacji i 14 drzewek;
+- starter tworzy 5 ras, 6 rodzin klas, 12 specjalizacji i 12 drzewek;
 - walidator startera pokazuje 0 błędów;
-- generator postaci ma 5 ras i 7 klas;
+- generator postaci ma 5 ras i 6 rodzin klas;
 - pędzel zmienia kolor istniejącego voxela w JSON;
 - eksport tworzy oczekiwane pliki.
 - EXE uruchamia centrum i modeler bez błędów runtime;

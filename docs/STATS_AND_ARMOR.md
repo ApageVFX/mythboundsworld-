@@ -95,3 +95,15 @@ mastery_damage_multiplier = 1 + points × damage_per_point / 100
 Miecze używają 0,05% za punkt, a kostury 0,04%. Przy limicie 300 oznacza to odpowiednio +15% i +12%. Ten sam mnożnik jest stosowany do ataku podstawowego i damage przekazanego do kontrolera zdolności. `effective_damage` w snapshotcie oraz HUD-zie uwzględnia biegłość; surowe `damage` pozostaje wynikiem rasy, klasy i wyposażenia.
 
 `allowed_classes` jest sprawdzane przed statystykami i `allowed_armor`. Nieprawidłowa broń nie może wpłynąć na postać nawet wtedy, gdy pojawi się w uszkodzonym zapisie.
+
+## Biegłość Defense
+
+`Defense` jest wspólną biegłością 1–300, a nie zamiennikiem statystyki Armor. Rośnie po niezerowym trafieniu albo poprawnym bloku od zielonego lub silniejszego przeciwnika. Nie rozwijają jej obrażenia środowiskowe, samookaleczenie, sojusznik ani wielokrotne ticki tego samego efektu.
+
+Defense daje mały, limitowany wkład do redukcji fizycznej, bloku i odporności na stagger. Dokładne współczynniki pozostają do testu; biegłość nie może wyzerować obrażeń ani pozwalać trenować bezczynnie na trywialnym stworzeniu.
+
+## Docelowe sloty
+
+Warstwa noszona używa `head`, `back`, `neck`, `chest`, `waist`, `legs`, `hands`, `feet`, `ring_1`, `ring_2` i `trinket_1`. Broń pozostaje w `weapon` i `off_hand`. Obecny save v6 ma dziesięć slotów; rozszerzenie wymaga nowej wersji zapisu, migracji `amulet → neck`, zachowania przedmiotów w inventory i testu ekranu wyposażenia.
+
+Sockety oraz gemy są etapem po stabilizacji generatora afiksów. Przedmiot będzie mógł mieć 0–2 sockety, ale brak gema nie może unieważniać podstawowego działania przedmiotu.

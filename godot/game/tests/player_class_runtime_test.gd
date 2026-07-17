@@ -55,9 +55,10 @@ func _run() -> void:
 	_check(game_state.player_class == "warrior", "runtime starts as Warrior")
 	_check(_controller_count(player) == 1 and player.get_node_or_null("WarriorAbilities") != null, "Warrior owns exactly one ability controller")
 	_check(_ability_ids(warrior_snapshot) == PackedStringArray([
-		"warrior_power_strike", "warrior_whirlwind", "warrior_battle_cry"
-	]), "Warrior exposes its three dynamic slots")
-	_check(str(warrior_snapshot.get("resource_name", "")) == "stamina", "Warrior snapshot exposes physical stamina")
+		"warrior_charge", "warrior_whirlwind", "warrior_guard_break", "warrior_weapon_guard"
+	]), "Weapon Master exposes four canonical active slots")
+	_check(str(warrior_snapshot.get("resource_name", "")) == "rage", "Warrior snapshot exposes separate Rage")
+	_check(is_zero_approx(float(warrior_snapshot.get("resource_current", -1.0))) and int(warrior_snapshot.get("active_slot_count", 0)) == 4, "Warrior starts with empty Rage and a four-slot contract")
 	var expected_warrior: Dictionary = database.build_character("purrianie", "male", "warrior", game_state.specialization, game_state.level)
 	_check(is_equal_approx(float(player.max_health), float(expected_warrior.get("stats", {}).get("health", -1.0))), "Warrior runtime uses database class health")
 
@@ -133,9 +134,9 @@ func _run() -> void:
 	var restored_warrior: Dictionary = player.get_ability_snapshot()
 	_check(_controller_count(player) == 1 and player.get_node_or_null("WarriorAbilities") != null and player.get_node_or_null("ShamanAbilities") == null, "returning to Warrior replaces the Shaman controller")
 	_check(_ability_ids(restored_warrior) == PackedStringArray([
-		"warrior_power_strike", "warrior_whirlwind", "warrior_battle_cry"
-	]), "returning to Warrior restores all three Warrior slots")
-	_check(str(restored_warrior.get("resource_name", "")) == "stamina" and is_equal_approx(float(restored_warrior.get("resource_current", -1.0)), float(player.stamina)), "Warrior snapshot returns to physical stamina")
+		"warrior_charge", "warrior_whirlwind", "warrior_guard_break", "warrior_weapon_guard"
+	]), "returning to Warrior restores four Weapon Master slots")
+	_check(str(restored_warrior.get("resource_name", "")) == "rage" and is_zero_approx(float(restored_warrior.get("resource_current", -1.0))), "returning to Warrior restores empty Rage without changing physical stamina")
 	game_state.equipped["weapon"] = "kostur_poczatkujacego"
 	var transitional_health_before := target.health
 	var transitional_staff_progress := _skill_progress(game_state.weapon_skills.get("kostury", {}))
@@ -143,6 +144,22 @@ func _run() -> void:
 	player.attack()
 	_check(is_equal_approx(target.health, transitional_health_before) and _skill_progress(game_state.weapon_skills.get("kostury", {})) == transitional_staff_progress and str(player.get_weapon_skill_combat_snapshot().get("skill_id", "")).is_empty(), "Player rejects an incompatible weapon even during a transient raw equipment state")
 	game_state.equipped["weapon"] = ""
+	var warrior_weapon_id := str(game_state.equip_first_weapon())
+	_check(not warrior_weapon_id.is_empty() and game_state.can_equip_item_in_slot(warrior_weapon_id, "weapon"), "Warrior equips a compatible starter weapon for the canonical loop")
+	var warrior_stamina_before := float(player.stamina)
+	var warrior_health_before := target.health
+	player.attack_cooldown = 0.0
+	player.attack()
+	var rage_after_lmb := float(player.get_ability_snapshot().get("resource_current", 0.0))
+	_check(target.health < warrior_health_before and rage_after_lmb > 0.0, "confirmed Warrior LMB damage generates Rage")
+	_check(is_equal_approx(float(player.stamina), warrior_stamina_before), "Warrior LMB does not spend movement stamina")
+	player.ability_controller.call("set_resource", 100.0)
+	var health_before_finisher := target.health
+	player._class_power_charge_time = player.CLASS_POWER_MAX_CHARGE_SECONDS
+	player._class_power_charging = true
+	player.call("_use_class_power_action")
+	_check(target.health < health_before_finisher and is_zero_approx(float(player.get_ability_snapshot().get("resource_current", -1.0))), "fully charged Warrior RMB spends 100 Rage and damages the target")
+	_check(is_equal_approx(float(player.stamina), warrior_stamina_before), "Warrior RMB remains independent from movement stamina")
 
 	game.queue_free()
 	await process_frame
@@ -192,7 +209,7 @@ func _check(condition: bool, label: String) -> void:
 
 func _finish() -> void:
 	if failures.is_empty():
-		print("CUBEFORGE_PLAYER_CLASS_RUNTIME_OK checks=36")
+		print("CUBEFORGE_PLAYER_CLASS_RUNTIME_OK checks=42")
 		quit(0)
 	else:
 		print("CUBEFORGE_PLAYER_CLASS_RUNTIME_FAILED: ", failures)

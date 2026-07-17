@@ -10,8 +10,8 @@ const CLASSES := {
 		"resource": "Stamina",
 		"description": "A durable melee fighter who relies on swords, momentum and stamina.",
 		"specializations": [
-			{"id": "warrior_guardian", "name": "Guardian", "description": "Defense, shields and control of enemy pressure."},
-			{"id": "warrior_blademaster", "name": "Blademaster", "description": "A faster and stronger blade-dance combat path."},
+			{"id": "warrior_blademaster", "name": "Weapon Master", "description": "Weapon styles, guard breaks and adaptable close combat."},
+			{"id": "warrior_guardian", "name": "Berserker", "description": "Aggression, Rage and health costs that can never kill the user."},
 		],
 	},
 	"shaman": {
@@ -19,8 +19,8 @@ const CLASSES := {
 		"resource": "Spirit",
 		"description": "A magical wanderer who combines ranged attacks, healing and storms.",
 		"specializations": [
-			{"id": "shaman_spirit_caller", "name": "Spirit Caller", "description": "Stronger healing and support from the ancestors."},
-			{"id": "shaman_storm_weaver", "name": "Storm Weaver", "description": "Chain lightning and aggressive storm magic."},
+			{"id": "shaman_spirit_caller", "name": "Spirit Shaman", "description": "Offensive spirit magic, totems and large recovery pulses."},
+			{"id": "shaman_storm_weaver", "name": "Elementalist", "description": "Fire, water, earth and lightning reactions."},
 		],
 	},
 }

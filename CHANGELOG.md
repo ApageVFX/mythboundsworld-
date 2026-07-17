@@ -1,13 +1,39 @@
 # Changelog
 
-## Unreleased — Refaktor game.gd
+## Unreleased — Main Menu 0.38
 
-- Wydzielono z `game.gd` cztery moduły: `debug/playground_actions.gd`, `camping/rest_controller.gd`, `ui/menu_manager.gd` i `npcs/service_contract_builder.gd`; plik zmalał z 2141 do 1703 linii, a `game.gd` pozostaje fasadą o niezmienionym API dla testów.
-- Blok F9 przeniesiono do `_load_full_state()`; nowy licznik `_world_epoch` unieważnia po wczytaniu zapisane timery respawnu i zbierania.
-- Timer zbierania respektuje pauzę (`create_timer(..., false)`).
-- Ujednolicono nazwę węzła questów na `QuestJournal` i przywrócono parytet obu kopii `kostka_database.gd`.
-- Pełna macierz Full 65/65 GREEN na Godot 4.7 headless (Linux); Visual/Benchmark do potwierdzenia na Windows.
+- Dodano angielskie menu główne Mythbounds z lekką sceną voxelową, osobnymi wejściami Continue, New Journey, Co-op, Testing Grounds, Playground, Settings i Quit.
+- Continue rozpoznaje zapis, Co-op otwiera istniejące lobby, a tryby testowe zachowują izolowane uruchamianie. Dotychczasowe argumenty host/join/test/playground nadal omijają menu.
+- Dodano trwałe ustawienia Master Volume, Windowed/Fullscreen i VSync oraz paczkę testową Windows 0.38.
+- QA po zmianie: 66/66 Full, 12/12 dedykowanych kontroli menu i zaliczony zrzut 1280×720 na Intel UHD 620.
 
+## Unreleased — Class Combat Canon
+
+- Wdrożono pierwszy pełny pionowy kontrakt klasy: Warrior/Weapon Master buduje osobny Rage wyłącznie trafionym LMB, ładuje RMB wydające 25–100 Rage i ma cztery aktywne sloty `Charge/Whirlwind/Guard Break/Weapon Guard`.
+- Fizyczna stamina Warriora służy wyłącznie do sprintu, uniku i wspinania. Weapon Guard redukuje obrażenia przez krótkie okno, a ładowany finisher skaluje koszt, zasięg i obrażenia.
+- Dodano akcje `RMB class_power` i `4 ability_4`, dynamiczny HUD Rage oraz zgodność starych identyfikatorów `warrior_power_strike`/`warrior_battle_cry` z migracją runtime.
+- Przepisano roster do 6 rodzin i 12 specjalizacji oraz zapisano pełne 72 zdolności w `docs/CLASS_COMBAT_DESIGN.md`, CubeForge i JSON-ie runtime.
+- Dodano kontrakt LMB–zasób–RMB, cztery aktywne sloty, poziomy odblokowań oraz pola kosztu, zysku zasobu i ładunków w schema/loaderach.
+- Przeniesiono unik/fikołek na `MMB`; `Ctrl` uruchamia wspinanie po pionowej ścianie i zużywa fizyczną staminę. Test ruchu przechodzi 25/25.
+- Warrior ma kanoniczny kontroler, Shaman zachowuje starszy grywalny prototyp; pozostałe rodziny są zatwierdzonym projektem danych, nie gotową funkcją runtime.
+- Modeler otrzymał edytor assetów budynkowych: profil 64×64×96, presety domu, ściany, dachu, drzwi, okna i lampy oraz publikację do `building_assets`.
+
+## Unreleased — Sponsor GDD
+
+- Dodano `docs/MYTHBOUNDS_GDD_SPONSOR.docx`: kompletny, ilustrowany GDD do rozmów ze sponsorem, obejmujący wizję gry, wszystkie zatwierdzone mechaniki, stan prototypu 0.36, plan produkcji, ryzyka i vertical slice.
+- Dokument wyraźnie oddziela funkcje działające, prototypowe, zatwierdzone i późniejsze; zaktualizowany zakres obejmuje zatwierdzonego Mage'a z Phase Mage i Wizardem.
+- Zmieniono docelowy zakres co-opu na 1–8 graczy (host + 7 gości). Host + 1 gość pozostaje wyłącznie ograniczeniem alpha 0.36; roadmapa wymaga testów 2 → 4 → 8 i interest management.
+
+## Unreleased — Canonical Game Vision
+
+- Ustalono główną pętlę Mythbounds: podróż przez proceduralne krainy, regionalne zadania, dungeon, finał i prowadzenie do kolejnej krainy.
+- Standardowa kraina ma jedną wioskę; duża może mieć dwie przy zachowaniu co najmniej sześciu chunków dystansu. Główny dungeon jest gwarantowany, drugi pozostaje opcjonalnym wariantem.
+- Zapisano trzy pierwsze docelowe biomy: Verdant Forest, Gloamwood i Ashen Caldera, wraz ze zmianą muzyki, skyboxu i atmosfery.
+- HUD docelowo używa kolorów zagrożenia zamiast numeru poziomu; `pressure_combo` przełamuje część redukcji pomarańczowych i czerwonych celów.
+- Rozszerzono progresję o punkt co poziom, Defense 1–300, karę śmierci bez utraty poziomu, cztery aktywne zdolności poza LMB/RMB oraz wspólne zdolności podróżne.
+- Ustalono 11 slotów noszonych oraz `weapon/off_hand`, przyszłe gemy i sockety oraz migrację obecnego save v6.
+- Co-op otrzymał projekt wspólnego zwykłego dropu first-pick i osobnych `personal_loot_claim` skrzyni bossa.
+- Zablokowano swobodne kopanie i ścinanie drzew; materiały wybuchowe dotyczą wyłącznie autorskich blockerów jaskiń i sekretów.
 
 ## Unreleased — World Roads
 

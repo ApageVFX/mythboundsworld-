@@ -2,6 +2,8 @@
 
 **Mythbounds** jest voxelową grą action RPG 3D, a **CubeForge** to lokalny zestaw narzędzi używany do jej tworzenia. Gra ma oferować proceduralny świat, eksplorację, walkę, klasy, specjalizacje, rozwój postaci, przedmioty, crafting i questy. Projekt czerpie inspirację z dawnych voxelowych RPG, ale nie kopiuje ich nazw, kodu ani assetów.
 
+Modeler CubeForge zawiera także edytor budynków: profil 64×64×96, presety domu/ściany/dachu/drzwi/okna/lampy oraz osobne kategorie modułów publikowanych do biblioteki świata. Instrukcja: `docs/BUILDING_EDITOR.md`.
+
 Projekt jest przygotowany z myślą o laptopie:
 
 - Intel Core i5-8365U;
@@ -10,12 +12,13 @@ Projekt jest przygotowany z myślą o laptopie:
 - ekran 1366×768;
 - około 60–67 GB wolnego miejsca.
 
-> Chcesz zacząć tworzyć modele i uzupełniać dane? Otwórz [README twórcy — START HERE](README_TWORCY.md), a następnie [pełny workflow twórcy](docs/CREATOR_WORKFLOW.md).
+> Chcesz poznać kierunek gry? Zacznij od [kanonicznej wizji Mythbounds](docs/MYTHBOUNDS_VISION.md). Do tworzenia modeli i danych użyj [README twórcy — START HERE](README_TWORCY.md), a następnie [pełnego workflow twórcy](docs/CREATOR_WORKFLOW.md).
 
 ## Aktualny stan
 
 Gotowe i przetestowane:
 
+- **Main Menu 0.38**: angielskie menu startowe z lekkim tłem voxelowym, Continue/New Journey/Co-op/Testing Grounds/Playground, trwałymi ustawieniami audio i obrazu oraz bezpośrednimi skrótami CLI dla testerów;
 - **Co-op Alpha 0.36**: przenośna paczka dla hosta i jednego gościa, bezpośrednie IP, ENet/UDP 7777, wersjonowany handshake oraz synchronizacja ruchu, obrotu, nazw i obecności; host zachowuje wyłączność na zapis i stan świata;
 - QA 0.36: 65/65 Full, 14/14 Visual, 7/7 Benchmark/Soak oraz czysty dwuprocesowy test finalnej paczki host/client z 0 błędów skryptów; wariant Hamachi/VPN używa wirtualnego IPv4 hosta i nie używa `localhost` między komputerami;
 - rozszerzenie **First Hearth Quest Chain 0.35**: pięć data-driven zadań wielu NPC łączących zakup Empty Flask, studnię, regionalne zioło, Travel Bedroll i obronę przed skoordynowanym patrolem;
@@ -23,7 +26,7 @@ Gotowe i przetestowane:
 - rozszerzenie **Living Regions 0.33**: cztery pierścienie zagrożenia, rośliny Herbalism 1/15/30/50, naturalne źródła i studnia First Hearth napełniające Empty Flask, regionalne skalowanie przeciwników, save v10 oraz edytowalne rekordy w CubeForge;
 
 - centrum danych CubeForge działające jako samodzielna aplikacja Windows;
-- kompletny pierwszy pionowy wycinek Godot: Purriańska Łąka, szczegółowy Purrian Warrior, kamera TPP, walka, trzy zdolności, specjalizacja, przyjazny slime, quest, loot, XP, plecak i zapis;
+- kompletny pierwszy pionowy wycinek Godot: Purriańska Łąka, szczegółowy Purrian Warrior/Weapon Master, kamera TPP, LMB–Rage–ładowany RMB, cztery aktywne zdolności, przyjazny slime, quest, loot, XP, plecak i zapis;
 - rozszerzenie **Otwarty Szlak 0.16**: 5 strumieniowanych chunków, Zwiadowczyni Mira, trzy zadania z dialogiem, Stare Sanktuarium i Kamienny Żuk z szarżą;
 - rozszerzenie **Szlak Rzemieślników 0.17**: schodkowy teren FastNoiseLite, 6 profesji wspólnych dla klas oraz zbieralne złoże, zioło, drzewo i łowisko;
 - rozszerzenie **Warsztat Polowy 0.18**: cztery voxelowe stanowiska 3D, menu receptur, wytwarzanie partii przedmiotów oraz respawn zasobów uwzględniający czas offline;
@@ -38,7 +41,7 @@ Gotowe i przetestowane:
 - rozszerzenie **Night Watch 0.27**: data-driven spotkania podczas snu, przebudzenie przez Kamiennego Żuka albo patrol Warrior/Hunter/Mage, deterministyczny wynik odporny na F9 i save v9;
 - rozszerzenie **Distant Horizons 0.28**: proceduralny skybox dnia, zmierzchu i nocy, lekka mgła dystansowa, płynnie ciemniejszy profil Zapomnianego Gaju oraz naprawione widoczne powierzchnie schodkowego terenu;
 - rozszerzenie **Testing Grounds 0.29**: osobne wersje TEST i PLAYGROUND, natywny panel F1 z 20 akcjami, screenshoty F12, izolowane save'y i pulpituowe launchery;
-- rozszerzenie **Trail Movement 0.30**: skok `Space`, sprint `Shift`, fikołek `Ctrl`, coyote time i automatyczne wchodzenie na jeden voxel;
+- rozszerzenie **Trail Movement**: skok `Space`, sprint `Shift`, fikołek `MMB`, wspinanie `Ctrl`, coyote time i automatyczne wchodzenie na jeden voxel;
 - rozszerzenie **Horizon Streaming 0.31**: świat szeroki na 10 chunków, 61 lekkich chunków terenu, 13 chunków pełnych detali i mgła na granicy około 80 metrów;
 - połączone **Asset Studio** z miniaturami, kategoriami, wyszukiwaniem i listą miejsc użycia modelu;
 - zintegrowane **Animation Studio** z profilami postaci, stworzeń i drzew, klatkami kluczowymi, osią czasu, presetami ruchów oraz lekkim odtwarzaczem Godota;
@@ -56,7 +59,7 @@ Gotowe i przetestowane:
 - 20 slotów twarzy i 20 slotów fryzur na każdą rasę oraz body type 1/2 dla male/female;
 - Purrianie jako pierwsza autorska rasa: 2 sylwetki, 20 twarzy, 20 fryzur, 5 palet, kocie uszy, segmentowy ogon, płaskie oczy i pasywka **Koci instynkt**;
 - przełączalne moduły Purrianina: napierśnik, miecz i tarcza oraz proceduralne animacje idle, walk, attack, hurt i death;
-- grywalny Warrior z Potężnym cięciem, Tańcem ostrzy, Okrzykiem bojowym i specjalizacją **Mistrz Ostrza**;
+- grywalny Warrior/Weapon Master z osobnym Rage, ładowanym Weapon Finisherem oraz `Charge`, `Whirlwind`, `Guard Break` i `Weapon Guard`;
 - grywalny Shaman z Pociskiem ducha, Totemem odnowy, kosturem oraz specjalizacjami **Przywoływacz Duchów** i **Tkacz Burz**; trzeci slot dynamicznie zmienia Echo przodków na Łańcuch błyskawic;
 - **Zapomniany Gaj** z deterministycznym układem 17 węzłów, trzema grupami MultiMesh i ośmioma uproszczonymi kształtami kolizji;
 - spłaszczony teren areny i strefa wykluczenia dekoracji, dzięki którym drzewa oraz inne obiekty streamowanych chunków nie przecinają dungeonu;
@@ -107,7 +110,7 @@ Gotowe i przetestowane:
 - składanie i zapisywanie gotowego wyglądu w Generatorze postaci;
 - mikstury z czasem użycia, ruchem podczas picia, czasem efektu i cooldownem;
 - 5 przykładowych ras z wariantami male/female i pasywkami;
-- 7 klas, po 2 specjalizacje każda;
+- 6 rodzin klas i 12 specjalizacji: Warrior, Shaman, Priest, Mage, Ninja oraz Wanderer;
 - 14 małych drzewek talentów;
 - traity, umiejętności, przedmioty, stworzenia, biomy, loot, crafting i questy;
 - generator postaci pokazujący statystyki, XP i aktywne zdolności;
@@ -162,7 +165,7 @@ W folderze `C:\Users\Lenovo\Desktop\CubeForge` znajdują się skróty gry, test�
 
 Pełna instrukcja wersji testowej znajduje się w `docs/PLAYGROUND_029.md`.
 
-Sterowanie: WASD — ruch, mysz — kamera, `Shift` — sprint zużywający staminę, `Space` — skok, `Ctrl` — unik/fikołek, LPM — podstawowy atak aktualnej klasy, `1/2/3` — zdolności klasy, `P` — angielskie Adventure Menu z profesjami i First Aid, `B` — menu obozu, `V` — szybki cykl amuletów, E — interakcja, `I` — wyposażenie, Esc — anulowanie lub zamknięcie menu, F5 — zapis, F9 — wczytanie. Zmiana specjalizacji jest usługą trainera w First Hearth; prototypowy skrót `C` nie działa w normalnej rozgrywce.
+Sterowanie: WASD — ruch, mysz — kamera, `Shift` — sprint zużywający fizyczną staminę, `Space` — skok, `MMB` — unik/fikołek, `Ctrl` + kierunek ku ścianie — wspinanie, LPM — podstawowy atak aktualnej klasy, `1/2/3` — zdolności działających kontrolerów klasy, `P` — angielskie Adventure Menu z profesjami i First Aid, `B` — menu obozu, `V` — szybki cykl amuletów, E — interakcja, `I` — wyposażenie, Esc — anulowanie lub zamknięcie menu, F5 — zapis, F9 — wczytanie. Docelowo LMB buduje zasób, RMB zużywa 25–100, a cztery aktywne zdolności są przypisywane osobno. Zmiana specjalizacji jest usługą trainera w First Hearth.
 
 Projekt gry znajduje się w `godot/game`. Godot 4.7 jest przenośny i leży na Pulpicie poza repozytorium, dlatego nie zwiększa historii Git o duży plik wykonywalny.
 
@@ -273,9 +276,10 @@ var character := KostkaDB.build_character(
 
 - dashboard projektu;
 - roadmapę z priorytetem, statusem, właścicielem i zależnościami;
-- macierz 5 ras × 7 klas;
+- macierz 5 ras × 6 rodzin klas;
 - listy modeli i statusów animacji;
 - pełne tabele wszystkich danych startowych;
+- krainy, regionalną pętlę przygody, progresje użycia, docelowe sloty i kontrakty lootu co-op;
 - edytowalną krzywą XP;
 - walidacje i formatowanie warunkowe.
 
@@ -289,11 +293,11 @@ Statusy są ręcznie edytowalne. Dashboard i procent roadmapy wynikają z formu�
 - Dane gry mają być niezależne od kodu.
 - Rasa, klasa i specjalizacja powinny zmieniać styl, nie tylko liczby.
 - Drzewka pozostają małe i czytelne.
-- Multiplayer nie należy do pierwszej wersji.
+- Co-op jest aktywnym etapem alpha; host pozostaje jedynym źródłem prawdy o świecie i nagrodach.
 - Nie kopiujemy cudzych assetów, nazw ani kodu.
 
 ## Zalecany następny etap
 
-Mythbounds 0.32 zamyka pierwszą pełną ścieżkę assetu środowiska: model drzewa z CubeForge trafia do danych biomu, jest łączony przez greedy meshing i instancjonowany przez MultiMesh. Kolejny priorytet to uogólnienie tego samego pipeline’u na wiele wariantów drzew, skały i rośliny, a następnie wizualny graf quest chainów oraz pełniejsza taktyka patroli.
+Mythbounds 0.36 ma działający lokalny transport co-op host + jeden gość. Jest to wyłącznie limit pierwszej alphy; docelowo sesja obsługuje do 8 graczy (host + 7 gości). Kolejny priorytet to 15-minutowy test dwóch fizycznych komputerów, następnie host-authoritative czas, przeciwnicy, walka i loot, a później skalowanie i testy 2 → 4 → 8 z interest management. Po stabilizacji sieci powstaje pierwsza pełna kraina Verdant Forest według `docs/MYTHBOUNDS_VISION.md`.
 
 Pełny plan znajduje się w `docs/ROADMAP.md`.

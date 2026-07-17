@@ -70,7 +70,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_game.ps1 -
 Skrypt używa zweryfikowanego silnika:
 
 ```text
-C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64.exe
+C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64.exe
 ```
 
 i projektu `godot/game`, którego scena startowa to `res://scenes/main.tscn`. Projekt działa przez renderer Compatibility.
@@ -208,7 +208,7 @@ W chwili audytu katalog zawierał 67 skryptów. Dodatkowy test proceduralnego Pu
 Ustawienie wygodnej zmiennej:
 
 ```powershell
-$Godot = 'C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64_console.exe'
+$Godot = 'C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64_console.exe'
 ```
 
 Podstawowa bramka po synchronizacji danych to teraz cały tryb Quick:
@@ -247,7 +247,7 @@ Przykładowe istniejące testy istotne dla danych, świata i modeli:
 Bezpośredni test z nazwą `visual` uruchamiaj bez `--headless`, na przykład:
 
 ```powershell
-& 'C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64.exe' --path .\godot\game --script res://tests/village_visual_test.gd
+& 'C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64.exe' --path .\godot\game --script res://tests/village_visual_test.gd
 ```
 
 Runner `Benchmark` używa obecnie `--headless`, więc automatycznie sprawdza budżety i stabilność, ale nie zastępuje ręcznego pomiaru GPU. Prawdziwy benchmark graficzny uruchom bez `--headless` przez zwykłe binarium Godota.

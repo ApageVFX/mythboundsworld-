@@ -2,7 +2,7 @@
 
 ## Aktualny stan
 
-Godot 4.7 standard jest rozpakowany przenośnie do `C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot`. Gotowy projekt znajduje się w `godot/game`, używa renderera Compatibility, rozdzielczości 1280×720 i ignoruje katalog `.godot/`.
+Godot 4.7 standard jest rozpakowany przenośnie do `C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot`. Gotowy projekt znajduje się w `godot/game`, używa renderera Compatibility, rozdzielczości 1280×720 i ignoruje katalog `.godot/`.
 
 Gotowe są: Purriańska Łąka, kontroler TPP, kamera, szczegółowy proceduralny model Purrianina, automatyczne użycie opublikowanego pełnego modelu, trzy przyjazne voxelowe slime'y, grywalni Warrior i Shaman, cztery specjalizacje testowe, animacje proceduralne, quest, łup, XP, rozwój biegłości miecza i kostura, plecak, Zapomniany Gaj, Pradawny Strażnik, HUD z panelem bossa oraz zapis ręczny i automatyczny. Sekcje poniżej opisują architekturę dalszego rozwijania tego działającego prototypu.
 

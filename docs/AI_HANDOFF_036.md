@@ -4,6 +4,8 @@
 
 Co-op alpha działa jako ENet/UDP host + jeden klient. Dwa lokalne procesy połączyły się przez `127.0.0.1`; obie strony potwierdziły dwóch graczy. Synchronizowane są pozycja, obrót, nazwa i obecność. Host waliduje podstawowe pakiety ruchu. Klient ma zablokowane zapisy, interakcje, ataki, zdolności i lokalne użycie ekwipunku, ponieważ systemy świata nie są jeszcze replikowane.
 
+Host + jeden klient jest tylko limitem alpha 0.36. Docelowy limit produktu to ośmiu graczy: host + siedmiu gości. Po stabilizacji host-authoritative systemów zwiększaj pojemność etapami 2 → 4 → 8 i dodaj interest management; nie traktuj obecnej stałej liczby peerów jako decyzji projektowej.
+
 ## Kolejność dalszych zadań
 
 1. Dodać test 15-minutowego połączenia na dwóch fizycznych komputerach w LAN i log telemetryczny ping/jitter/loss.

@@ -2,6 +2,8 @@
 
 Wersja 0.36 jest pierwszym rzeczywistym testem dwuosobowej sesji Mythbounds. Jedna osoba hostuje świat, a druga łączy się bezpośrednio po IPv4. Transport używa ENet przez UDP, port `7777`, a limit wynosi dokładnie dwie osoby: host i jeden gość.
 
+Ten limit dotyczy wyłącznie prototypu 0.36. Docelowo Mythbounds obsługuje hostowaną sesję dla maksymalnie ośmiu graczy: host + siedmiu gości. Rozszerzenie będzie walidowane etapami 2 → 4 → 8 po uruchomieniu host-authoritative czasu, przeciwników, walki, lootu, interakcji i zapisów postaci.
+
 Połączenie może iść po zwykłym LAN, wirtualnym LAN Hamachi/VPN albo publicznym IPv4. W Hamachi gość wpisuje wirtualny adres hosta (często `25.x.x.x`); `127.0.0.1` działa wyłącznie na tym samym komputerze.
 
 ## Co działa
@@ -24,7 +26,8 @@ To nie jest jeszcze pełna wspólna kampania. Host jest właścicielem zapisu i 
 - `WASD` — ruch;
 - `Shift` — sprint;
 - `Space` — skok;
-- `Ctrl` — unik/przewrót;
+- `MMB` — unik/przewrót;
+- `Ctrl` + kierunek ku ścianie — wspinanie;
 - mysz — kamera;
 - `Esc` — zwolnienie lub przechwycenie myszy.
 

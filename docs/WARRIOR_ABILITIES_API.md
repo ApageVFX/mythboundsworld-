@@ -1,16 +1,25 @@
 # Warrior — umiejętności i API integracji
 
-Plik `godot/game/scripts/warrior_abilities.gd` jest niezależnym kontrolerem trzech aktywnych umiejętności. Nie wymaga zmian w scenie, dopóki nie zostanie dołączony do gracza.
+Aktualny kontroler `godot/game/scripts/warrior_abilities.gd` implementuje kanoniczną pętlę Weapon Mastera. Fizyczna stamina pozostaje własnością `Player`; kontroler przechowuje wyłącznie Rage.
 
-## Umiejętności
+## Pętla bazowa
 
-| ID | Nazwa | Koszt | Cooldown | Działanie |
-|---|---|---:|---:|---|
-| `warrior_power_strike` | Potężne cięcie | 18 | 3,5 s | 175% obrażeń w stożku, krótkie ogłuszenie, jeśli cel je obsługuje |
-| `warrior_whirlwind` | Wir stali | 32 | 7 s | 90% obrażeń wszystkim celom w promieniu 3,25 m |
-| `warrior_battle_cry` | Okrzyk bojowy | 20 | 14 s | +30% wszystkich obrażeń przez 6 s |
+| Akcja | API | Zasada |
+|---|---|---|
+| LMB | `record_basic_hit(hit_count)` | Każde zatwierdzone trafienie daje 14 Rage; pudło wywołuje metodę z zerem albo nie wywołuje jej wcale |
+| RMB | `try_use_finisher(context, requested_spend)` | Wydaje 25–100 Rage; ładowanie skaluje koszt, obrażenia, zasięg i kąt |
+| Odczyt | `get_ui_snapshot()` | Zwraca Rage, LMB/RMB, cztery sloty, cooldowny i aktywny Weapon Guard |
 
-Specjalizacja `warrior_blademaster` (Mistrz Ostrza) zmienia Wir stali w Taniec ostrzy: koszt 24, cooldown 5 s, 125% obrażeń i promień 3,8 m.
+## Cztery aktywne sloty
+
+| Slot | ID | Koszt Rage | Cooldown | Działanie |
+|---:|---|---:|---:|---|
+| 1 | `warrior_charge` | 20 | 4 s | atak w kierunku patrzenia i krótki stagger |
+| 2 | `warrior_whirlwind` | 30 | 5 s | jeden impuls 360° Weapon Mastera |
+| 3 | `warrior_guard_break` | 25 | 5 s | wąski cios i opcjonalne `apply_armor_break(duration)` |
+| 4 | `warrior_weapon_guard` | 20 | 8 s | 2,5 s aktywnej redukcji obrażeń do mnożnika 0,45 |
+
+`get_ability_for_slot()` używa numeracji 1–4. `get_incoming_damage_multiplier()` jest odczytywane przez `Player.take_damage()`.
 
 ## Minimalne podłączenie
 
@@ -20,28 +29,21 @@ var warrior_abilities := WarriorAbilities.new()
 
 func _ready() -> void:
 	add_child(warrior_abilities)
-	warrior_abilities.set_specialization("warrior_blademaster")
-	warrior_abilities.ui_state_changed.connect(_on_ability_ui_changed)
+	warrior_abilities.set_specialization("warrior_blademaster") # stabilny ID save; nazwa Weapon Master
 
-func use_warrior_ability(ability_id: String) -> void:
-	var result := warrior_abilities.try_use(ability_id, {
+func confirmed_lmb_hit() -> void:
+	warrior_abilities.record_basic_hit(1)
+
+func release_rmb(spend: float) -> Dictionary:
+	return warrior_abilities.try_use_finisher({
 		"source": self,
-		"stamina": stamina,
 		"damage": damage,
 		"facing": Vector3(sin(rotation.y), 0.0, cos(rotation.y)),
-	})
-	if result.success:
-		stamina = result.stamina_after
+	}, spend)
 ```
 
-Pole `targets` jest opcjonalne. Bez niego kontroler pobiera węzły z grupy `enemies`. Cel musi mieć metodę `take_damage(amount, attacker_position)`. Opcjonalna metoda `apply_stun(duration)` pozwala Potężnemu cięciu ogłuszyć cel.
+Pole `targets` jest opcjonalne; bez niego kontroler pobiera grupę `enemies`. Cel musi udostępniać `take_damage(amount, attacker_position)`. Opcjonalne metody to `apply_stun(duration)` i `apply_armor_break(duration)`.
 
-Przy obliczaniu zwykłego ataku należy przemnożyć obrażenia przez `get_outgoing_damage_multiplier()`, aby Okrzyk bojowy wpływał także na podstawowy atak.
-
-## Dane dla HUD-u
-
-`get_ui_snapshot(stamina)` zwraca trzy wpisy zawierające ID, nazwę, opis, planowaną ścieżkę ikony, koszt, pełny i pozostały cooldown, stosunek cooldownu oraz `available`. Zwraca też aktywną specjalizację i czas Okrzyku bojowego.
-
-Sygnały: `ability_used`, `ability_failed`, `cooldowns_changed`, `buff_changed`, `specialization_changed` i `ui_state_changed`.
+Stare ID `warrior_power_strike` i `warrior_battle_cry` są mapowane odpowiednio na `warrior_charge` i `warrior_weapon_guard`. Nie należy ich używać w nowych danych.
 
 Test: `Godot --headless --path godot/game --script res://tests/warrior_abilities_test.gd`.

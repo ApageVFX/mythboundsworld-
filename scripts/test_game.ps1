@@ -7,10 +7,14 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $ProjectPath = Join-Path $RepoRoot 'godot\game'
 $TestsPath = Join-Path $ProjectPath 'tests'
-$Godot = Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64_console.exe'
+$GodotCandidates = @(
+    (Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64_console.exe'),
+    (Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64_console.exe')
+)
+$Godot = $GodotCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 
-if (-not (Test-Path -LiteralPath $Godot)) {
-    throw "Nie znaleziono konsolowego Godota: $Godot"
+if (-not $Godot) {
+    throw "Nie znaleziono konsolowego Godota. Sprawdzono: $($GodotCandidates -join ', ')"
 }
 
 $quickNames = @(
@@ -25,7 +29,8 @@ $quickNames = @(
     'patrol_tactics_controller_test.gd',
 	'quest_journal_test.gd',
 	'first_hearth_quest_integration_test.gd',
-	'playground_test.gd',
+    'playground_test.gd',
+	'main_menu_test.gd',
 	'player_movement_test.gd',
     'world_clock_test.gd'
     'danger_region_system_test.gd'

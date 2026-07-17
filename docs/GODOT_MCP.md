@@ -7,7 +7,7 @@ CubeForge używa lokalnej kopii projektu `Coding-Solo/godot-mcp` jako pomocnicze
 - źródło: `https://github.com/Coding-Solo/godot-mcp`;
 - przypięty commit: `1209744fad78f3998f98c7394fd0f6ef50da5281`;
 - lokalizacja: `C:\Users\Lenovo\Desktop\CubeForge\Tools\godot-mcp`;
-- Godot: `C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64.exe`;
+- Godot: `C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64.exe`;
 - runtime: przypięty lokalny Node Codexa, bez `npx` pobierającego paczkę przy każdym starcie.
 
 Konfiguracja znajduje się w `C:\Users\Lenovo\.codex\config.toml` pod nazwą `mcp_servers.godot`. Tryb zatwierdzania `writes` zachowuje pytanie o narzędzia modyfikujące projekt. Serwer nie jest oznaczony jako wymagany, więc jego awaria nie blokuje uruchomienia Codexa.

@@ -117,8 +117,12 @@ func build_character(race_id: String, gender: String, class_id: String, speciali
 	stats = apply_traits(stats, trait_ids)
 	var model_key := "female_model" if gender == "female" else "male_model"
 	var abilities := csv_ids(character_class.get("starting_abilities", ""))
-	if specialization_active and not str(specialization.get("signature_ability", "")).is_empty():
-		abilities.append(str(specialization.signature_ability))
+	if specialization_active:
+		for ability_id in csv_ids(specialization.get("abilities", "")):
+			if ability_id not in abilities:
+				abilities.append(ability_id)
+		if abilities.size() <= 2 and not str(specialization.get("signature_ability", "")).is_empty():
+			abilities.append(str(specialization.signature_ability))
 	return {
 		"race": race_id,
 		"gender": gender,

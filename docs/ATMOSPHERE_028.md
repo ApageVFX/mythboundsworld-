@@ -34,7 +34,7 @@ Mgła standardowa działa w rendererze Compatibility. Jest celowo subtelna za dn
 ## Testowanie
 
 ```powershell
-& 'C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64_console.exe' --headless --path .\godot\game --script res://tests/atmosphere_system_test.gd
+& 'C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64_console.exe' --headless --path .\godot\game --script res://tests/atmosphere_system_test.gd
 .\scripts\test_game.cmd Visual
 .\scripts\test_game.cmd Benchmark
 ```

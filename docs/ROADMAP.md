@@ -12,8 +12,8 @@ Status: **Gotowe**
 - format JSON;
 - walidator;
 - 5 ras;
-- 7 klas;
-- 14 specjalizacji;
+- 6 rodzin klas;
+- 12 specjalizacji;
 - 14 drzewek;
 - generator postaci;
 - biblioteka 220 slotów wyglądu i składanie zestawów postaci;
@@ -42,7 +42,7 @@ Status: **Gotowe**
 6. Błędy parsera naprawione.
 7. Test `tests/smoke_test.gd` przechodzi w trybie headless.
 
-Definicja ukończenia: projekt startuje bez błędów, loader zwraca Człowieka, Warriora i Guardian, a `build_character()` tworzy statystyki.
+Definicja ukończenia: projekt startuje bez błędów, loader zwraca Purrianina, Warriora i Weapon Mastera, a `build_character()` tworzy statystyki oraz pełną pulę sześciu zdolności specjalizacji.
 
 ## Etap 2 — Grywalna postać
 
@@ -60,6 +60,7 @@ Status: **Gotowe dla pierwszego pionowego wycinka**
 - unik — gotowe;
 - skok, sprint, fikołek i wejście na pojedynczy stopień — gotowe w 0.30;
 - prosty HUD — gotowe.
+- angielskie menu główne z Continue/New Journey/Co-op/Settings oraz wejściami testowymi — gotowe w 0.38.
 
 Definicja ukończenia: gracz może poruszać się po arenie, atakować cel testowy i nie przenika przez podłoże.
 
@@ -191,7 +192,28 @@ Jeden lekki kontroler taktyczny prowadzi trzyosobowy patrol Warrior/Hunter/Mage.
 
 Pięć questów wielu NPC tworzy pierwszy pełny rozdział: Empty Flask, studnia, Meadow Silverleaf, Travel Bedroll oraz nocna obrona przed patrolem. Dziennik zapisuje stan po stabilnych ID, nagrody są atomowe, a ukończenie otwiera Scout’s Trail. CubeForge edytuje i waliduje ten sam graf. Następny krok to pełny ekran Quest Journal w istniejącym Adventure Menu.
 
-## Etap 7 — Pięć ras i klasy
+## Etap 6B — Pierwsza pełna kraina Mythbounds
+
+Status: **Planowane po stabilizacji host-authoritative co-opu**
+
+- kanoniczny kontrakt produktu i regionalnej pętli — gotowy w `MYTHBOUNDS_VISION.md`;
+- klasyfikacja szary/zielony/żółty/pomarańczowy/czerwony zamiast numeru poziomu w HUD;
+- `pressure_combo` przełamujące część redukcji trudnego celu;
+- Defense 1–300 z zabezpieczeniem przed treningiem na środowisku i trywialnych celach;
+- punkt postaci co poziom i maksymalnie osiem aktywnych zdolności na pasku;
+- rozszerzenie ekwipunku do 11 slotów noszonych oraz `weapon/off_hand`, z migracją save;
+- śmierć przy najbliższym aktywnym waystone, utrata części złota i XP bez utraty poziomu;
+- generator krainy: jedna wioska standardowo, dwie tylko dla dużej krainy i minimum sześć chunków dystansu;
+- Verdant Forest z regionalnym rozdziałem, dzikim obozem, minibossem i jednym głównym proceduralnym dungeonem;
+- drugi dungeon wyłącznie jako opcjonalny wynik dużej krainy;
+- wspinanie, skradanie i wspólny framework zdolności podróżnych;
+- minimapa 3D, mapa `M`, napis wejścia do krainy, muzyka i blend skyboxu;
+- wspólny zwykły loot first-pick i osobny boss `personal_loot_claim` w co-opie;
+- brak swobodnej destrukcji terenu; tylko oznaczone blockery jaskiń dla ładunków.
+
+Definicja ukończenia: drużyna 1–8 graczy przechodzi pełną pętlę Verdant Forest opisaną w `MYTHBOUNDS_VISION.md`, zachowuje stan po reconnect, klient utrzymuje minimum 30 FPS na Intel UHD 620, a host przechodzi testy obciążenia 2 → 4 → 8.
+
+## Etap 7 — Pięć ras, sześć rodzin klas i dwanaście specjalizacji
 
 Status: **W toku — dwie klasy grywalne**
 
@@ -203,7 +225,9 @@ Status: **W toku — dwie klasy grywalne**
 - Animation Studio do ręcznego tworzenia klipów postaci, stworzeń i drzew — gotowe w pierwszej wersji; finalne klipy assetów pozostają pracą twórczą;
 - runtime modal wyboru Warrior/Shaman i specjalizacji — zachowany jako narzędzie testowe; skrót `C` jest wyłączony w normalnej pętli 0.25, a specjalizację zmienia trainer;
 - pasywki ras;
-- Warrior i Shaman — gotowe jako dwie klasy testowe;
+- Warrior/Weapon Master — kanoniczna pętla LMB–Rage–ładowany RMB oraz cztery sloty wdrożone i przetestowane;
+- Shaman — grywalny starszy kontroler; następny w kolejce do migracji Spirit–RMB i czterech slotów;
+- pozostałe cztery rodziny i wszystkie 12 zestawów zdolności — zatwierdzone w danych i `CLASS_COMBAT_DESIGN.md`, jeszcze nie grywalne;
 - dwie specjalizacje Shamana z różnym trzecim slotem — gotowe;
 - kolejne klasy pojedynczo po balansie istniejącej pary;
 - docelowe odblokowanie specjalizacji na poziomie 10; poziom 1 pozostaje wyjątkiem testowym 0.19.
@@ -262,8 +286,8 @@ Definicja ukończenia: demo działa na laptopie docelowym bez krytycznych błęd
 
 ## Kolejność bez skrótów
 
-Nie przechodź do pełnego proceduralnego świata przed ukończeniem walki na arenie. Nie modeluj wszystkich ras przed potwierdzeniem pipeline jednej postaci. Nie implementuj 7 klas jednocześnie. Każdy kolejny etap ma redukować ryzyko następnego.
+Nie przechodź do pełnego proceduralnego świata przed ukończeniem walki na arenie. Nie modeluj wszystkich ras przed potwierdzeniem pipeline jednej postaci. Implementuj specjalizacje pionowo, zaczynając od migracji Warrior/Weapon Master do LMB–Rage–RMB. Każdy kolejny etap ma redukować ryzyko następnego.
 
-Etap 0.36: działający co-op alpha host + jeden gość, ruch i obecność po ENet/UDP 7777 — gotowe lokalnie. Najbliższy krok: 15-minutowy test dwóch fizycznych komputerów w LAN, potem host-authoritative czas świata i przeciwnicy. Quest Journal UI pozostaje następnym zadaniem single-player, ale synchronizacja questów może wejść dopiero po walce, loot i interakcjach zarządzanych przez hosta.
+Etap 0.36: działający co-op alpha host + jeden gość, ruch i obecność po ENet/UDP 7777 — gotowe lokalnie. Najbliższy krok: 15-minutowy test dwóch fizycznych komputerów w LAN, potem host-authoritative czas świata, przeciwnicy, walka i loot. Następnie pojemność rośnie etapami 2 → 4 → 8 z interest management; docelowy limit to host + siedmiu gości. Quest Journal UI może rozwijać się równolegle jako widok, ale synchronizacja questów wejdzie dopiero po walce, loocie i interakcjach zarządzanych przez hosta.
 
-Po stabilizacji podstawowego co-opu następny etap świata obejmuje testową drogę między First Hearth i drugim hubem: trwały graf, subtelny materiał nawierzchni, szare voxelowe obrzeże, latarnie nocne oraz jeden segment przełęczy/jaskini. Projekt jest zapisany w `WORLD_ROADS_AND_LANTERNS.md`; runtime pozostaje planowany.
+Po stabilizacji podstawowego co-opu następny etap świata łączy testową drogę między First Hearth i drugim hubem z fundamentem regionów. Droga nadal prowadzi wyłącznie wioska ↔ wioska. Następnie powstaje Verdant Forest: kolory zagrożenia, regionalny quest, waystone, dungeon, personal loot bossa i finał prowadzący dalej. Projekty są zapisane w `WORLD_ROADS_AND_LANTERNS.md` oraz `MYTHBOUNDS_VISION.md`; runtime pozostaje planowany.

@@ -21,6 +21,8 @@
 5. Host odrzuca pakiety z błędnymi liczbami, zbyt wysoką częstotliwością, pozycją poza światem albo nadmiernym skokiem.
 6. Host rozsyła zatwierdzone snapshoty obu graczy. Zdalny model interpoluje je i nie ma kolizji.
 
+Powyższy limit i snapshoty obu graczy opisują wyłącznie prototyp 0.36. Docelowa konfiguracja to host + maksymalnie siedmiu klientów. Rozszerzenie musi używać interest management, stabilnych `network_entity_id`, snapshotów per obszar oraz testów etapowych 2 → 4 → 8; nie wolno rozsyłać pełnego stanu całego świata do każdego gracza.
+
 ## Reguły dla przyszłych implementacji
 
 - Klient wysyła zamiar: `attack`, `interact`, `gather`, `craft`; nigdy gotowy wynik ani nagrodę.

@@ -2,9 +2,9 @@
 
 ## Najpierw test w jednym domu / tej samej sieci Wi-Fi
 
-1. Wyślij dziewczynie cały plik `Mythbounds_Coop_0.36_Windows.zip`.
+1. Wyślij koledze cały plik `Mythbounds_Tester_0.38_Windows.zip`.
 2. Oboje rozpakujcie ZIP do zwykłego folderu. Nie uruchamiajcie gry bezpośrednio z archiwum.
-3. Host otwiera `START_MYTHBOUNDS.cmd`, wpisuje nazwę i wybiera `HOST CO-OP`.
+3. Po rozpakowaniu host otwiera `START_MYTHBOUNDS.cmd`, wybiera `CO-OP`, wpisuje nazwę i wybiera `HOST CO-OP`. `NEW JOURNEY` uruchamia tryb single player.
 4. Host uruchamia `ipconfig` w Terminalu Windows i odczytuje `IPv4 Address` aktywnej karty, np. `192.168.1.25`.
 5. Gość otwiera `START_MYTHBOUNDS.cmd`, wpisuje nazwę, adres hosta i wybiera `JOIN BY IP`.
 6. Gdy Windows zapyta o zaporę, host zezwala grze w sieci prywatnej.

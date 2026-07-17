@@ -12,7 +12,7 @@ Postać
 ├─ klasa
 ├─ specjalizacja po osiągnięciu wymaganego poziomu
 ├─ poziom i XP
-├─ aktywne umiejętności
+├─ maksymalnie 8 przypisanych aktywnych umiejętności
 ├─ pasywki i traity
 └─ wyposażenie
 ```
@@ -107,85 +107,44 @@ Początkowy budżet to około 2–8 tys. zapisanych voxeli na kompletną postać
 
 ## Klasy i specjalizacje
 
-### Shaman
+Bazowy roster ma sześć rodzin i dwanaście specjalizacji:
 
-- Zasób: spirit.
-- Start: Pocisk ducha.
-- Pasywka: większa pula energii duchowej.
-- Przywoływacz Duchów: wsparcie, duchy i kontrola przestrzeni.
-- Tkacz Burz: błyskawice, łańcuchy i ofensywna magia żywiołu.
+| Rodzina | Specjalizacja A | Specjalizacja B | Zasób |
+|---|---|---|---|
+| Warrior | Weapon Master | Berserker | Rage |
+| Shaman | Spirit Shaman | Elementalist | Spirit |
+| Priest | Priest of Light | Cult Priest | Mana |
+| Mage | Phase Mage | Wizard | Mana |
+| Ninja | Shinobi | Samurai | Focus |
+| Wanderer | Hunter | Bard | Focus/Rhythm |
 
-### Priest
-
-- Zasób: mana.
-- Start: Mniejsze leczenie.
-- Pasywka: wytrzymałość lub wzmocnione leczenie po dodaniu statystyki healing_power.
-- Światłonośca: leczenie połączone z obrażeniami światła.
-- Strażnik Życia: obszarowe leczenie i ochrona.
-
-### Mage
-
-- Zasób: mana.
-- Start: Pocisk arkany.
-- Pasywka: zwiększona moc.
-- Piromanta: obrażenia, podpalenie i ryzyko.
-- Władca Mrozu: spowolnienia, kontrola i defensywa.
-
-### Warrior
-
-- Zasób: stamina.
-- Start: Uderzenie tarczą.
-- Pasywka: dodatkowy pancerz.
-- Guardian: blokowanie, tarcza, ochrona.
-- Blademaster: tempo, kombinacje i ofensywa.
-
-### Berserker
-
-- Zasób: rage.
-- Start: Dziki zamach.
-- Pasywka: zwiększone obrażenia.
-- Żniwiarz Krwi: agresja i odzyskiwanie życia przez atak.
-- Juggernaut: odporność na przerwanie i ciężkie uderzenia.
-
-### Ninja
-
-- Zasób: focus.
-- Start: Cios cienia.
-- Pasywka: szybkość.
-- Tancerz Cienia: przemieszczenia, uniki i atak z pozycji.
-- Duelista: szybkie serie i pojedynczy cel.
-
-### Hunter
-
-- Zasób: focus.
-- Start: Celny strzał.
-- Pasywka: szansa krytyczna.
-- Beastmaster: towarzysz i kontrola przeciwnika.
-- Ranger: dystans, mobilność i obszarowe strzały.
+Każda rodzina zaczyna z akcją LMB generującą zasób po trafieniu i ładowaną akcją RMB zużywającą 25–100. Każda specjalizacja ma sześć zdolności, z których gracz przypisuje cztery. Pełny opis broni, pasywek, zdolności i talentów znajduje się w `CLASS_COMBAT_DESIGN.md`.
 
 ## Zasady specjalizacji
 
-- Wybór domyślnie na poziomie 10.
+- Specjalizacja jest wybierana od początku; umiejętności odblokowują się kolejno w małym drzewku.
 - Jedna specjalizacja aktywna jednocześnie.
 - Zmiana specjalizacji może być dozwolona w osadzie lub za koszt, nie w walce.
-- Specjalizacja daje jedną pasywkę i jedną charakterystyczną aktywną zdolność.
+- Specjalizacja daje pasywkę i sześć aktywnych zdolności, ale tylko cztery mieszczą się na pasku.
 - Różnica ma być widoczna w decyzjach podczas walki.
 - Nie wystarczy zmiana `+8% damage`.
 
-## Małe drzewka
+## Małe drzewka i punkty co poziom
 
-Każda specjalizacja ma budżet około 5 punktów. Przykładowa struktura:
+Każdy poziom daje jeden `character_point`. Punkty są wydawane w krótkim drzewku klasy, specjalizacji albo przygody. Drzewka pozostają niewielkie dzięki węzłom wielorangowym i znaczącym rozwidleniom zamiast dziesiątek drobnych bonusów.
+
+Przykładowa struktura jednego fragmentu:
 
 ```text
-Fundament (1 punkt)
+Fundament (1–3 rangi)
         |
    ┌────┴────┐
-Wariant A  Wariant B (po 2 punkty)
+Wariant A  Wariant B (po 2–3 rangi)
    └────┬────┘
-Mistrzostwo (2 punkty)
+Mistrzostwo (1–3 rangi)
 ```
 
-Wariant A i B powinny być alternatywą, nie obowiązkowym kompletem. Na początku narzędzie przechowuje węzły jako tekst. Runtime potrzebuje później struktury `id`, `cost`, `level_required`, `prerequisites`, `effect`.
+Wariant A i B powinny być alternatywą, nie obowiązkowym kompletem. Runtime potrzebuje struktury `id`, `max_rank`, `cost`, `level_required`, `prerequisites`, `effect`. Trainer w wiosce resetuje punkty za złoto.
 
 ## XP i poziomy
 
@@ -195,7 +154,8 @@ Domyślne ustawienia:
 - bazowe XP: 100;
 - wzrost: 1.16;
 - specjalizacja: poziom 10;
-- punkt talentu: co 3 poziomy po specjalizacji.
+- jeden `character_point` za każdy zdobyty poziom;
+- utrata XP po śmierci nie może obniżyć poziomu ani odebrać wydanych punktów.
 
 Obecna krzywa:
 
@@ -237,8 +197,8 @@ Build powinien zawierać:
 - rasa i jej pasywka;
 - klasa;
 - specjalizacja;
-- 3–4 aktywne umiejętności;
-- maksymalnie kilka talentów;
+- 4 aktywne umiejętności wybrane z sześciu zdolności specjalizacji, poza stałymi LMB/RMB;
+- niewielką liczbę rozpoznawalnych węzłów, część z kilkoma rangami;
 - broń;
 - pancerz lub akcesoria;
 - 0–2 dodatkowe traity.

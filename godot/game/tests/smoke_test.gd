@@ -61,7 +61,7 @@ func _run() -> void:
 	var crafting_menu := game.get_node_or_null("CraftingMenu")
 	_check(crafting_menu != null, "crafting menu spawned")
 	_check(game.get_node_or_null("PurrianScoutMira") != null, "Purrian scout NPC spawned")
-	var quest_manager := game.get_node_or_null("QuestJournal")
+	var quest_manager := game.get_node_or_null("PurrianScoutQuestChain")
 	_check(quest_manager != null, "NPC quest chain spawned")
 	# The dedicated First Hearth integration test exercises the five-step starter
 	# chapter. This smoke section keeps the older Scout's Trail regression focused.
@@ -79,7 +79,7 @@ func _run() -> void:
 		_check(float(player.max_health) > 0.0, "player stats initialized")
 		_check(player.get_node_or_null("PurrianAvatar") != null, "detailed Purrian avatar spawned")
 		_check(player.get_node_or_null("WarriorAbilities") != null, "Warrior ability controller spawned")
-		_check(player.get_ability_snapshot().get("abilities", []).size() == 3, "three Warrior abilities available")
+		_check(player.get_ability_snapshot().get("abilities", []).size() == 4, "four Weapon Master abilities available")
 		var enemies := get_nodes_in_group("enemies")
 		var slimes: Array[Node] = []
 		var beetles: Array[Node] = []
@@ -95,9 +95,11 @@ func _run() -> void:
 			_check(not beetles.is_empty() and beetles[0].get_node_or_null("StoneBeetleVoxelVisual") != null, "detailed voxel beetle spawned")
 			slimes[0].global_position = player.global_position + Vector3(0.0, 0.0, 2.0)
 			var health_before: float = float(slimes[0].health)
-			player.call("_use_ability", "warrior_power_strike")
+			player.ability_controller.call("set_resource", 100.0)
+			var stamina_before_ability := float(player.stamina)
+			player.call("_use_ability", "warrior_charge")
 			await process_frame
-			_check(float(slimes[0].health) < health_before and float(player.stamina) < float(player.max_stamina), "integrated Warrior ability damages and spends stamina")
+			_check(float(slimes[0].health) < health_before and is_equal_approx(float(player.stamina), stamina_before_ability), "integrated Warrior ability damages with Rage and preserves movement stamina")
 			_check(game.try_interact(player), "player can interact with scout")
 			_check(str(quest_manager.get_current_quest().status) == "active", "scout interaction accepts the quest")
 			for enemy in slimes:

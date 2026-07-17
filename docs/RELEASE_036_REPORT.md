@@ -4,6 +4,8 @@
 
 Pierwszy sendable co-op preview: host + jeden gość, bez instalacji Godota, bezpośrednio po IPv4 i UDP 7777. Wspólna obecność i ruch są gotowe do testu dwóch komputerów. Systemy świata pozostają bezpiecznie po stronie hosta.
 
+Zakres dwóch osób jest ograniczeniem tego wydania testowego. Docelowy produkt obsługuje do 8 graczy (host + 7 gości), po etapowym rozszerzeniu i testach 2 → 4 → 8.
+
 ## Testy wykonane
 
 - import projektu Godot 4.7 i rejestracja trzech nowych klas: bez błędów parsera;
@@ -21,4 +23,4 @@ Pierwszy sendable co-op preview: host + jeden gość, bez instalacji Godota, bez
 
 Nie wykonano jeszcze testu przez Internet, router/CGNAT ani na dwóch fizycznych PC. Nie są współdzielone walka, questy, przeciwnicy, loot, crafting, zasoby, obozy ani czas świata. Te elementy są jawnie zablokowane u gościa.
 
-Rekomendowany pierwszy test zewnętrzny to wspólna sieć Hamachi/VPN: gość podaje wirtualny IPv4 hosta, a nie `localhost`. Paczka do wysłania jest na Pulpicie w `CubeForge/02_Game_Builds/Current`.
+Rekomendowany pierwszy test zewnętrzny to wspólna sieć Hamachi/VPN: gość podaje wirtualny IPv4 hosta, a nie `localhost`. Paczka do wysłania jest na Pulpicie w `CubeForge/02_GRA_MYTHBOUNDS/Aktualna`.

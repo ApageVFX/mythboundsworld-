@@ -11,8 +11,15 @@ const SPRINT_MULTIPLIER := 1.55
 const SPRINT_STAMINA_PER_SECOND := 14.0
 const STAMINA_REGEN_PER_SECOND := 20.0
 const DODGE_STAMINA_COST := 25.0
+const CLIMB_SPEED := 3.2
+const CLIMB_FORWARD_SPEED := 1.6
+const CLIMB_STAMINA_PER_SECOND := 16.0
+const CLIMB_REACH := 0.9
+const CLIMB_EDGE_GRACE_SECONDS := 0.18
+const CLIMB_MAX_NORMAL_Y := 0.35
 const MAX_STEP_HEIGHT := 0.6
 const STEP_FORWARD_THRESHOLD := 0.72
+const CLASS_POWER_MAX_CHARGE_SECONDS := 1.2
 
 signal stats_changed(health: float, max_health: float, stamina: float, max_stamina: float)
 signal abilities_changed(snapshot: Dictionary)
@@ -35,6 +42,10 @@ var invulnerable_time := 0.0
 var _jump_buffer_time := 0.0
 var _coyote_time := 0.0
 var _sprinting := false
+var _climbing := false
+var _climb_edge_grace_time := 0.0
+var _class_power_charge_time := 0.0
+var _class_power_charging := false
 var _last_move := Vector3.FORWARD
 var _camera_rig: Node3D
 var _camera_pitch: Node3D
@@ -67,6 +78,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var game_root := get_parent()
 	var camp_preview_active := game_root != null and game_root.has_method("is_camp_preview_active") and bool(game_root.call("is_camp_preview_active"))
+	var gameplay_input_active := not camp_preview_active and (_accepts_gameplay_mouse_mode(Input.mouse_mode) or DisplayServer.get_name() == "headless")
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	invulnerable_time = maxf(0.0, invulnerable_time - delta)
 	if health > 0.0 and health < max_health and health_regen > 0.0:
@@ -76,61 +88,89 @@ func _physics_process(delta: float) -> void:
 		_coyote_time = COYOTE_TIME_SECONDS
 	else:
 		_coyote_time = maxf(0.0, _coyote_time - delta)
-	if Input.is_action_just_pressed("jump"):
-		_jump_buffer_time = JUMP_BUFFER_SECONDS
-	else:
-		_jump_buffer_time = maxf(0.0, _jump_buffer_time - delta)
-	var jumped_this_frame := false
-	if not camp_preview_active and dodge_time <= 0.0 and _jump_buffer_time > 0.0 and _coyote_time > 0.0:
-		velocity.y = JUMP_VELOCITY
-		_jump_buffer_time = 0.0
-		_coyote_time = 0.0
-		jumped_this_frame = true
-	if not grounded_before_move and not jumped_this_frame:
-		velocity.y -= _gravity * delta
-	elif not jumped_this_frame:
-		velocity.y = -0.1
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var basis := Basis(Vector3.UP, _camera_rig.rotation.y)
 	var direction := (basis * Vector3(input.x, 0.0, input.y)).normalized()
 	if not direction.is_zero_approx():
 		_last_move = direction
 		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 12.0))
-	_sprinting = not camp_preview_active and dodge_time <= 0.0 and grounded_before_move and not direction.is_zero_approx() and Input.is_action_pressed("sprint") and stamina > 0.0
-	if _sprinting:
-		stamina = maxf(0.0, stamina - SPRINT_STAMINA_PER_SECOND * delta)
+	var climb_requested := gameplay_input_active and dodge_time <= 0.0 and stamina > 0.0 and not direction.is_zero_approx() and Input.is_action_pressed("climb")
+	if climb_requested:
+		if _has_climbable_wall(direction):
+			_climb_edge_grace_time = CLIMB_EDGE_GRACE_SECONDS
+		else:
+			_climb_edge_grace_time = maxf(0.0, _climb_edge_grace_time - delta)
+		_climbing = _climb_edge_grace_time > 0.0
 	else:
-		stamina = minf(max_stamina, stamina + STAMINA_REGEN_PER_SECOND * delta)
-	if not camp_preview_active and Input.is_action_just_pressed("dodge") and stamina >= DODGE_STAMINA_COST and dodge_time <= 0.0:
+		_climbing = false
+		_climb_edge_grace_time = 0.0
+	if gameplay_input_active and not _climbing and Input.is_action_just_pressed("jump"):
+		_jump_buffer_time = JUMP_BUFFER_SECONDS
+	else:
+		_jump_buffer_time = maxf(0.0, _jump_buffer_time - delta)
+	var jumped_this_frame := false
+	if _climbing:
+		_jump_buffer_time = 0.0
+		_coyote_time = 0.0
+		velocity.y = CLIMB_SPEED
+	elif gameplay_input_active and dodge_time <= 0.0 and _jump_buffer_time > 0.0 and _coyote_time > 0.0:
+		velocity.y = JUMP_VELOCITY
+		_jump_buffer_time = 0.0
+		_coyote_time = 0.0
+		jumped_this_frame = true
+	if not _climbing and not grounded_before_move and not jumped_this_frame:
+		velocity.y -= _gravity * delta
+	elif not _climbing and not jumped_this_frame:
+		velocity.y = -0.1
+	_sprinting = gameplay_input_active and not _climbing and dodge_time <= 0.0 and grounded_before_move and not direction.is_zero_approx() and Input.is_action_pressed("sprint") and stamina > 0.0
+	if gameplay_input_active and not _climbing and Input.is_action_just_pressed("dodge") and stamina >= DODGE_STAMINA_COST and dodge_time <= 0.0:
 		stamina -= DODGE_STAMINA_COST
 		dodge_time = 0.28
 		invulnerable_time = 0.38
 		_sprinting = false
 		_animate_dodge_roll()
 		GameState.message_requested.emit("Dodge roll")
+	if _climbing:
+		stamina = maxf(0.0, stamina - CLIMB_STAMINA_PER_SECOND * delta)
+	elif _sprinting:
+		stamina = maxf(0.0, stamina - SPRINT_STAMINA_PER_SECOND * delta)
+	elif dodge_time <= 0.0:
+		stamina = minf(max_stamina, stamina + STAMINA_REGEN_PER_SECOND * delta)
 	if dodge_time > 0.0:
 		dodge_time -= delta
 		velocity.x = _last_move.x * 12.0
 		velocity.z = _last_move.z * 12.0
+	elif _climbing:
+		velocity.x = direction.x * CLIMB_FORWARD_SPEED
+		velocity.z = direction.z * CLIMB_FORWARD_SPEED
 	else:
 		var target_speed := move_speed * (SPRINT_MULTIPLIER if _sprinting else 1.0)
 		velocity.x = move_toward(velocity.x, direction.x * target_speed, 24.0 * delta)
 		velocity.z = move_toward(velocity.z, direction.z * target_speed, 24.0 * delta)
 	if not camp_preview_active and Input.is_action_just_pressed("attack"):
 		attack()
+	if gameplay_input_active and not camp_preview_active and Input.is_action_just_pressed("class_power"):
+		_class_power_charging = true
+		_class_power_charge_time = 0.0
+	if _class_power_charging and Input.is_action_pressed("class_power"):
+		_class_power_charge_time = minf(CLASS_POWER_MAX_CHARGE_SECONDS, _class_power_charge_time + delta)
+	if _class_power_charging and Input.is_action_just_released("class_power"):
+		_use_class_power_action()
 	if not camp_preview_active and Input.is_action_just_pressed("ability_1"):
 		_use_ability_slot(0)
 	if not camp_preview_active and Input.is_action_just_pressed("ability_2"):
 		_use_ability_slot(1)
 	if not camp_preview_active and Input.is_action_just_pressed("ability_3"):
 		_use_ability_slot(2)
+	if not camp_preview_active and Input.is_action_just_pressed("ability_4"):
+		_use_ability_slot(3)
 	if not camp_preview_active and Input.is_action_just_pressed("interact"):
 		var interaction_handled := false
 		if game_root != null and game_root.has_method("try_interact"):
 			interaction_handled = bool(game_root.call("try_interact", self))
 		if not interaction_handled:
 			use_or_equip()
-	_move_and_step(delta, grounded_before_move and not jumped_this_frame and dodge_time <= 0.0)
+	_move_and_step(delta, grounded_before_move and not jumped_this_frame and dodge_time <= 0.0 and not _climbing)
 	_animate_movement(delta)
 	_camera_rig.global_position = global_position + Vector3(0.0, 1.55, 0.0)
 	GameState.player_position = global_position
@@ -139,6 +179,32 @@ func _physics_process(delta: float) -> void:
 
 func is_sprinting() -> bool:
 	return _sprinting
+
+
+func is_climbing() -> bool:
+	return _climbing
+
+
+func _accepts_gameplay_mouse_mode(mouse_mode: int) -> bool:
+	return mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+func _has_climbable_wall(direction: Vector3) -> bool:
+	var horizontal_direction := Vector3(direction.x, 0.0, direction.z).normalized()
+	if horizontal_direction.is_zero_approx() or get_world_3d() == null:
+		return false
+	var space_state := get_world_3d().direct_space_state
+	for height in [0.5, 1.15]:
+		var ray_start := global_position + Vector3.UP * float(height)
+		var query := PhysicsRayQueryParameters3D.create(ray_start, ray_start + horizontal_direction * CLIMB_REACH, 1, [get_rid()])
+		query.collide_with_areas = false
+		var hit := space_state.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var normal: Vector3 = hit.get("normal", Vector3.UP)
+		if absf(normal.y) <= CLIMB_MAX_NORMAL_Y:
+			return true
+	return false
 
 
 func _move_and_step(delta: float, can_step: bool) -> bool:
@@ -191,7 +257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_camera_pitch.rotation.x = clampf(_camera_pitch.rotation.x - event.relative.y * 0.0024, deg_to_rad(-55.0), deg_to_rad(25.0))
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func attack() -> void:
@@ -226,6 +292,8 @@ func attack() -> void:
 		hit = true
 	if hit:
 		GameState.record_weapon_use(weapon_skill, 1)
+		if GameState.player_class == "warrior" and is_instance_valid(ability_controller) and ability_controller.has_method("record_basic_hit"):
+			ability_controller.call("record_basic_hit", 1)
 		GameState.message_requested.emit("Hit! Weapon skill increased.")
 	_animate_current_weapon()
 
@@ -261,9 +329,7 @@ func _weapon_skill_damage_multiplier() -> float:
 func get_ability_snapshot() -> Dictionary:
 	if not is_instance_valid(ability_controller):
 		return {}
-	if ability_controller.get_script() == ShamanAbilities:
-		return ability_controller.get_ui_snapshot()
-	return ability_controller.get_ui_snapshot(stamina, max_stamina)
+	return ability_controller.get_ui_snapshot()
 
 func _setup_abilities() -> void:
 	if is_instance_valid(ability_controller):
@@ -318,13 +384,9 @@ func _use_ability(ability_id: String) -> void:
 		"facing": facing,
 		"allies": [self],
 	}
-	if GameState.player_class == "warrior":
-		context["stamina"] = stamina
 	var result: Dictionary = ability_controller.try_use(ability_id, context)
 	if not bool(result.get("success", false)):
 		return
-	if GameState.player_class == "warrior":
-		stamina = float(result.stamina_after)
 	var weapon_skill := _current_weapon_skill()
 	if int(result.get("targets_hit", 0)) > 0 and not weapon_skill.is_empty():
 		GameState.record_weapon_use(weapon_skill, int(result.targets_hit))
@@ -333,20 +395,52 @@ func _use_ability(ability_id: String) -> void:
 		_emit_ability_state()
 		return
 	match ability_id:
-		WarriorAbilities.POWER_STRIKE:
-			GameState.message_requested.emit("Mighty Slash: %d hits" % int(result.targets_hit))
+		WarriorAbilities.CHARGE:
+			GameState.message_requested.emit("Charge: %d hits" % int(result.targets_hit))
 			_animate_current_weapon()
 		WarriorAbilities.WHIRLWIND:
-			GameState.message_requested.emit("Blade Dance: %d hits" % int(result.targets_hit))
+			GameState.message_requested.emit("Whirlwind: %d hits" % int(result.targets_hit))
 			_animate_whirlwind()
-		WarriorAbilities.BATTLE_CRY:
-			GameState.message_requested.emit("Battle Cry: +30% damage for 6 s")
+		WarriorAbilities.GUARD_BREAK:
+			GameState.message_requested.emit("Guard Break: %d hits" % int(result.targets_hit))
+			_animate_current_weapon()
+		WarriorAbilities.WEAPON_GUARD:
+			GameState.message_requested.emit("Weapon Guard active")
 			_animate_battle_cry()
+	_emit_ability_state()
+
+func _use_class_power_action() -> void:
+	var held := _class_power_charge_time
+	_class_power_charging = false
+	_class_power_charge_time = 0.0
+	if GameState.player_class != "warrior" or not is_instance_valid(ability_controller) or not ability_controller.has_method("try_use_finisher"):
+		return
+	var game_root := get_parent()
+	if game_root != null and game_root.has_method("is_remote_client_world_locked") and bool(game_root.call("is_remote_client_world_locked")):
+		GameState.message_requested.emit("Co-op Alpha: shared combat is not enabled yet.")
+		return
+	var charge_ratio := clampf(held / CLASS_POWER_MAX_CHARGE_SECONDS, 0.0, 1.0)
+	var requested_spend := lerpf(WarriorAbilities.FINISHER_MIN_COST, WarriorAbilities.FINISHER_MAX_COST, charge_ratio)
+	var facing := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
+	var result: Dictionary = ability_controller.call("try_use_finisher", {
+		"source": self,
+		"damage": damage * _weapon_skill_damage_multiplier(),
+		"facing": facing,
+	}, requested_spend)
+	if not bool(result.get("success", false)):
+		return
+	var weapon_skill := _current_weapon_skill()
+	if int(result.get("targets_hit", 0)) > 0 and not weapon_skill.is_empty():
+		GameState.record_weapon_use(weapon_skill, int(result.targets_hit))
+	GameState.message_requested.emit("Weapon Finisher: %.0f Rage, %d hits" % [float(result.get("resource_cost", 0.0)), int(result.get("targets_hit", 0))])
+	_animate_current_weapon()
 	_emit_ability_state()
 
 func _on_ability_failed(_ability_id: String, reason: String) -> void:
 	if reason == "not_enough_stamina":
 		GameState.message_requested.emit("Not enough stamina")
+	elif reason == "not_enough_rage":
+		GameState.message_requested.emit("Not enough Rage")
 	elif reason == "not_enough_spirit":
 		GameState.message_requested.emit("Not enough Spirit")
 	elif reason == "cooldown":
@@ -486,6 +580,8 @@ func take_damage(amount: float) -> void:
 	if invulnerable_time > 0.0 or health <= 0.0:
 		return
 	var incoming := maxf(0.0, amount)
+	if is_instance_valid(ability_controller) and ability_controller.has_method("get_incoming_damage_multiplier"):
+		incoming *= float(ability_controller.call("get_incoming_damage_multiplier"))
 	var reduced := incoming * (100.0 / (100.0 + maxf(0.0, armor))) * (1.0 - clampf(versatility * 0.5, 0.0, 0.35))
 	reduced = maxf(1.0, reduced) if incoming > 0.0 else 0.0
 	health = maxf(0.0, health - reduced)
@@ -518,6 +614,8 @@ func use_or_equip() -> void:
 func respawn(at: Vector3) -> void:
 	global_position = at
 	velocity = Vector3.ZERO
+	_climbing = false
+	_climb_edge_grace_time = 0.0
 	health = max_health
 	stamina = max_stamina
 	invulnerable_time = 1.0
@@ -825,10 +923,10 @@ func _animate_movement(delta: float) -> void:
 	if _visual == null or not _visual.visible:
 		return
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-	var moving := horizontal_speed > 0.35 and dodge_time <= 0.0
-	var phase := Time.get_ticks_msec() * (0.012 if moving else 0.0035)
-	_visual.position.y = lerpf(_visual.position.y, (0.025 if moving else 0.012) * sin(phase), minf(1.0, delta * 10.0))
-	var swing := sin(phase) * (0.48 if moving else 0.03)
+	var moving := horizontal_speed > 0.35 and dodge_time <= 0.0 and not _climbing
+	var phase := Time.get_ticks_msec() * (0.014 if _climbing else (0.012 if moving else 0.0035))
+	_visual.position.y = lerpf(_visual.position.y, (0.01 if _climbing else (0.025 if moving else 0.012)) * sin(phase), minf(1.0, delta * 10.0))
+	var swing := sin(phase) * (0.56 if _climbing else (0.48 if moving else 0.03))
 	var body := _visual.get_node_or_null("Body")
 	if body == null:
 		return
@@ -836,7 +934,13 @@ func _animate_movement(delta: float) -> void:
 	var right_leg := body.get_node_or_null("RightLeg") as Node3D
 	var left_arm := body.get_node_or_null("LeftUpperArm") as Node3D
 	var right_arm := body.get_node_or_null("RightUpperArm") as Node3D
-	if left_leg: left_leg.rotation.x = swing
-	if right_leg: right_leg.rotation.x = -swing
-	if left_arm: left_arm.rotation.x = -swing * 0.72
-	if right_arm: right_arm.rotation.x = swing * 0.72
+	if _climbing:
+		if left_leg: left_leg.rotation.x = -swing * 0.7
+		if right_leg: right_leg.rotation.x = swing * 0.7
+		if left_arm: left_arm.rotation.x = swing
+		if right_arm: right_arm.rotation.x = -swing
+	else:
+		if left_leg: left_leg.rotation.x = swing
+		if right_leg: right_leg.rotation.x = -swing
+		if left_arm: left_arm.rotation.x = -swing * 0.72
+		if right_arm: right_arm.rotation.x = swing * 0.72

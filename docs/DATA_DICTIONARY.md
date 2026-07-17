@@ -131,7 +131,11 @@ Biblioteka rezerwuje 20 slotów twarzy i 20 slotów fryzur na każdą rasę oraz
 |---|---|---|
 | id | string | wymagane |
 | name | string | nazwa UI |
-| resource | enum | stamina/mana/spirit/rage/focus |
+| resource | enum | mana/spirit/rage/focus/rhythm; fizyczna stamina jest osobna |
+| basic_attack | ID | akcja LMB z `abilities`; generuje zasób tylko po trafieniu |
+| right_mouse_ability | ID | ładowana akcja RMB; koszt 25–100 |
+| active_slot_count | integer | zawsze 4 w bazowym rosterze |
+| ability_pool | CSV IDs | wszystkie aktywne zdolności obu specjalizacji |
 | passive_ability | ID | `abilities` |
 | starting_abilities | CSV IDs | `abilities` |
 | allowed_races | CSV IDs | `races` |
@@ -150,6 +154,7 @@ Biblioteka rezerwuje 20 slotów twarzy i 20 slotów fryzur na każdą rasę oraz
 | unlock_level | integer | poziom |
 | passive_ability | ID | `abilities` |
 | signature_ability | ID | `abilities` |
+| abilities | CSV IDs | dokładnie sześć zdolności aktywnych/ultimate specjalizacji |
 | talent_tree | ID | `talent_trees` |
 
 ## talent_trees
@@ -191,10 +196,16 @@ Należy dodać w przyszłości `priority` albo jednoznaczną kolejność operacj
 | Pole | Typ | Uwagi |
 |---|---|---|
 | kind | enum | melee/ranged/magic/movement/healing/passive |
+| input_role | enum | lmb/rmb/active/ultimate/passive |
 | damage | number | moc obrażeń lub leczenia |
 | cooldown | seconds | czas odnowienia |
-| stamina_cost | number | koszt wspólnej puli |
+| resource_cost | number | koszt zasobu klasy, 0–100 |
+| resource_gain | number | przyrost zasobu po zatwierdzonym trafieniu; zwykle tylko LMB |
+| stamina_cost | number | starszy alias zgodności runtime; nie oznacza fizycznej staminy ruchu |
 | range | number | zasięg |
+| unlock_tier | integer | 0 dla LMB/RMB/pasywki, 1–4 dla drzewka |
+| max_charges | integer | początkowy limit ładunków |
+| charge_recovery | seconds | odnowienie jednego ładunku |
 | granted_trait | ID | `traits`, dla pasywek |
 | effect_tags | CSV | tagi efektów |
 | animation | string | logiczna nazwa animacji |

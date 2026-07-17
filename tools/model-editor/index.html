@@ -185,7 +185,7 @@
       </div>
       <div class="section">
         <h2>Aktywna wysokość i siatka</h2>
-        <div class="control"><label for="resolutionProfile">Profil rozdzielczości</label><select id="resolutionProfile"><option value="item" selected>Mały asset · 16×16×32</option><option value="character">Postać · 24×24×48</option><option value="character_hd">Postać HD · 32×32×64</option><option value="environment">Przyroda · 48×48×96</option><option value="environment_hd">Przyroda HD · 64×64×128</option><option value="experimental">Eksperymentalny · 96×96×192</option><option value="custom">Własny</option></select></div>
+        <div class="control"><label for="resolutionProfile">Profil rozdzielczości</label><select id="resolutionProfile"><option value="item" selected>Mały asset · 16×16×32</option><option value="character">Postać · 24×24×48</option><option value="character_hd">Postać HD · 32×32×64</option><option value="environment">Przyroda · 48×48×96</option><option value="building">Budynek · 64×64×96</option><option value="environment_hd">Przyroda HD · 64×64×128</option><option value="experimental">Eksperymentalny · 96×96×192</option><option value="custom">Własny</option></select></div>
         <div class="control"><label for="layerRange">Wysokość Y</label><output id="layerOut">0</output><input id="layerRange" type="range" min="0" max="31" value="0"></div>
         <div class="control"><label for="gridSelect">Rozmiar X × Z</label><select id="gridSelect"><option>8</option><option selected>16</option><option>24</option><option>32</option><option>40</option><option>48</option><option>64</option><option>96</option></select></div>
         <div class="control"><label for="heightSelect">Maksymalna wysokość Y</label><select id="heightSelect"><option selected>32</option><option>48</option><option>64</option><option>80</option><option>96</option><option>128</option><option>160</option><option>192</option></select></div>
@@ -218,11 +218,23 @@
         <p class="hint">Bryła używa wybranego koloru i może zostać cofnięta przez Ctrl+Z.</p>
       </div>
       <div class="section">
+        <h2>Edytor budynków</h2>
+        <div class="tools">
+          <button id="houseBtn">Dom modułowy</button>
+          <button id="wallBtn">Ściana</button>
+          <button id="roofBtn">Dach</button>
+          <button id="doorBtn">Drzwi</button>
+          <button id="windowBtn">Okno</button>
+          <button id="lampBtn">Lampa</button>
+        </div>
+        <p class="hint">Presety tworzą osobne assety do dalszego malowania. Drzwi i okna mają czytelny otwór/ramę; elementy można publikować do kolekcji „Budynki i moduły”.</p>
+      </div>
+      <div class="section">
         <h2>Dodaj model do gry</h2>
         <div class="publish-grid">
           <label>Nazwa modelu<input id="assetName" value="Nowy model"></label>
           <label>ID<input id="assetId" value="nowy_model" pattern="[a-z0-9_]+"></label>
-          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option><option value="character">Postać / element wyglądu</option><optgroup label="Przyroda"><option value="tree">Drzewo</option><option value="rock">Skała</option><option value="cloud">Chmura</option><option value="plant">Roślina</option></optgroup><optgroup label="Świat"><option value="building">Budowla</option><option value="terrain">Element terenu</option><option value="effect">Efekt / VFX</option></optgroup></select></label>
+          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option><option value="character">Postać / element wyglądu</option><optgroup label="Przyroda"><option value="tree">Drzewo</option><option value="rock">Skała</option><option value="cloud">Chmura</option><option value="plant">Roślina</option></optgroup><optgroup label="Budynki"><option value="building">Cały budynek</option><option value="wall">Ściana</option><option value="roof">Dach</option><option value="door">Drzwi</option><option value="window">Okno</option><option value="floor">Podłoga</option><option value="furniture">Mebel</option><option value="lamp">Lampa</option><option value="road">Droga</option></optgroup><optgroup label="Świat"><option value="terrain">Element terenu</option><option value="effect">Efekt / VFX</option></optgroup></select></label>
           <div id="characterAssetFields" class="publish-grid" hidden>
             <label>Rasa<select id="assetRace"></select></label>
             <label>Element<select id="assetPart"><option value="body">Ciało postaci</option><option value="face">Twarz</option><option value="hair">Fryzura</option><option value="complete">Kompletny model postaci</option></select></label>
@@ -265,7 +277,8 @@
   let gridSize = 16, maxY = 32, voxelScale = .1, layer = 0, tool = 'place', selectedColor = palette[0];
   let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false, selectionStart = null, selectionEnd = null, selectionClipboard = null;
   let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1};
-  const environmentCategories=new Set(['tree','rock','cloud','plant','building','terrain','effect']);
+  const buildingCategories=new Set(['building','wall','roof','door','window','floor','furniture','lamp','road']);
+  const environmentCategories=new Set(['tree','rock','cloud','plant','building','wall','roof','door','window','floor','furniture','lamp','road','terrain','effect']);
   let yaw = -3 * Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], hoveredPreviewFaceId = '', toastTimer, showWire = false, showGround = true, paint3d = false;
   const key = (x,y,z) => `${x},${y},${z}`;
   const parseKey = k => k.split(',').map(Number);
@@ -306,6 +319,7 @@
     character:{gridSize:24,maxY:48,voxelScale:.06},
     character_hd:{gridSize:32,maxY:64,voxelScale:.04},
     environment:{gridSize:48,maxY:96,voxelScale:.08},
+    building:{gridSize:64,maxY:96,voxelScale:.08},
     environment_hd:{gridSize:64,maxY:128,voxelScale:.05},
     experimental:{gridSize:96,maxY:192,voxelScale:.04}
   };
@@ -483,6 +497,10 @@
       if(partIndex>=0)project.assets.character_parts[partIndex]={...project.assets.character_parts[partIndex],...part};else project.assets.character_parts.push(part);
       const race=project.data.races?.find(x=>x.id===modelMeta.race_id);if(race&&modelMeta.part_type==='body'&&modelMeta.gender!=='all')race[`${modelMeta.gender}_${modelMeta.body_type}_model`]=ref;
       if(modelMeta.part_type==='complete'){project.data.character_looks??=[];let look=project.data.character_looks.find(x=>x.id===modelMeta.id);if(!look){look={id:modelMeta.id,name:modelMeta.name,race:modelMeta.race_id,gender:modelMeta.gender,body_type:modelMeta.body_type};project.data.character_looks.push(look);}look.complete_model=ref;}
+    }else if(buildingCategories.has(modelMeta.category)){
+      project.data.building_assets??=[];let module=project.data.building_assets.find(x=>x.id===modelMeta.id);
+      if(!module){module={id:modelMeta.id,name:modelMeta.name};project.data.building_assets.push(module);}
+      Object.assign(module,{name:modelMeta.name,module_kind:modelMeta.category,model:ref,biomes:module.biomes||'',socket_tags:module.socket_tags||'',footprint_x:gridSize,footprint_z:gridSize,height:maxY,collision_mode:modelMeta.category==='door'?'doorway':['floor','road'].includes(modelMeta.category)?'walkable':modelMeta.category==='lamp'?'decorative':'solid',light_source:modelMeta.category==='lamp'?'yes':'no',tags:`building, ${modelMeta.category}`});
     }else if(!environmentCategories.has(modelMeta.category)){
       const kind={weapon:'weapon',armor:'armor',potion:'consumable',material:'material',tool:'tool',item:'misc'}[modelMeta.category]||'misc';
       let item=project.data.items.find(x=>x.id===modelMeta.id);
@@ -554,6 +572,29 @@
     } else {for(let x=2;x<gridSize-2;x++)for(let z=2;z<gridSize-2;z++)addVoxel(x,0,z,(x+z)%2?'#727b82':'#879198');}
     for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();syncWorkspaceControls();render();announce(name==='humanoid'?`Wczytano Postać HD · ${voxels.size} voxeli`:name==='purrian'?`Wczytano Purrianina HD · ${voxels.size} voxeli`:`Wczytano ${$('#assetName').value} · ${voxels.size} voxeli`);
   };
+  const buildingPreset = name => {
+    if(voxels.size&&!confirm('Zastąpić obecny model modułem budynku?'))return;
+    beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Fundament',visible:true,locked:false}]]);
+    const stone='#7d8585',stoneDark='#596365',wood='#80593a',woodLight='#ad7a4d',roof='#9e4e3f',glass='#78bfd0',glow='#ffd76a';
+    if(name==='house'){
+      gridSize=64;maxY=96;voxelScale=.08;addBox(12,51,0,1,16,47,stone);
+      for(let y=2;y<=25;y++)for(let x=12;x<=51;x++)for(let z=16;z<=47;z++)if(x===12||x===51||z===16||z===47){const door=z===16&&x>=29&&x<=34&&y<=13,window=((x===12||x===51)&&z>=28&&z<=35&&y>=10&&y<=16);if(!door&&!window)addVoxel(x,y,z,(x+y+z)%7===0?woodLight:wood);}
+      addBox(28,35,2,13,16,16,stoneDark);addBox(30,33,3,12,15,15,woodLight);
+      for(let step=0;step<=11;step++){addBox(10+step,53-step,26+step,26+step,14,49,roof);}
+      setPresetMetadata('dom_modulowy','Dom modułowy','building',12);
+    }else if(name==='wall'){
+      gridSize=32;maxY=64;voxelScale=.08;addBox(3,28,0,1,15,16,stoneDark);addBox(3,28,2,25,15,16,stone);for(let x=4;x<=27;x+=6)addBox(x,x,2,25,14,14,wood);setPresetMetadata('sciana_modulowa','Ściana modułowa','wall',12);
+    }else if(name==='roof'){
+      gridSize=48;maxY=64;voxelScale=.08;for(let step=0;step<=12;step++){addBox(4+step,43-step,step,step,8,39,step%3===0?'#b65e48':roof);}setPresetMetadata('dach_modulowy','Dach modułowy','roof',8);
+    }else if(name==='door'){
+      gridSize=24;maxY=48;voxelScale=.08;addBox(6,17,0,1,11,12,stoneDark);addBox(6,7,2,22,11,12,stone);addBox(16,17,2,22,11,12,stone);addBox(8,15,21,23,11,12,stone);addBox(8,15,2,20,12,12,wood);addVoxel(14,11,11,glow);setPresetMetadata('drzwi_modulowe','Drzwi modułowe','door',10);
+    }else if(name==='window'){
+      gridSize=24;maxY=48;voxelScale=.08;addBox(5,18,5,6,11,12,wood);addBox(5,18,17,18,11,12,wood);addBox(5,6,7,16,11,12,wood);addBox(17,18,7,16,11,12,wood);addBox(11,12,7,16,11,11,woodLight);addBox(7,16,7,16,12,12,glass);setPresetMetadata('okno_modulowe','Okno modułowe','window',11);
+    }else{
+      gridSize=16;maxY=48;voxelScale=.08;addBox(7,8,0,20,7,8,stoneDark);addBox(5,10,20,22,5,10,wood);addBox(6,9,21,25,6,9,glow);addBox(5,10,25,26,5,10,wood);setPresetMetadata('lampa_szlakowa','Lampa szlakowa','lamp',21);
+    }
+    for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();syncWorkspaceControls();render();announce(`Wczytano moduł budynku · ${voxels.size} voxeli`);
+  };
 
   document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
   $('#shapeSelect').onchange=()=>{if(tool==='shape')$('#shapeHint').textContent=$('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.';};
@@ -582,6 +623,7 @@
   $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{syncMeta();refreshCharacterAssetFields();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant'])$(id).onchange=()=>{syncMeta();refreshCharacterAssetFields();};$('#publishBtn').onclick=publishToGame;
   $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};
   $('#humanoidBtn').onclick=()=>preset('humanoid');$('#purrianBtn').onclick=()=>preset('purrian');$('#treeBtn').onclick=()=>preset('tree');$('#rockBtn').onclick=()=>preset('rock');$('#cloudBtn').onclick=()=>preset('cloud');$('#platformBtn').onclick=()=>preset('platform');$('#addPrimitiveBtn').onclick=addPrimitive;
+  $('#houseBtn').onclick=()=>buildingPreset('house');$('#wallBtn').onclick=()=>buildingPreset('wall');$('#roofBtn').onclick=()=>buildingPreset('roof');$('#doorBtn').onclick=()=>buildingPreset('door');$('#windowBtn').onclick=()=>buildingPreset('window');$('#lampBtn').onclick=()=>buildingPreset('lamp');
   const setView=(name,newYaw,newPitch)=>{yaw=newYaw;pitch=newPitch;panX=panY=0;document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.toggle('active',b.id===`view${name}Btn`));renderPreview();};
   $('#viewIsoBtn').onclick=()=>setView('Iso',-3*Math.PI/4,.55);$('#viewTopBtn').onclick=()=>setView('Top',0,Math.PI/2-.01);$('#viewFrontBtn').onclick=()=>setView('Front',Math.PI,.01);$('#viewSideBtn').onclick=()=>setView('Side',Math.PI/2,.01);
   $('#wireBtn').onclick=e=>{showWire=!showWire;e.currentTarget.classList.toggle('active',showWire);renderPreview();};$('#groundBtn').onclick=e=>{showGround=!showGround;e.currentTarget.classList.toggle('active',showGround);renderPreview();};

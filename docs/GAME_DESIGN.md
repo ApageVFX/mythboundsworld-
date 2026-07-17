@@ -2,7 +2,9 @@
 
 ## Założenie
 
-Mythbounds ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świecie. Gracz eksploruje, walczy, zbiera wyposażenie, rozwija klasę i wybiera specjalizację. Oprawa jest voxelowa, kolorowa i czytelna, ale projekt nie jest kopią konkretnej istniejącej gry. CubeForge jest nazwą używanego toolkitu, a nie gry.
+Mythbounds ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świecie. Gracz przede wszystkim podróżuje, wspina się, odkrywa krainy, walczy, zbiera wyposażenie i rozwija równoległe biegłości. Tempo eksploracji i walki czerpie z Cube World Alpha, a statystyki, profesje i klasy z klasycznych MMORPG, lecz kod, dane, assety, nazwy i UI pozostają autorskie. CubeForge jest nazwą używanego toolkitu, a nie gry.
+
+Kanoniczny, pełny kierunek produktu opisuje `MYTHBOUNDS_VISION.md`. Ten dokument pozostaje krótszym opisem systemów oraz historycznego MVP.
 
 ## Filary
 
@@ -35,13 +37,14 @@ Mythbounds ma być lekkim action RPG 3D w otwartym, proceduralnie tworzonym świ
 
 ## Podstawowa pętla
 
-1. Wyrusz z bezpiecznego punktu.
-2. Odkryj miejsce, zasób lub przeciwnika.
-3. Podejmij decyzję: walka, obejście, zbieranie, quest.
-4. Zdobądź loot, XP lub materiały.
+1. Wejdź do krainy i odczytaj jej teren, muzykę oraz poziom zagrożenia.
+2. Odkryj wioskę, waystone, miejsce, zasób, patrol albo przeciwnika.
+3. Podejmij decyzję: walka, podejście, obejście, zbieranie, obóz albo quest.
+4. Zdobądź loot, XP, recepturę lub postęp profesji, broni i Defense.
 5. Ulepsz sprzęt, zdolność albo talent.
-6. Wybierz kolejny, nieco trudniejszy cel.
-7. Wróć do osady lub obozu, jeśli potrzebujesz craftingu i przygotowania.
+6. Pokonaj regionalne zagrożenie i co najmniej jeden główny dungeon.
+7. Otrzymaj kierunek do następnej krainy albo zostań, aby szukać opcjonalnych celów.
+8. Wróć do osady lub obozu, jeśli potrzebujesz craftingu i przygotowania.
 
 Pojedynczy cykl powinien trwać 5–15 minut. Dłuższa sesja składa się z kilku cykli.
 
@@ -53,8 +56,8 @@ Docelowo kamera TPP:
 - obrót myszą;
 - podstawowy atak pod LPM;
 - umiejętność dodatkowa pod PPM;
-- 3–4 aktywne zdolności pod klawiszami;
-- sprint pod `Shift`, skok pod `Space` i unik/fikołek pod `Ctrl`;
+- do 8 przypisywalnych aktywnych zdolności; podstawowy atak pozostaje pod LPM;
+- sprint pod `Shift`, skok pod `Space`, unik/fikołek pod `MMB` i wspinanie pod `Ctrl`;
 - automatyczne wejście na pojedynczy voxel bez konieczności skakania;
 - interakcja pod E;
 - opcjonalny lock-on tylko dla bliskich starć.
@@ -73,7 +76,7 @@ Pierwszy prototyp może używać kapsuły i prostych brył zamiast gotowego mode
 - `crit_chance` — szansa krytyczna;
 - `loot_luck` — modyfikator łupu.
 
-Klasy mogą wyświetlać zasób jako mana, spirit, rage lub focus. Runtime rozdziela fizyczną staminę uniku od zasobu klasy: Shaman używa Spiritu do zaklęć, a Warrior obecnie opłaca zdolności staminą.
+Klasy wyświetlają zasób jako Mana, Spirit, Rage, Focus albo Rhythm. Runtime rozdziela fizyczną staminę sprintu, uniku i wspinania od zasobu klasy. W docelowej pętli LMB generuje zasób dopiero po zatwierdzonym trafieniu, RMB zużywa 25–100, a cztery przypisane zdolności konkurują o tę samą pulę. Szczegóły: `CLASS_COMBAT_DESIGN.md`.
 
 ### Zasady MVP
 
@@ -108,7 +111,9 @@ Kontrakt regresyjny 0.23 dla podstawowych ataków obu klas:
 
 To okna bez zdolności i ruchu. Pełny balans nadal ocenia przeżywalność, leczenie, kontrolę, dystans i koszt zasobu, a nie wyłącznie identyczny DPS.
 
-Przeciwnik dobiera poziom gracza tylko we własnym autorskim zakresie. Dzięki temu starter reaguje na poziomy 1–8, ale słaby slime nie rośnie w nieskończoność wraz z postacią.
+Poziom przeciwnika pozostaje wewnętrzną daną balansu i jest ograniczony zakresem stworzenia oraz regionu. Normalny HUD nie pokazuje liczby poziomu: gracz widzi szary, zielony, żółty, pomarańczowy albo czerwony kolor zagrożenia, a rozpoznani przyjaźni NPC są niebiescy. Słaby slime nie rośnie w nieskończoność wraz z postacią.
+
+Pomarańczowe i czerwone cele mogą redukować początkowe obrażenia. Poprawne trafienia budują `pressure_combo`, które stopniowo przełamuje tę karę. Combo nie omija faz niewrażliwości ani immunitetu mechanicznego. Pełny kontrakt znajduje się w `MYTHBOUNDS_VISION.md`.
 
 ## Świat i biomy
 
@@ -127,9 +132,9 @@ Punkt startowy: 16×16×16 voxeli lub logicznych komórek. Rendering nie musi za
 
 Ten sam seed i wersja generatora muszą tworzyć ten sam bazowy świat. Zmiany gracza są zapisywane osobno.
 
-### Pierwszy biom
+### Pierwszy prototypowy biom
 
-Zielone Łąki:
+Purriańska Łąka:
 
 - łagodne pagórki;
 - trawa i pojedyncze skupiska drzew;
@@ -138,6 +143,8 @@ Zielone Łąki:
 - mała ruina albo obóz;
 - niski poziom zagrożenia;
 - czytelny punkt orientacyjny.
+
+Pierwszy docelowy zestaw produkcyjny obejmuje `Verdant Forest`, `Gloamwood` i `Ashen Caldera`. Każda kraina zmienia muzykę, skybox, mgłę, populację, zasoby oraz styl dungeonu. Standardowy region ma jedną wioskę; tylko duży region może mieć dwie, jeśli generator zachowa minimalny dystans.
 
 ## Punkty zainteresowania
 
@@ -205,14 +212,14 @@ MVP HUD:
 
 - zdrowie;
 - zasób klasy;
-- 4 sloty aktywnych zdolności;
+- docelowo 8 przypisywalnych slotów aktywnych zdolności;
 - prosty cel/interakcja;
 - pasek XP po zdobyciu XP;
 - mały komunikat o loocie.
 
 Menu:
 
-- pełny ekran wyposażenia: dziesięć slotów, zgodna lista posiadanych przedmiotów, porównanie, zakładanie/zdejmowanie i podgląd 3D;
+- pełny ekran wyposażenia: docelowo 11 slotów noszonych oraz `weapon` i `off_hand`, zgodna lista posiadanych przedmiotów, porównanie, zakładanie/zdejmowanie i podgląd 3D;
 - postać i statystyki;
 - małe drzewko specjalizacji;
 - mapa później;
@@ -236,14 +243,12 @@ Pierwsza rozszerzona pula wyposażenia ma trzy źródła: nagrody Miry, odnawial
 - poziomy 1–3;
 - zapis lokalny.
 
-## Poza MVP
+## Poza pierwszą pełną krainą
 
-- multiplayer;
 - nieskończona liczba biomów;
 - pełne miasta;
 - zaawansowana fabuła;
 - proceduralne dialogi AI w runtime;
 - destrukcja całego terenu;
 - pojazdy i latanie;
-- rozbudowane profesje;
 - pełny endgame.

@@ -16,10 +16,10 @@ const PROFESSION_BADGES := {
 }
 const CLASS_NAMES := {"warrior": "Warrior", "shaman": "Shaman"}
 const SPECIALIZATION_NAMES := {
-	"warrior_guardian": "Guardian",
-	"warrior_blademaster": "Blademaster",
-	"shaman_spirit_caller": "Spirit Caller",
-	"shaman_storm_weaver": "Storm Weaver",
+	"warrior_guardian": "Berserker",
+	"warrior_blademaster": "Weapon Master",
+	"shaman_spirit_caller": "Spirit Shaman",
+	"shaman_storm_weaver": "Elementalist",
 }
 
 var profession_system: Node

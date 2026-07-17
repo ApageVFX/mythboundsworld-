@@ -1,5 +1,8 @@
 # Indeks dokumentacji
 
+- [Sponsor-ready GDD Mythbounds (Word)](MYTHBOUNDS_GDD_SPONSOR.docx) — jeden pełny dokument z wizją, mechanikami, stanem prototypu, roadmapą, ryzykami i zakresem pionowego wycinka.
+- [Main Menu 0.38](MAIN_MENU_038.md) — przyciski, ustawienia, tryby uruchomienia i kontrakt testowy nowego menu gry.
+- [Kanoniczna wizja Mythbounds](MYTHBOUNDS_VISION.md) — główna pętla krain, walka, progresja, loot, biomy, UI i kolejność produkcji.
 - [Co-op Alpha 0.36](COOP_ALPHA_036.md) — działający zakres i ograniczenia pierwszej sesji dwuosobowej.
 - [Architektura sieci](NETWORK_ARCHITECTURE.md) — authority, RPC, bezpieczeństwo i kolejność replikacji.
 - [Wysyłka i połączenie](README_WYSYLKA_I_POLACZENIE.md) — instrukcja LAN/Internet/Firewall dla graczy.
@@ -25,8 +28,13 @@
 | [AI_CONTEXT](../AI_CONTEXT.md) | Przekazanie kontekstu kolejnemu AI |
 | [AGENTS](../AGENTS.md) | Trwałe reguły implementacji i testów |
 | [GAME_DESIGN](GAME_DESIGN.md) | Wizja, pętla gry, walka i świat |
+| [MYTHBOUNDS_VISION](MYTHBOUNDS_VISION.md) | Kanoniczny kierunek produktu po 0.36 i Definition of Done pierwszej pełnej krainy |
 | [BRANDING](BRANDING.md) | Rozdzielenie nazwy gry Mythbounds od narzędzi CubeForge |
 | [CHARACTERS_AND_PROGRESSION](CHARACTERS_AND_PROGRESSION.md) | Rasy, klasy, specjalizacje, XP i talenty |
+| [CLASS_COMBAT_DESIGN](CLASS_COMBAT_DESIGN.md) | Kanoniczne 6 rodzin, 12 specjalizacji, LMB/RMB, pełne zestawy zdolności i kryteria wdrożenia |
+| [WARRIOR_RUNTIME_038](WARRIOR_RUNTIME_038.md) | Wdrożony pionowy wycinek Weapon Mastera: Rage, ładowany RMB, cztery sloty i testy |
+| [MAIN_MENU_038](MAIN_MENU_038.md) | Menu startowe, Continue/New Journey/Co-op, ustawienia i bezpośrednie tryby testowe |
+| [BUILDING_EDITOR](BUILDING_EDITOR.md) | Kategorie, presety, sockety i publikacja voxelowych budynków oraz modułów |
 | [TOOLS_AND_CONTENT](TOOLS_AND_CONTENT.md) | Obsługa centrum, modelera i pipeline assetów |
 | [ANIMATION_STUDIO](ANIMATION_STUDIO.md) | Oś czasu, klatki kluczowe, presety ruchów i odtwarzanie w Godocie |
 | [PROFESSIONS_CRAFTING_AND_ITEMS](PROFESSIONS_CRAFTING_AND_ITEMS.md) | Biegłości broni, profesje, receptury i losowe przedmioty |

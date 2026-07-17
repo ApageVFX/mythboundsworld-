@@ -34,6 +34,8 @@ Biegłość daje niewielkie bonusy do obrażeń i celności. W runtime 0.23 bonu
 
 Większość mocy nadal powinna pochodzić z poziomu postaci, klasy i przedmiotu. Zmiana rodzaju broni ma być odczuwalna, ale nie może uczynić nowej broni bezużyteczną przez wiele godzin. HUD oraz ekran wyposażenia pokazują punkty, XP biegłości i aktywny procent obrażeń.
 
+Wspólna biegłość `Defense` rozwija się osobno przez otrzymanie lub zablokowanie istotnych obrażeń. Nie rośnie od lawy, samookaleczenia, sojusznika ani szarych przeciwników. Weapon skill i Defense mają limit startowy 300 oraz zabezpieczenia przeciw bezczynnemu treningowi.
+
 ## Profesje dostępne dla wszystkich
 
 Każda postać może rozwijać wszystkie profesje. Nie ma twardego limitu dwóch profesji. Ograniczeniami są czas, surowce, dostęp do trenerów, stacji i poziom biegłości.
@@ -58,6 +60,8 @@ Złoty amulet na lnianym sznurze ×1
 ```
 
 Crafting musi być atomowy: najpierw sprawdza wszystkie wymagania, następnie jednocześnie zabiera składniki i dodaje wynik. Nie wolno pobierać części materiałów, jeśli operacja nie może zostać ukończona.
+
+Źródło odblokowania receptury to `default`, `profession_rank`, `vendor`, `quest`, `drop` albo `boss_drop`. Próg profesji może sam odblokować recepturę, natomiast kupiona i wylosowana receptura musi zostać trwale zapisana według stabilnego ID.
 
 ## Przedmioty bazowe i losowe
 
@@ -91,6 +95,8 @@ Pula afiksów zapobiega absurdalnym wynikom, takim jak premia do łowienia na he
 ```
 
 Seed umożliwia odtworzenie wariantu, a zapisane wartości chronią istniejący przedmiot po późniejszych zmianach balansu generatora.
+
+Po ustabilizowaniu generatora przedmioty mogą otrzymać 0–2 sockety. Gemy są oddzielnymi rekordami z jedną czytelną statystyką albo małym efektem; nie trafiają do pierwszej pełnej krainy.
 
 ## Pierwszy zakres implementacji
 

@@ -1,24 +1,38 @@
 # AI_CONTEXT — przekazanie projektu CubeForge
 
+## Kanon klas po aktualizacji 2026-07-16
+
+- Bazowy roster to 6 rodzin / 12 specjalizacji: Warrior (Weapon Master/Berserker), Shaman (Spirit Shaman/Elementalist), Priest (Priest of Light/Cult Priest), Mage (Phase Mage/Wizard), Ninja (Shinobi/Samurai), Wanderer (Hunter/Bard).
+- Pełne zestawy broni, pasywek i 72 zdolności specjalizacji opisuje `docs/CLASS_COMBAT_DESIGN.md`; dane JSON i schema są z nim zsynchronizowane.
+- LMB buduje zasób tylko po trafieniu, ładowany RMB zużywa 25–100, a z sześciu zdolności specjalizacji gracz przypisuje cztery. Fizyczna stamina ruchu jest osobna.
+- Sterowanie ruchu: `Shift` sprint, `Space` skok, `MMB` unik/fikołek, `Ctrl` wspinanie.
+- Warrior/Weapon Master ma kanoniczny runtime: trafiony LMB daje 14 Rage, RMB wydaje 25–100, a cztery sloty to Charge, Whirlwind, Guard Break i Weapon Guard. Shaman pozostaje grywalnym starszym kontrolerem do następnej migracji. Pozostałych klas nie wolno opisywać jako zaimplementowanych przed pionowym wdrożeniem i testami.
+- Modeler publikuje kategorie `building/wall/roof/door/window/floor/furniture/lamp/road` do `data.building_assets`; kanon workflow i ograniczenia runtime są w `docs/BUILDING_EDITOR.md`.
+
 ## Jednozdaniowy opis
 
 Mythbounds to voxelowe action RPG w Godot 4. CubeForge jest lekkim toolkitem projektu z autorskim edytorem modeli, data-driven systemem postaci i celem działania na Intel UHD 620.
 
 ## Stan repozytorium
 
+- Mythbounds 0.38 uruchamia się w `scenes/main_menu.tscn`. Menu zawiera Continue/New Journey/Co-op/Testing Grounds/Playground/Settings/Quit, zapisuje audio/window/VSync w osobnym ConfigFile i przekazuje tryb do `main.tscn` przez root meta `mythbounds_launch_mode`. Argumenty host/join/test/playground omijają menu. Testy po zmianie: 66/66 Full i 12/12 kontraktu menu. Czytaj `docs/MAIN_MENU_038.md`.
 - Lokalne repo Git.
 - Gałąź `main`.
 - Brak remote i brak publikacji.
-- Mythbounds 0.36 ma prawdziwy dwuosobowy co-op alpha przez ENet/UDP 7777. `CoopSession` synchronizuje ruch/nazwy, host waliduje klienta, a `CoopLobby` obsługuje Host/Join by IP. Dwuprocesowy loopback jest zielony. Stan świata klienta pozostaje zablokowany do czasu host-authoritative walki, lootu, interakcji i questów. Czytaj `docs/AI_HANDOFF_036.md` oraz `docs/NETWORK_ARCHITECTURE.md`.
-- Finalny przenośny ZIP 0.36 ma 84 225 458 bajtów i SHA-256 `76093288BA60DD806C07608F886FEFA231782633F57A0C2DDB356B572F2CD5F1`. Czysta paczka przeszła dwuprocesowy test host/client, utworzyła oba zdalne proxy i zgłosiła 0 błędów skryptów. Pulpit jest podzielony na katalogi `00_Getting_Started`–`07_Screenshots` oraz niedestrukcyjne `90_Archive`.
+- Mythbounds 0.36 ma prawdziwy dwuosobowy co-op alpha przez ENet/UDP 7777. `CoopSession` synchronizuje ruch/nazwy, host waliduje klienta, a `CoopLobby` obsługuje Host/Join by IP. Dwuprocesowy loopback jest zielony. Stan świata klienta pozostaje zablokowany do czasu host-authoritative walki, lootu, interakcji i questów. To ograniczenie alpha; docelowy produkt obsługuje do 8 graczy (host + 7 gości), rozwijanych etapami 2 → 4 → 8 z interest management. Czytaj `docs/AI_HANDOFF_036.md` oraz `docs/NETWORK_ARCHITECTURE.md`.
+- Finalny przenośny ZIP 0.36 ma 84 225 458 bajtów i SHA-256 `76093288BA60DD806C07608F886FEFA231782633F57A0C2DDB356B572F2CD5F1`. Czysta paczka przeszła dwuprocesowy test host/client, utworzyła oba zdalne proxy i zgłosiła 0 błędów skryptów. Pulpit jest podzielony na katalogi `00_START`–`07_SCREENSHOTY` oraz niedestrukcyjne `90_ARCHIWUM`.
 - Trwałe założenie świata: wyłącznie wioski są połączone deterministycznym grafem dróg między krainami. Kapliczki, studnie, ruiny i dungeony pozostają dzikimi POI poza siecią. Drogi mają subtelną nawierzchnię, nieregularne szare obrzeże i rzadkie latarnie; mogą przechodzić przez niebezpieczne jaskinie/przełęcze. Limit to 8 najbliższych `OmniLight3D`, reszta używa emisji. Przed implementacją czytaj `docs/WORLD_ROADS_AND_LANTERNS.md`.
+- Kanoniczna wizja po 0.36 znajduje się w `docs/MYTHBOUNDS_VISION.md`: eksploracja i walka w duchu Cube World Alpha, progresja klas/statystyk/profesji inspirowana klasycznymi MMORPG, lecz w pełni autorskie assety, nazwy i UI. Standardowa kraina ma jedną wioskę i główny dungeon, duża może mieć dwie odległe wioski oraz drugi opcjonalny dungeon. Pierwsze docelowe biomy to Verdant Forest, Gloamwood i Ashen Caldera.
+- Docelowy HUD nie pokazuje poziomu przeciwnika. Używa szarego, zielonego, żółtego, pomarańczowego i czerwonego zagrożenia; przyjazny rozpoznany NPC jest niebieski. Pomarańczowy/czerwony cel może być przełamywany przez `pressure_combo`.
+- Docelowa progresja obejmuje punkt co poziom, weapon skill 1–300, Defense 1–300 i sześć profesji. Śmierć odbiera wyłącznie część złota oraz XP bieżącego poziomu; nie obniża poziomu.
+- Docelowy co-op używa wspólnego zwykłego dropu first-pick oraz osobnego `personal_loot_claim` każdego uczestnika przy skrzyni bossa.
 - Narzędzia webowe działają lokalnie.
 - Gotowa aplikacja Windows jest budowana jako pojedynczy `CubeForge.exe` przez Neutralinojs 6.8.0 i systemowy WebView2.
 - CubeForge ma Animation Studio dla sztywnych części: profile `humanoid/creature/environment/custom`, oś czasu, presety idle/walk/run/jump/roll/attack/hurt/death/tree_sway, klatki pozycji/obrotu/skali oraz eksport w `animation_sets.clips`.
 - Godot odtwarza te dane przez `CubeForgeAnimationPlayer`; nazwy ścieżek muszą odpowiadać nazwom dzieci `Node3D`, a test `cube_forge_animation_player_test.gd` sprawdza interpolację i pętlę.
 - Mythbounds 0.35 używa `MythboundsQuestJournal`: wiele rozdziałów i NPC, stany `locked/available/active/ready_to_turn_in/completed`, save według ID oraz zdarzenia purchase/gather/place_camp/encounter. Referencyjny `first_hearth_preparations` ma pięć etapów i odblokowuje Scout’s Trail.
 - CubeForge Desktop 0.29.0 ma 2 021 888 bajtów i SHA-256 `A8F38458BAF16A4760C07FFCF175F5EDE90CD6A893BA20C285BC1A3B09F28B0F`. Zachowuje **Zastąp w 3D** i dodaje pełny formularz questów wielu NPC oraz podsumowanie grafu. Walidacja i konsola przeszły z wynikiem 0 błędów.
-- Godot 4.7 standard jest zainstalowany przenośnie w `C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot` i ma poprawny podpis cyfrowy.
+- Godot 4.7 standard jest zainstalowany przenośnie w `C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot` i ma poprawny podpis cyfrowy.
 - Projekt `godot/game` przeszedł pełne testy runtime: Purriańska Łąka, szczegółowy Purrian, Warrior i Shaman, cztery specjalizacje dostępne w prototypie, voxelowe stworzenia, questy, profesje, crafting, Zapomniany Gaj, Pradawny Strażnik, HUD, loot, XP i zapis.
 - Benchmark 0.20 na Intel UHD 620 w OpenGL Compatibility: średnio/minimum 60 FPS przy 440 węzłach w scenie bazowej i 441 węzłach z aktywnym bossem; oba pomiary obejmują 360 klatek i zachowują próg 30 FPS.
 - Modele z odwołaniem `cubeforge://models/<id>` są osadzonymi modelami voxelowymi. Nie zastępuj ich pustą ścieżką OBJ.
@@ -55,7 +69,7 @@ Mythbounds to voxelowe action RPG w Godot 4. CubeForge jest lekkim toolkitem pro
 - QA 0.25 jest zielone: 39/39 headless i 11/11 graficznych/wydajnościowych. Intel UHD 620 utrzymuje 60/60 FPS: baza 452 węzły, dungeon 453, Equipment Menu 586 z podglądem 76 oraz First Hearth 501 z 4 mieszkańcami.
 - W 0.25 prototypowy skrót `C` nie jest obsługiwany w normalnej pętli gry. Gracz zmienia specjalizację u trainera w First Hearth; API starego modala pozostaje wyłącznie dla testów i narzędzi deweloperskich.
 - Finalny CubeForge EXE 0.25.0 ma 1 952 256 bajtów i SHA-256 `038860540AAD9AE21AA40D066362860AA75E676C8EA0788B95064271FF664744`.
-- Kierunek 0.24+ obejmuje wioski, usługi, luźne zasoby, obóz, sen i spotkania klasowe. Do 0.35 gotowe są wszystkie te systemy oraz połączony quest chain First Hearth. Następny pionowy wycinek to pełny ekran dziennika questów i wskazywanie aktywnego zadania. Szczegóły: `docs/FIRST_HEARTH_QUEST_CHAIN_035.md`.
+- Kierunek 0.37+ zaczyna się od fizycznego testu co-opu, host-authoritative czasu, przeciwników, walki oraz lootu. Następnie powstaje pierwsza pełna kraina Verdant Forest z regionalnym questem, waystone, dungeonem i finałem prowadzącym dalej. Szczegóły: `docs/MYTHBOUNDS_VISION.md`.
 - Trainer 0.25 zmienia specjalizację w aktywnej klasie, Recipe Merchant utrwala vendor-only recipe, General Merchant sprzedaje zapasy, a Blacksmith kieruje do fizycznego kowadła. Wyniki kontroli snu 0.27 zapisują się w `world_state.rest_encounters`.
 - Godot MCP z repozytorium Coding-Solo jest przypięty do commita `1209744` i zainstalowany lokalnie na Pulpicie; konfiguracja zaczyna działać po restarcie Codexa.
 
@@ -110,8 +124,8 @@ Mythbounds to voxelowe action RPG w Godot 4. CubeForge jest lekkim toolkitem pro
 ### Dane startera
 
 - 5 ras;
-- 7 klas;
-- 14 specjalizacji;
+- 6 rodzin klas;
+- 12 specjalizacji;
 - 14 małych drzewek;
 - 29 traitów;
 - 52 umiejętności;
@@ -233,11 +247,13 @@ Każda klasa ma 2 specjalizacje. Specjalizacja odblokowuje się domyślnie na po
 
 ## Czego nie robić teraz
 
-- multiplayera;
-- nieskończonego świata;
-- kompletnej fabuły;
-- setek przedmiotów;
-- rozbudowanego skill tree;
+- nie dodawać wszystkich 10–20 biomów przed ukończeniem pierwszej pełnej krainy;
+- nie implementować siedmiu klas równolegle;
+- nie kopiować 1:1 UI, nazw, assetów ani muzyki Cube World lub WoW;
+- nie dodawać swobodnego kopania ani ścinania drzew;
+- nie dodawać gemów przed stabilnym generatorem afiksów i migracją slotów;
+- nie pozwalać klientowi co-op zatwierdzać obrażeń, lootu, XP, questów ani progresji biegłości;
+- nie budować wielkiego drzewka z dziesiątkami premii `+1%`;
 - zaawansowanych shaderów;
 - lokalnego modelu AI;
 - migracji do C#;
@@ -254,19 +270,20 @@ Każda klasa ma 2 specjalizacje. Specjalizacja odblokowuje się domyślnie na po
 
 ## Najbliższe decyzje
 
-- dokładny koszt resetu talentów i zasady wzrostu ceny;
-- oferta startowa recipe merchanta oraz general merchanta;
-- biomowe szanse przerwania snu i wpływ sleeping bagu, namiotu oraz campfire;
-- pierwszy skład trzyosobowego patrolu i reguły jego odwrotu;
-- balans obrażeń, leczenia, kosztów i regeneracji Warrior/Shaman w walce grupowej AI;
-- docelowa reguła ponownego rozgrywania dungeonów bez powielania unikalnej nagrody;
-- docelowe ograniczenie zmiany klasy i specjalizacji do bezpiecznej strefy;
-- format trwałych różnic chunków oraz punktów zainteresowania dla wioski i obozu;
+- wynik 15-minutowego testu dwóch fizycznych komputerów oraz zakres poprawek transportu;
+- dokładny format host-authoritative przeciwników, obrażeń i `personal_loot_claim`;
+- wymiary standardowej i dużej krainy oraz ostateczny próg dystansu dwóch wiosek;
+- progi kolorów zagrożenia i krzywa przełamywania `pressure_combo` dla różnych szybkości broni;
+- tempo wzrostu i limit efektu Defense;
+- ostateczna kara śmierci po testach 3% złota i 5% XP bieżącego poziomu;
+- pierwszy kontrakt wspinania i stamina ruchowa;
+- moduły oraz walidacja proceduralnego dungeonu Verdant Forest;
+- reprezentacja terenu na minimapie 3D przy budżecie UHD 620;
 - czy Excel pozostaje trackerem, czy powstaje synchronizator JSON ↔ XLSX.
 
 ## Definicja pionowego wycinka
 
-Gracz uruchamia grę jako Purrian, wybiera Warriora albo Shamana, porusza się po strumieniowanym Szlaku, walczy, wykonuje zadania, zbiera zasoby, wytwarza użyteczne przedmioty i zapisuje pełny stan postaci. Całość utrzymuje co najmniej 30 FPS na laptopie docelowym.
+Drużyna od 1 do 8 graczy wchodzi do Verdant Forest jako Purrianie, znajduje wioskę i waystone, rozpoznaje patrol, zbiera zasoby, rozwija profesję oraz biegłość, rozstawia obóz, pokonuje skalowane regionalne zagrożenie i główny dungeon, odbiera osobisty loot bossa i dostaje prowadzenie do kolejnej krainy. Śmierć nie obniża poziomu, save/reconnect zachowuje stan, klient utrzymuje co najmniej 30 FPS na Intel UHD 620, a host przechodzi stress test przy 2, 4 i 8 graczach.
 
 ## Living Regions 0.33
 

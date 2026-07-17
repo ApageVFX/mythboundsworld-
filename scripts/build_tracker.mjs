@@ -13,28 +13,18 @@ const C = { dark:'#142025', dark2:'#1E2C32', green:'#76D36A', green2:'#B8F58F', 
 const dataStatuses = ['Brak','Szkic','W toku','Do testów','Gotowe'];
 const taskStatuses = ['Planowane','W toku','Zablokowane','Gotowe'];
 const priorities = ['Niska','Średnia','Wysoka','Krytyczna'];
+const gameProject = JSON.parse(await fs.readFile(path.join(repoRoot,'godot','game','data','cubeforge_game_data.json'),'utf8'));
+const gameData = gameProject.data;
+const abilityName = id => gameData.abilities.find(entry=>entry.id===id)?.name || id;
 
 const racesCfg = [
  ['purrianie','Purrianie','Koci instynkt','speed','×1.06'],['czlowiek','Człowiek','Adaptacja','stamina','×1.10'],['elf','Elf','Sokoli wzrok','crit_chance','+0.05'],['krasnolud','Krasnolud','Kamienna skóra','armor','+8'],['ork','Ork','Wojenny zapał','damage','×1.08']
 ];
-const classesCfg = [
- ['shaman','Shaman','spirit','Instynkt: Shaman','Pocisk ducha','Przywoływacz Duchów','Tkacz Burz'],
- ['priest','Priest','mana','Instynkt: Priest','Mniejsze leczenie','Światłonośca','Strażnik Życia'],
- ['mage','Mage','mana','Instynkt: Mage','Pocisk arkany','Piromanta','Władca Mrozu'],
- ['warrior','Warrior','stamina','Instynkt: Warrior','Uderzenie tarczą','Guardian','Blademaster'],
- ['berserker','Berserker','rage','Instynkt: Berserker','Dziki zamach','Żniwiarz Krwi','Juggernaut'],
- ['ninja','Ninja','focus','Instynkt: Ninja','Cios cienia','Tancerz Cienia','Duelista'],
- ['hunter','Hunter','focus','Instynkt: Hunter','Celny strzał','Beastmaster','Ranger']
-];
-const specCfg = [
- ['shaman_spirit_caller','Przywoływacz Duchów','shaman','Echo przodków'],['shaman_storm_weaver','Tkacz Burz','shaman','Łańcuch błyskawic'],
- ['priest_lightbringer','Światłonośca','priest','Promień świtu'],['priest_life_warden','Strażnik Życia','priest','Krąg odnowy'],
- ['mage_pyromancer','Piromanta','mage','Meteor'],['mage_frostbinder','Władca Mrozu','mage','Lodowa nawałnica'],
- ['warrior_guardian','Guardian','warrior','Mur tarcz'],['warrior_blademaster','Blademaster','warrior','Taniec ostrzy'],
- ['berserker_blood_reaver','Żniwiarz Krwi','berserker','Krwawy wir'],['berserker_juggernaut','Juggernaut','berserker','Niepowstrzymany'],
- ['ninja_shadow_dancer','Tancerz Cienia','ninja','Krok przez cień'],['ninja_duelist','Duelista','ninja','Tysiąc cięć'],
- ['hunter_beastmaster','Beastmaster','hunter','Wezwanie bestii'],['hunter_ranger','Ranger','hunter','Deszcz strzał']
-];
+const classesCfg = gameData.classes.map(cls=>{
+ const specs=String(cls.specializations||'').split(',').map(x=>x.trim()).filter(Boolean).map(id=>gameData.specializations.find(entry=>entry.id===id));
+ return [cls.id,cls.name,cls.resource,abilityName(cls.passive_ability),`${abilityName(cls.basic_attack)} / ${abilityName(cls.right_mouse_ability)}`,specs[0]?.name||'',specs[1]?.name||''];
+});
+const specCfg = gameData.specializations.map(spec=>[spec.id,spec.name,spec.class_id,abilityName(spec.signature_ability)]);
 const baseTraits = [
  ['silny','Silny','damage','multiply',1.15,'uncommon','physical'],['szybki','Szybki','speed','multiply',1.12,'rare','movement'],['odporny','Odporny','health','add',25,'common','defense']
 ];
@@ -42,18 +32,7 @@ const raceTraits = racesCfg.map(r=>[r[2].toLowerCase().replaceAll(' ','_').norma
 const classTraits = classesCfg.map(c=>[`klasa_${c[0]}`,c[3],c[0]==='warrior'?'armor':c[0]==='ninja'?'speed':c[0]==='hunter'?'crit_chance':c[0]==='priest'?'health':c[0]==='shaman'?'stamina':'damage',c[0]==='mage'||c[0]==='berserker'||c[0]==='ninja'?'multiply':'add',c[0]==='warrior'?5:c[0]==='ninja'?1.10:c[0]==='hunter'?0.04:c[0]==='priest'?18:c[0]==='shaman'?15:c[0]==='berserker'?1.12:1.08,'rare','class']);
 const specTraits = specCfg.map(s=>[`talent_${s[0]}`,`Mistrzostwo: ${s[1]}`,classesCfg.find(c=>c[0]===s[2])?.[0]==='warrior'?'armor':'damage','multiply',1.08,'epic','specialization']);
 const traits = [...baseTraits,...raceTraits,...classTraits,...specTraits];
-const abilities = [
- ['ciecie','Cięcie','melee',12,.65,6,2,'','Podstawowy atak'],
- ['warrior_power_strike','Potężne cięcie','melee',31.5,3.5,18,3.1,'','Stożek przed wojownikiem i krótki stun'],
- ['warrior_whirlwind','Wir stali / Taniec ostrzy','melee',22.5,5,24,3.8,'talent_warrior_blademaster','Atak 360° ulepszany przez Mistrza Ostrza'],
- ['warrior_battle_cry','Okrzyk bojowy','passive',0,14,20,0,'','Obrażenia +30% przez 6 sekund'],
- ['totem_odnowy','Totem odnowy','healing',0,12,24,6,'','Leczy Shamana i pobliskich sojuszników'],
- ...racesCfg.map(r=>[`rasa_${r[0]}_pasywka`,r[2],'passive',0,0,0,0,r[2],'Pasywka rasowa']),
- ...classesCfg.map(c=>[`${c[0]}_pasywka`,c[3],'passive',0,0,0,0,`klasa_${c[0]}`,'Pasywka klasy']),
- ...classesCfg.map(c=>[c[4].toLowerCase().replaceAll(' ','_').normalize('NFD').replace(/[\u0300-\u036f]/g,''),c[4],['priest'].includes(c[0])?'healing':['mage','shaman'].includes(c[0])?'magic':['hunter'].includes(c[0])?'ranged':['ninja'].includes(c[0])?'movement':'melee',12,1.1,8,10,'','Umiejętność startowa']),
- ...specCfg.map(s=>[`${s[0]}_pasywka`,`Mistrzostwo: ${s[1]}`,'passive',0,0,0,0,`talent_${s[0]}`,'Pasywka specjalizacji']),
- ...specCfg.map(s=>[s[3].toLowerCase().replaceAll(' ','_').normalize('NFD').replace(/[\u0300-\u036f]/g,''),s[3],s[2]==='priest'?'healing':['mage','shaman'].includes(s[2])?'magic':s[2]==='hunter'?'ranged':s[2]==='ninja'?'movement':'melee',28,7,24,14,'','Umiejętność charakterystyczna'])
-];
+const abilities = gameData.abilities.map(a=>[a.id,a.name,a.kind,a.damage||0,a.cooldown||0,a.resource_cost??a.stamina_cost??0,a.range||0,a.granted_trait||'',a.description||'']);
 
 const lists = wb.worksheets.add('Listy');
 lists.showGridLines = false;
@@ -91,17 +70,17 @@ function addDataSheet(name,title,subtitle,headers,rows,widths,tableName){
 
 const raceRows=racesCfg.map(r=>[r[0],r[1],r[2],r[3],r[4],r[0]==='purrianie'?'procedural://purrian_avatar/body_type_1':`models/races/${r[0]}_male.obj`,r[0]==='purrianie'?'procedural://purrian_avatar/body_type_2':`models/races/${r[0]}_female.obj`,'Gotowe',r[0]==='purrianie'?'Gotowe':'Szkic','Do testów',r[0]==='purrianie'?'AI':'Ty + AI',r[0]==='purrianie'?'2 sylwetki, 20 twarzy, 20 fryzur, ogon i wyposażenie.':'Stworzyć dwie czytelne sylwetki i palety.']);
 addDataSheet('Rasy','Rasy grywalne','Pięć ras, warianty male/female, pasywki i status produkcji.', ['ID','Nazwa','Pasywka','Statystyka','Modyfikator','Model male','Model female','Status danych','Status modeli','Status balansu','Właściciel','Notatki'],raceRows,[18,18,24,16,13,30,30,16,16,16,16,34],'RacesTable');
-const classRows=classesCfg.map(c=>[c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[0]==='warrior'?20:c[0]==='berserker'?15:0,c[0]==='mage'||c[0]==='berserker'?3:1,c[0]==='warrior'?5:0,'Gotowe','Do testów','Ty + AI','Sprawdzić tempo zasobu i rolę w walce.']);
-addDataSheet('Klasy','Klasy postaci','Siedem klas, każda z własnym zasobem, pasywką i dwiema specjalizacjami.', ['ID','Nazwa','Zasób','Pasywka','Startowa umiejętność','Specjalizacja A','Specjalizacja B','HP bonus','DMG bonus','Armor bonus','Status danych','Status balansu','Właściciel','Notatki'],classRows,[17,18,14,24,24,23,23,12,12,12,16,16,16,34],'ClassesTable');
-const specRows=specCfg.map(s=>[s[0],s[1],s[2],10,`Mistrzostwo: ${s[1]}`,s[3],`drzewko_${s[0]}`,'Gotowe','Szkic','Ty + AI','Każda specjalizacja powinna wyraźnie zmieniać styl.']);
-addDataSheet('Specjalizacje','Specjalizacje klas','Dwie ścieżki na klasę, odblokowywane domyślnie na poziomie 10.', ['ID','Nazwa','Klasa','Poziom','Pasywka','Umiejętność','Drzewko','Status danych','Status efektów','Właściciel','Notatki'],specRows,[28,24,16,12,29,25,31,16,16,16,38],'SpecsTable');
-const treeRows=specCfg.map(s=>[`drzewko_${s[0]}`,`Talenty — ${s[1]}`,s[0],5,'fundament | 12 | 1 | wzmacnia podstawową mechanikę\nwybór A | 18 | 2 | wariant bezpieczny\nwybór B | 18 | 2 | wariant ofensywny\nmistrzostwo | 28 | 2 | wzmacnia umiejętność charakterystyczną','Gotowe','Do testów','Ty + AI','Maksymalnie kilka znaczących wyborów.']);
+const classRows=classesCfg.map(c=>[c[0],c[1],c[2],c[3],c[4],c[5],c[6],c[0]==='warrior'?20:0,c[0]==='mage'?3:1,c[0]==='warrior'?5:0,'Gotowe','Do testów','Ty + AI','LMB buduje zasób, RMB zużywa 25–100; 4 aktywne sloty.']);
+addDataSheet('Klasy','Klasy postaci','Sześć rodzin klas, każda z własnym zasobem, dwiema akcjami broni i dwiema specjalizacjami.', ['ID','Nazwa','Zasób','Pasywka','LMB / RMB','Specjalizacja A','Specjalizacja B','HP bonus','DMG bonus','Armor bonus','Status danych','Status balansu','Właściciel','Notatki'],classRows,[17,18,14,24,30,23,23,12,12,12,16,16,16,34],'ClassesTable');
+const specRows=specCfg.map(s=>[s[0],s[1],s[2],1,abilityName(gameData.specializations.find(x=>x.id===s[0])?.passive_ability),s[3],`drzewko_${s[0]}`,'Gotowe','Szkic','Ty + AI','6 zdolności; gracz przypisuje 4.']);
+addDataSheet('Specjalizacje','Specjalizacje klas','Dwie ścieżki na rodzinę; wybór od startu, zdolności odblokowywane w drzewku.', ['ID','Nazwa','Klasa','Poziom','Pasywka','Ultimate','Drzewko','Status danych','Status efektów','Właściciel','Notatki'],specRows,[28,24,16,12,29,25,31,16,16,16,38],'SpecsTable');
+const treeRows=specCfg.map(s=>[`drzewko_${s[0]}`,`Talenty — ${s[1]}`,s[0],8,'tier 1 | zdolności 1–2\ntier 2 | zdolności 3–4\ntier 3 | zdolność 5\ntier 4 | ultimate','Gotowe','Do testów','Ty + AI','1 character point za poziom; znaczące warianty zamiast węzłów +1%.']);
 addDataSheet('Drzewka','Małe drzewka talentów','Krótkie drzewka specjalizacji bez zbędnego rozdrobnienia.', ['ID','Nazwa','Specjalizacja','Maks. punktów','Węzły','Status danych','Status balansu','Właściciel','Notatki'],treeRows,[32,27,28,14,55,16,16,16,35],'TreesTable').getRange('E4:E17').format.wrapText=true;
 const traitRows=traits.map(t=>[t[0],t[1],t[2],t[3],t[4],t[5],t[6],'Gotowe','Do testów','Ty + AI','']);
 addDataSheet('Traity','Traity i modyfikatory','Cechy rasowe, klasowe, specjalizacyjne i losowane.', ['ID','Nazwa','Statystyka','Operacja','Wartość','Rzadkość','Tagi','Status danych','Status balansu','Właściciel','Notatki'],traitRows,[29,29,18,14,12,14,20,16,16,16,30],'TraitsTable');
-const playableShamanAbilities=new Set(['pocisk_ducha','totem_odnowy','echo_przodkow','lancuch_blyskawic']);
-const abilityRows=abilities.map(a=>[a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],'Gotowe',playableShamanAbilities.has(a[0])?'Gotowe':a[2]==='passive'?'Do testów':'Szkic',playableShamanAbilities.has(a[0])?'AI':'Ty + AI',playableShamanAbilities.has(a[0])?'Działa w runtime 0.19 z lekkim voxelowym VFX':'']);
-addDataSheet('Umiejętności','Umiejętności i pasywki','Pasywki ras/klas/specjalizacji oraz aktywne umiejętności.', ['ID','Nazwa','Rodzaj','Moc','Cooldown','Koszt','Zasięg','Trait','Opis','Status danych','Status VFX','Właściciel','Notatki'],abilityRows,[31,28,15,11,12,11,11,30,27,16,16,16,30],'AbilitiesTable');
+const playableRuntimeAbilities=new Set(['pocisk_ducha','totem_odnowy','echo_przodkow','lancuch_blyskawic','warrior_weapon_combo','warrior_weapon_finisher','warrior_charge','warrior_whirlwind','warrior_guard_break','warrior_weapon_guard']);
+const abilityRows=gameData.abilities.map(a=>[a.id,a.name,a.kind,a.input_role||'legacy',a.damage||0,a.cooldown||0,a.resource_cost??a.stamina_cost??0,a.resource_gain||0,a.unlock_tier||0,a.range||0,a.granted_trait||'',a.description||'','Gotowe',playableRuntimeAbilities.has(a.id)?'Gotowe':a.kind==='passive'?'Do testów':'Szkic',playableRuntimeAbilities.has(a.id)?'AI':'Ty + AI',playableRuntimeAbilities.has(a.id)?'Działa w runtime Warriora/Shamana':'Projekt danych; wdrożyć pionowo']);
+addDataSheet('Umiejętności','Umiejętności i pasywki','LMB/RMB, pasywki oraz 72 zdolności 12 specjalizacji. Fizyczna stamina ruchu pozostaje osobna.', ['ID','Nazwa','Rodzaj','Rola','Moc','Cooldown','Koszt zasobu','Zysk zasobu','Tier','Zasięg','Trait','Opis','Status danych','Status VFX','Właściciel','Notatki'],abilityRows,[31,28,15,13,11,12,14,14,9,11,30,34,16,16,16,32],'AbilitiesTable');
 const professionRows = [
  ['mining','Mining','gathering','gathering',100,10,'ore, stone','Gotowe','Gotowe','AI','Skill 1–100; Copper, Iron, Gold i Mana Crystal'],
  ['herbalism','Herbalism','gathering','gathering',100,20,'herb, plant','Gotowe','Gotowe','AI','Skill 1–100; regionalne rośliny wymagają kolejnych progów'],
@@ -142,7 +121,10 @@ addDataSheet('Stworzenia','Stworzenia i NPC','Parametry, zachowanie, biome oraz 
 addDataSheet('Biomy','Biomy świata','Reguły klimatu, wysokości, palet i populacji.', ['ID','Nazwa','Teren','Temperatura','Wilgotność','Wys. min','Wys. max','Paleta','Rośliny','Stworzenia','Muzyka','Status danych','Status świata','Właściciel','Notatki'],[
  ['zielone_laki','Zielone Łąki','plains',.6,.45,0,35,'#66c95a, #3f8f49','models/tree.obj','lesny_slime, kamienny_zuk','','Gotowe','Szkic','Ty + AI','Biom bazowy w danych'],
  ['purrian_meadow','Purriańska Łąka','plains',.62,.48,0,20,'#69bd5b, #50ad55, #ffe184','cubeforge://models/drzewo_bazowe','lesny_slime, kamienny_zuk','','Gotowe','Gotowe','AI','10 chunków szerokości; drzewo CubeForge instancjonowane przez MultiMesh w skali 1,35–1,70'],
- ['forgotten_grove','Zapomniany Gaj','ancient_forest',.48,.72,2,28,'#315b46, #527a52, #8fcf75','procedural://forgotten_grove/ancient_trees','pradawny_straznik','','Gotowe','Gotowe','AI','Spłaszczona proceduralna arena bossa; dekoracje świata są wykluczone w obszarze dungeonu']
+ ['forgotten_grove','Zapomniany Gaj','ancient_forest',.48,.72,2,28,'#315b46, #527a52, #8fcf75','procedural://forgotten_grove/ancient_trees','pradawny_straznik','','Gotowe','Gotowe','AI','Spłaszczona proceduralna arena bossa; dekoracje świata są wykluczone w obszarze dungeonu'],
+ ['verdant_forest','Verdant Forest','forest',.58,.58,0,42,'bright green, warm stone','trees, meadow herbs','forest creatures, bandits','music_verdant_travel','Szkic','Brak','Ty + AI','Pierwsza pełna kraina: 1 wioska, regionalny quest, obóz, miniboss i główny dungeon.'],
+ ['gloamwood','Gloamwood','dark_forest',.38,.78,0,46,'cool green, violet fog','mushrooms, cursed herbs','spirits, beasts, patrols','music_gloamwood_travel','Szkic','Brak','Ty + AI','Drugi biom docelowy; gęstsza mgła, ruiny/katakumby i osobny skybox.'],
+ ['ashen_caldera','Ashen Caldera','volcanic',.94,.12,0,58,'basalt, ember, lava','ash herbs, hot ore','fire creatures, cultists','music_caldera_travel','Szkic','Brak','Ty + AI','Trzeci biom docelowy; lawa z host-authoritative damage per second i dungeon kuźni/tuneli.']
 ],[22,23,15,14,14,12,12,25,25,23,24,16,16,16,30],'BiomesTable');
 addDataSheet('Osady','Osady świata','Data-driven osady, rozmieszczenie, skład rasowy i budżet streamowanego POI.', ['ID','Nazwa','Typ','Rasa gospodarza','Chunk X','Chunk Z','Promień','Populacja','Skład rasowy','Zestaw wizualny','Status danych','Status runtime','Właściciel','Notatki'],[
  ['first_hearth','First Hearth','racial','purrianie',-3,2,12,'4–8','Purrian 80%, Human 10%, Elf 10%','purrian_first_hearth_v1','Gotowe','Gotowe','AI','Streamowany POI 24×24; nie przecina spawnu ani Forgotten Grove; trwały seed, obrót i odkrycie.']
@@ -153,6 +135,35 @@ addDataSheet('Drogi świata','Drogi wyłącznie między wioskami','Plan trwałeg
  ['mountain_pass','mountain_pass','3 voxele','kamień i żwir','szary blok górski','24–40 m','7–9 m','wysokie','Szkic','Brak','Ty + AI','Serpentyna lub przełęcz zamiast zbyt stromego stopnia.'],
  ['cave_passage','cave_passage','3 voxele','kamienny ślad / koleiny','skała i grzyby','14–24 m','7–9 m','wysokie','Szkic','Brak','Ty + AI','Techniczny odcinek drogi z parą wejście–wyjście, nie osobny dungeon.']
 ],[23,23,15,28,27,16,17,16,16,16,16,52],'WorldRoadsTable');
+addDataSheet('Krainy','Krainy proceduralne','Kanon regionów: jedna wioska standardowo, dwie tylko w dużej krainie; minimum jeden główny dungeon.', ['ID szablonu','Rozmiar','Biom','Wioski min','Wioski max','Min. dystans','Dungeon główny','Drugi dungeon','Finał','Prowadzi dalej','Status danych','Status runtime','Właściciel','Notatki'],[
+ ['verdant_standard','standard','verdant_forest',1,1,'n/a','forest_hall','0%','miniboss + dungeon','tak','Szkic','Brak','Ty + AI','Pierwsza pełna kraina produkcyjna.'],
+ ['gloamwood_standard','standard','gloamwood',1,1,'n/a','gloam_catacombs','0%','regional threat + dungeon','tak','Szkic','Brak','Ty + AI','Druga kraina po potwierdzeniu Verdant Forest.'],
+ ['caldera_standard','standard','ashen_caldera',1,1,'n/a','ember_forge','0%','lava boss + dungeon','tak','Szkic','Brak','Ty + AI','Lawa zadaje obrażenia na sekundę.'],
+ ['large_region','large','any',1,2,'6 chunków','biome main','szansa konfigurowalna','template driven','tak','Szkic','Brak','Ty + AI','Druga wioska tylko po poprawnym rozmieszczeniu ≥6 chunków; drugi dungeon opcjonalny.']
+],[23,15,22,14,14,18,23,18,25,15,16,16,16,46],'RegionsTable');
+addDataSheet('Pętla krainy','Pętla przygody w krainie','Osiem etapów podróży; quest wskazuje kierunek, ale nie odkrywa wszystkich dzikich POI.', ['Kolejność','Etap','Wejście','Rezultat','Wymagane w pierwszej krainie','Status projektu','Status runtime','Właściciel','Notatki'],[
+ [10,'Wejście do regionu','granica krainy','nazwa + muzyka + skybox + mgła','tak','Gotowe','Brak','AI','Kontrakt opisany w MYTHBOUNDS_VISION.md.'],
+ [20,'Orientacja','krajobraz / droga / patrol','wybrany kierunek','tak','Gotowe','W toku','Ty + AI','Drogi prowadzą wyłącznie między wioskami.'],
+ [30,'Odkrycie wioski','wioska / NPC / waystone','regionalny rozdział','tak','Gotowe','W toku','Ty + AI','First Hearth potwierdza usługi, nie pełny generator regionu.'],
+ [40,'Przygotowanie','zasoby / receptury / profesje','obóz i ulepszenia','tak','Gotowe','Gotowe','AI','Systemy 0.17–0.35 istnieją; wymagają integracji regionalnej.'],
+ [50,'Zagrożenie','obozowisko / patrol / miniboss','postęp finału','tak','Gotowe','W toku','Ty + AI','Patrol klasowy działa; dyspozycja i dzikie obozy planowane.'],
+ [60,'Dungeon','wejście fizyczne','boss + personal loot','tak','Gotowe','W toku','Ty + AI','Forgotten Grove jest prototypem; proceduralne moduły biomu planowane.'],
+ [70,'Finał krainy','wymagania szablonu','ukończenie rozdziału','tak','Gotowe','Brak','Ty + AI','Jeden dungeon obowiązkowy; drugi opcjonalny.'],
+ [80,'Dalsza podróż','oddanie finału','quest/wskazówka do sąsiada','tak','Gotowe','Brak','Ty + AI','Gracz może zostać i kończyć poboczne odkrycia.']
+],[12,24,28,30,25,17,17,16,48],'RegionLoopTable');
+addDataSheet('Progresje użycia','Równoległa progresja','Poziom postaci, broń, Defense i profesje rosną osobno oraz mają zabezpieczenia przeciw farmieniu bez ryzyka.', ['ID','System','Zakres','Zdarzenie postępu','Wykluczenia','Efekt','Widoczne w UI','Status danych','Status runtime','Właściciel','Notatki'],[
+ ['character_point','Character Point','0–49','zdobycie poziomu','śmierć nie odbiera','1 punkt za poziom','Talents','Szkic','Brak','Ty + AI','Drzewka klasy, specjalizacji i przygody.'],
+ ['weapon_skill','Weapon Skill','1–300','poprawne trafienie/użycie','powietrze, szary cel, spam targetu','mały bonus obrażeń/celności','Weapon Skills','Gotowe','Gotowe','AI','Miecze i kostury działają w 0.23; rozszerzyć na kolejne bronie.'],
+ ['defense_skill','Defense','1–300','trafienie albo poprawny blok','lawa, self damage, ally, szary cel, tick spam','mała redukcja/blok/stagger resist','Defense','Szkic','Brak','Ty + AI','Twardy limit; nie może dać nieśmiertelności.'],
+ ['profession_skill','Profession Skill','1–100','poprawne gather/craft','błędna receptura, brak surowca','progi zasobów i receptur','Professions','Gotowe','Gotowe','AI','Mining, Herbalism, Fishing, First Aid, Alchemy, Blacksmithing.']
+],[22,24,15,31,38,31,20,16,16,16,48],'UseProgressionsTable');
+addDataSheet('Sloty docelowe','Docelowe sloty ekwipunku','11 slotów noszonych oraz weapon/off_hand; obecny save v6 wymaga jawnej migracji.', ['Kolejność','ID slotu','Nazwa UI','Warstwa widoczna','Obecny runtime','Migracja','Gemy','Status danych','Status runtime','Właściciel','Notatki'],[
+ [10,'head','Head','tak','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[20,'back','Scarf / Cape','tak','nie','nowy pusty slot','później','Szkic','Brak','Ty + AI','Jeden wspólny slot dla szala i peleryny.'],[30,'neck','Neck','opcjonalna','amulet','amulet → neck','później','Szkic','Brak','AI','Migracja musi zachować przedmiot.'],[40,'chest','Chest','tak','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[50,'waist','Waist','tak','nie','nowy pusty slot','później','Szkic','Brak','Ty + AI',''],[60,'legs','Legs','tak','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[70,'hands','Hands','tak','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[80,'feet','Feet','tak','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[90,'ring_1','Ring 1','nie','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[100,'ring_2','Ring 2','nie','tak','bez zmian','później','Gotowe','Gotowe','AI',''],[110,'trinket_1','Trinket','opcjonalna','nie','nowy pusty slot','później','Szkic','Brak','Ty + AI','Na razie tylko jeden.'],[120,'weapon','Weapon','tak','tak','bez zmian','nie','Gotowe','Gotowe','AI',''],[130,'off_hand','Off-hand','tak','tak','bez zmian','nie','Gotowe','Gotowe','AI','']
+],[12,20,22,18,18,23,14,16,16,16,40],'TargetSlotsTable');
+addDataSheet('Loot co-op','Loot w co-opie','Host zatwierdza dropy; zwykły loot jest wspólny, boss ma osobny claim dla każdego uczestnika.', ['Źródło','Widoczność','Własność','Autorytet','Trwałość','Reconnect','Warunek udziału','Status projektu','Status runtime','Właściciel','Notatki'],[
+ ['ordinary_enemy','wszyscy','pierwsze zatwierdzone podniesienie','host','drop claimed atomowo','nie dotyczy po zabraniu','uczestnik sesji','Gotowe','Brak','AI','Dwa jednoczesne żądania nie mogą zduplikować przedmiotu.'],
+ ['boss_chest','jedna wspólna skrzynia','personal_loot_claim per gracz','host','claim zapisany przed pokazaniem','claim przetrwa krótkie rozłączenie','obecność + minimalny wkład','Gotowe','Brak','AI','Otwarcie przez jedną osobę nie zużywa nagrody innych.']
+],[21,23,32,16,28,26,28,17,17,16,48],'CoopLootTable');
 addDataSheet('NPC usługowi','NPC usługowi','Cztery lekkie role First Hearth i ich rzeczywiste kontrakty gameplayowe.', ['ID','Nazwa w grze','Rola','Rasa','Punkt POI','Koszt / mnożnik','Oferta','Status danych','Status runtime','Właściciel','Notatki'],[
  ['first_hearth_trainer','Ari the Wayfinder','trainer','purrianie','trainer_yard','25 gold','Specialization Retraining','Gotowe','Gotowe','AI','Zmiana specjalizacji tylko w bieżącej klasie; prawdziwy talent reset później z punktami talentów.'],
  ['first_hearth_recipe_merchant','Nim of the Amber Vials','recipe_merchant','purrianie','recipe_stall','15 gold','Hourstride Elixir Formula','Gotowe','Gotowe','AI','Plan vendor-only; trwała wiedza receptury w profession save v2.'],
@@ -235,6 +246,10 @@ modelRows.push(
  ['guardian_amulet','Amulet Strażnika Gaju','item/accessory','v1','procedural://equipment/grove_guardian_amulet','Gotowe','Gotowe','AI','Złota voxelowa oprawa i zielony rdzeń; widoczny po założeniu']
 );
 addDataSheet('Modele','Biblioteka modeli','Śledzenie modeli, wariantów i gotowości eksportu.', ['ID','Nazwa','Kategoria','Wariant','Ścieżka','Status modelu','Status animacji','Właściciel','Notatki'],modelRows,[24,30,18,14,34,17,17,16,34],'ModelsTable');
+const buildingCategoryRows=[
+ ['building','Cały budynek','solid','Dom, kuźnia, karczma lub wejście do dungeonu'],['wall','Ściana','solid','Moduł z socketami krawędzi'],['roof','Dach','solid','Wspólna skala z zestawem ścian'],['door','Drzwi','doorway','Otwór zgodny z postacią i nawigacją AI'],['window','Okno','solid','Rama i opcjonalny materiał szkła'],['floor','Podłoga','walkable','Przechodnia powierzchnia wnętrza'],['furniture','Mebel','decorative','Wyposażenie bez ciężkiej logiki'],['lamp','Lampa','decorative','Emisja oraz limitowane światło runtime'],['road','Droga','walkable','Nawierzchnia, obrzeże lub mostek']
+].map(row=>[...row,'Gotowe','Ty + AI','Presety i publikacja gotowe; automatyczne składanie runtime planowane.']);
+addDataSheet('Budynki','Budynki i moduły','Kategorie Modelera, kolizja i status pipeline voxelowych osad oraz dungeonów.', ['ID kategorii','Nazwa','Kolizja','Zastosowanie','Status narzędzia','Właściciel','Notatki'],buildingCategoryRows,[18,22,16,48,18,16,42],'BuildingAssetsTable');
 
 const appearanceRows=[];
 for(const race of racesCfg){
@@ -244,15 +259,16 @@ for(const race of racesCfg){
 }
 addDataSheet('Wyglądy','Biblioteka wyglądu postaci','220 slotów HD: 20 twarzy i 20 fryzur na rasę oraz dwa typy ciała male/female.', ['Rasa','Element','Wariant płci','Typ ciała','Numer','ID slotu','Model / referencja','Profil','Siatka','Skala voxela','Status modelu','Właściciel','Notatki'],appearanceRows,[16,15,15,17,10,36,38,15,14,14,16,16,31],'CharacterLooksTable');
 
-const matrix=wb.worksheets.add('Macierz postaci'); titleBlock(matrix,'Macierz ras i klas','Kontrola dostępności 35 kombinacji oraz dwóch wariantów wyglądu.','J');
-matrix.getRange('A3:J3').values=[['Rasa','Male','Female',...classesCfg.map(c=>c[1])]];
-matrix.getRange('A4:J8').values=racesCfg.map(r=>[r[1],'Model wymagany','Model wymagany',...classesCfg.map(()=> 'Dozwolona')]);
-matrix.getRange('A3:J3').format={fill:C.green,font:{bold:true,color:C.dark},wrapText:true};matrix.getRange('A4:J8').format={borders:{preset:'all',style:'thin',color:C.line},horizontalAlignment:'center'};matrix.getRange('A:A').format.columnWidth=18;matrix.getRange('B:C').format.columnWidth=18;matrix.getRange('D:J').format.columnWidth=15;matrix.freezePanes.freezeRows(3);matrix.freezePanes.freezeColumns(1);
-matrix.getRange('B4:C8').conditionalFormats.add('containsText',{text:'wymagany',format:{fill:'#F7E7C5',font:{color:'#8A5A00'}}});matrix.getRange('D4:J8').conditionalFormats.add('containsText',{text:'Dozwolona',format:{fill:'#DDF4D8',font:{color:'#256B28'}}});
+const matrixLast=colLetter(2+classesCfg.length);
+const matrix=wb.worksheets.add('Macierz postaci'); titleBlock(matrix,'Macierz ras i klas','Kontrola dostępności 30 kombinacji oraz dwóch wariantów wyglądu.',matrixLast);
+matrix.getRange(`A3:${matrixLast}3`).values=[['Rasa','Male','Female',...classesCfg.map(c=>c[1])]];
+matrix.getRange(`A4:${matrixLast}8`).values=racesCfg.map(r=>[r[1],'Model wymagany','Model wymagany',...classesCfg.map(()=> 'Dozwolona')]);
+matrix.getRange(`A3:${matrixLast}3`).format={fill:C.green,font:{bold:true,color:C.dark},wrapText:true};matrix.getRange(`A4:${matrixLast}8`).format={borders:{preset:'all',style:'thin',color:C.line},horizontalAlignment:'center'};matrix.getRange('A:A').format.columnWidth=18;matrix.getRange('B:C').format.columnWidth=18;matrix.getRange(`D:${matrixLast}`).format.columnWidth=15;matrix.freezePanes.freezeRows(3);matrix.freezePanes.freezeColumns(1);
+matrix.getRange('B4:C8').conditionalFormats.add('containsText',{text:'wymagany',format:{fill:'#F7E7C5',font:{color:'#8A5A00'}}});matrix.getRange(`D4:${matrixLast}8`).conditionalFormats.add('containsText',{text:'Dozwolona',format:{fill:'#DDF4D8',font:{color:'#256B28'}}});
 
 const prog=wb.worksheets.add('Progresja'); titleBlock(prog,'Progresja poziomów','Edytowalne założenia i formula-driven krzywa XP.','H');
-prog.getRange('A4:B8').values=[['Założenie','Wartość'],['Maks. poziom',50],['Bazowe XP',100],['Wzrost XP',1.16],['Specjalizacja od',10]];prog.getRange('A4:B4').format={fill:C.green,font:{bold:true,color:C.dark}};prog.getRange('A4:B8').format.borders={preset:'all',style:'thin',color:C.line};prog.getRange('B7').format.numberFormat='0.00';prog.getRange('A:A').format.columnWidth=24;prog.getRange('B:B').format.columnWidth=15;
-prog.getRange('D4:H4').values=[['Poziom','XP do poziomu','XP na kolejny','Punkty talentów','Specjalizacja']];const levels=Array.from({length:50},(_,i)=>[i+1]);prog.getRange('D5:D54').values=levels;prog.getRange('E5').formulas=[["=ROUND($B$6*(POWER($B$7,D5-1)-1)/($B$7-1),0)"]];prog.getRange('E5:E54').fillDown();prog.getRange('F5').formulas=[["=IF(D5<$B$5,E6-E5,\"\")"]];prog.getRange('F5:F54').fillDown();prog.getRange('G5').formulas=[["=MAX(0,INT((D5-$B$8)/3))"]];prog.getRange('G5:G54').fillDown();prog.getRange('H5').formulas=[["=IF(D5>=$B$8,\"Odblokowana\",\"Zablokowana\")"]];prog.getRange('H5:H54').fillDown();prog.getRange('D4:H54').format.borders={insideHorizontal:{style:'thin',color:'#E3EBE7'}};prog.getRange('D4:H4').format={fill:C.green,font:{bold:true,color:C.dark}};prog.getRange('D:H').format.columnWidth=18;prog.getRange('E5:F54').format.numberFormat='#,##0';prog.getRange('H5:H54').conditionalFormats.add('containsText',{text:'Odblokowana',format:{fill:'#DDF4D8',font:{color:'#256B28'}}});
+prog.getRange('A4:B9').values=[['Założenie','Wartość'],['Maks. poziom',50],['Bazowe XP',100],['Wzrost XP',1.16],['Specjalizacja od',1],['Punkty za poziom',1]];prog.getRange('A4:B4').format={fill:C.green,font:{bold:true,color:C.dark}};prog.getRange('A4:B9').format.borders={preset:'all',style:'thin',color:C.line};prog.getRange('B7').format.numberFormat='0.00';prog.getRange('A:A').format.columnWidth=24;prog.getRange('B:B').format.columnWidth=15;
+prog.getRange('D4:H4').values=[['Poziom','XP do poziomu','XP na kolejny','Punkty postaci','Specjalizacja']];const levels=Array.from({length:50},(_,i)=>[i+1]);prog.getRange('D5:D54').values=levels;prog.getRange('E5').formulas=[["=ROUND($B$6*(POWER($B$7,D5-1)-1)/($B$7-1),0)"]];prog.getRange('E5:E54').fillDown();prog.getRange('F5').formulas=[["=IF(D5<$B$5,E6-E5,\"\")"]];prog.getRange('F5:F54').fillDown();prog.getRange('G5').formulas=[["=MAX(0,(D5-1)*$B$9)"]];prog.getRange('G5:G54').fillDown();prog.getRange('H5').formulas=[["=IF(D5>=$B$8,\"Odblokowana\",\"Zablokowana\")"]];prog.getRange('H5:H54').fillDown();prog.getRange('D4:H54').format.borders={insideHorizontal:{style:'thin',color:'#E3EBE7'}};prog.getRange('D4:H4').format={fill:C.green,font:{bold:true,color:C.dark}};prog.getRange('D:H').format.columnWidth=18;prog.getRange('E5:G54').format.numberFormat='#,##0';prog.getRange('H5:H54').conditionalFormats.add('containsText',{text:'Odblokowana',format:{fill:'#DDF4D8',font:{color:'#256B28'}}});
 
 const roadmap=wb.worksheets.add('Roadmap'); titleBlock(roadmap,'Roadmap produkcji','Statusy są edytowalne; postęp i dashboard aktualizują się automatycznie.','J');
 const tasks=[
@@ -261,7 +277,7 @@ const tasks=[
 const deliveredStatus={
  'T-013':['Gotowe','AI','5 aktywnych chunków 16×16, streaming i budowa etapami'],
  'T-009':['Gotowe','AI','Proceduralne idle, walk, attack, hurt i death'],
- 'T-011':['Gotowe','AI','Purrian Warrior i Shaman są grywalni; obie klasy mają trzy dynamiczne zdolności'],
+ 'T-011':['Gotowe','AI','Purrian Warrior i Shaman są grywalni; Warrior ma kanoniczne Rage/RMB i cztery sloty, Shaman czeka na migrację'],
  'T-012':['Gotowe','AI','Atak, stożek, AoE, buff, stun, cooldowny i koszty staminy'],
  'T-014':['Gotowe','AI','Deterministyczna Purriańska Łąka z dekoracjami MultiMesh'],
  'T-015':['Gotowe','AI','Model cute_v1, pościg, atak, stun, śmierć i respawn'],
@@ -273,6 +289,10 @@ const deliveredStatus={
 };
 for(const task of tasks){const delivered=deliveredStatus[task[0]];if(delivered){task[4]=delivered[0];task[5]=delivered[1];task[9]=delivered[2];}}
 const biomeTask=tasks.find(task=>task[0]==='T-014');if(biomeTask)biomeTask[2]='Pierwszy biom Purriańska Łąka';
+const classDataTask=tasks.find(task=>task[0]==='T-004');if(classDataTask){classDataTask[2]='6 rodzin klas i 12 specjalizacji';classDataTask[9]='72 zdolności specjalizacji zsynchronizowane z JSON i GDD';}
+tasks.push(['T-165','Narzędzia','CubeForge Building Editor categories and presets','Wysoka','Gotowe','AI',null,'','T-002','64×64×96 profile; house, wall, roof, door, window and lamp presets; publication to building_assets.']);
+tasks.push(['T-166','Świat','Runtime modular building assembler','Wysoka','Planowane','Ty + AI',null,'','T-165,T-137','Validated socket matching, footprint, collision, navigation and deterministic settlement placement.']);
+tasks.push(['T-167','UI/UX','Mythbounds Main Menu 0.38','Wysoka','Gotowe','AI',null,'','T-163,T-164','English 3D voxel menu; Continue/New Journey/Co-op/Testing Grounds/Playground/Settings/Quit; persistent audio/display settings; 12/12 checks.']);
 tasks.push(['T-021','Dokumentacja','Pełna dokumentacja i instrukcje dla AI','Wysoka','Gotowe','AI',null,'','T-001','README, AGENTS, AI_CONTEXT i dokumenty tematyczne']);
 tasks.push(['T-022','Narzędzia','Lekka aplikacja Windows EXE','Wysoka','Gotowe','AI',null,'','T-002','Neutralinojs + WebView2, pojedynczy plik']);
 tasks.push(['T-023','Narzędzia','Biblioteka części i kreator wyglądu postaci','Wysoka','Gotowe','AI',null,'','T-002','220 slotów, publikowanie z Modelera i składanie zestawu']);
@@ -394,27 +414,72 @@ tasks.push(['T-132','World','Chunk road surface and grey voxel edging','Wysoka',
 tasks.push(['T-133','World','Mountain pass and dangerous cave road segment','Wysoka','Planowane','Ty + AI',null,'','T-132','Paired road entrance/exit and continuous guide line; unrelated caves and dungeons stay wild.']);
 tasks.push(['T-134','World','Emissive lanterns and pooled night lights','Wysoka','Planowane','Ty + AI',null,'','T-132','Deterministic spacing; emissive at distance; no-shadow OmniLight pool target 6 and hard cap 8.']);
 tasks.push(['T-135','QA','Road determinism, connectivity, cave and UHD 620 tests','Krytyczna','Planowane','AI',null,'','T-133,T-134','Same seed, connected villages, wild-POI exclusion, max 8 lights, 30 FPS floor and host-authoritative encounters.']);
+tasks.push(['T-136','Design','Canonical Mythbounds product vision','Krytyczna','Gotowe','AI',null,'','T-130','MYTHBOUNDS_VISION.md: regional loop, combat, progression, loot, first three biomes and Definition of Done.']);
+tasks.push(['T-137','Data','Region and region-template data contract','Krytyczna','Planowane','AI',null,'','T-136','Seeded region ID, size, biome, settlement budget, dungeon budget, capstone and neighbor leads; schema + CubeForge + validator.']);
+tasks.push(['T-138','World','Deterministic village placement per region','Krytyczna','Planowane','AI',null,'','T-131,T-137','One village standard; second only in large region with >=6 chunks separation and valid terrain exclusions.']);
+tasks.push(['T-139','World','Region boundary presentation','Wysoka','Planowane','Ty + AI',null,'','T-137','Large English region title without pausing movement; blend music, skybox, fog and light profile.']);
+tasks.push(['T-140','Quest','Regional quest director and next-region lead','Krytyczna','Planowane','AI',null,'','T-120,T-137','Template-driven threats, required main dungeon, optional second dungeon and final quest that points to a neighboring region.']);
+tasks.push(['T-141','Combat','Relative threat color classifier','Krytyczna','Planowane','AI',null,'','T-128,T-136','Grey/green/yellow/orange/red for enemies; blue only for identified friendly NPCs; no enemy level number in normal HUD.']);
+tasks.push(['T-142','Combat','Pressure combo resistance break','Krytyczna','Planowane','AI',null,'','T-141','Weapon-speed-aware combo window; orange can recover normal damage, red remains capped; never bypass immunity or invulnerable phase.']);
+tasks.push(['T-143','Progression','Defense skill 1–300','Wysoka','Planowane','AI',null,'','T-128,T-141','Progress on meaningful damage/block only; reject environment, self, ally, grey targets and repeated tick farming.']);
+tasks.push(['T-144','Progression','One character point per gained level','Wysoka','Planowane','AI',null,'','T-017,T-136','Small multi-rank class/spec/adventure trees, trainer reset and save migration; death never removes points.']);
+tasks.push(['T-145','UI','Four-slot assignable action bar','Wysoka','Planowane','Ty + AI',null,'','T-144','Four chosen specialization abilities; LMB/RMB and traversal stay outside class bar; keyboard/gamepad remapping.']);
+tasks.push(['T-163','Gameplay','MMB dodge and Ctrl climbing','Krytyczna','Gotowe','AI',null,'','T-010','25/25 movement checks; climbing costs physical stamina and excludes sprint/dodge/step-up.']);
+tasks.push(['T-164','Walka','Migrate Warrior to LMB–Rage–RMB loop','Krytyczna','Gotowe','Ty + AI',null,'','T-012,T-145','Canonical Weapon Master runtime: hit-confirmed LMB Rage, charged 25–100 RMB, four slots and separate movement stamina.']);
+tasks.push(['T-146','Equipment','Target equipment slots and save migration','Krytyczna','Planowane','AI',null,'','T-075,T-136','11 worn slots + weapon/off_hand; amulet→neck; preserve all inventory and update UI/runtime/visual overlays.']);
+tasks.push(['T-147','Items','Gem sockets after affix generator','Niska','Planowane','Ty + AI',null,'','T-056,T-146','0–2 sockets by item tier; stable gem records and comparison UI; explicitly after first complete region.']);
+tasks.push(['T-148','Gameplay','Waystone respawn and non-level-loss death penalty','Krytyczna','Planowane','AI',null,'','T-137,T-129','Nearest activated waystone, region village fallback; initial tuning 3% carried gold and 5% current-level XP, never delevel.']);
+tasks.push(['T-149','Movement','Shared adventure-skill framework','Wysoka','Planowane','AI',null,'','T-115,T-136','Sprint, climb, sneak, swim/boat and later glider; not stored on the class action bar.']);
+tasks.push(['T-150','Movement','Tree and cliff climbing','Krytyczna','Planowane','Ty + AI',null,'','T-149','Stamina, surface rules, ledge exit, animation and host validation; no arbitrary flight exploit.']);
+tasks.push(['T-151','World','Verdant Forest complete region','Krytyczna','Planowane','Ty + AI',null,'','T-137,T-138,T-139','One village, biome resources/population, wild POIs, regional quest hooks and stable streaming.']);
+tasks.push(['T-152','Content','Verdant camp and roaming miniboss','Wysoka','Planowane','Ty + AI',null,'','T-140,T-151','Authored territory, quest integration, class-capable enemies and capstone contribution.']);
+tasks.push(['T-153','Dungeon','Modular Verdant Forest dungeon generator','Krytyczna','Planowane','Ty + AI',null,'','T-151','Physical building, high roof, optional underground modules, guaranteed solvable path and boss arena.']);
+tasks.push(['T-154','Content','Gloamwood region','Wysoka','Planowane','Ty + AI',null,'','T-161','Dark forest resources, spirits, mist profile and ruins/catacombs dungeon.']);
+tasks.push(['T-155','Content','Ashen Caldera region and lava','Wysoka','Planowane','Ty + AI',null,'','T-161','Host-authoritative lava damage per second, volcanic resources, fire creatures and forge/tunnel dungeon.']);
+tasks.push(['T-156','UI','Terrain-aware 3D minimap and M map','Krytyczna','Planowane','Ty + AI',null,'','T-116,T-137','Low-cost terrain silhouette, discoveries only, region borders and shared markers without exposing wild POIs.']);
+tasks.push(['T-157','Audio','Biome music and atmosphere crossfade','Wysoka','Planowane','Ty + AI',null,'','T-113,T-139','Travel/danger layers, village/dungeon/boss context and original/licensed audio only.']);
+tasks.push(['T-158','AI','Patrol disposition and cautious identification','Wysoka','Planowane','AI',null,'','T-121,T-141','Friendly/neutral/recruitable/hostile patrols; distant disposition hidden; NPC classes cast shared abilities.']);
+tasks.push(['T-159','Network','Shared ordinary loot first-pick','Krytyczna','Planowane','AI',null,'','T-128','Host atomically grants first valid pickup; simultaneous requests are idempotent and cannot duplicate drops.']);
+tasks.push(['T-160','Network','Boss chest personal loot claims','Krytyczna','Planowane','AI',null,'','T-159','One chest, persistent per-participant claim, contribution eligibility and reconnect-safe grant before reveal.']);
+tasks.push(['T-161','QA','Complete Verdant Forest co-op vertical slice','Krytyczna','Planowane','Ty + AI',null,'','T-140,T-142,T-143,T-145,T-146,T-148,T-150,T-152,T-153,T-156,T-157,T-158,T-160','30–45 min two-player loop, death/reconnect/save, personal boss loot and >=30 FPS on Intel UHD 620.']);
+tasks.push(['T-162','World','Authored explosive cave blockers only','Średnia','Planowane','Ty + AI',null,'','T-137','No free digging or tree cutting; explosive works only on stable-ID blockers and saves/replays the opened state.']);
 roadmap.getRange('A3:J3').values=[['ID','Obszar','Zadanie','Priorytet','Status','Właściciel','Termin','Postęp','Zależność','Notatki']];roadmap.getRange(`A4:J${3+tasks.length}`).values=tasks;roadmap.getRange('H4').formulas=[["=IF(E4=\"Gotowe\",1,IF(E4=\"W toku\",0.5,IF(E4=\"Zablokowane\",0.25,0)))"]];roadmap.getRange(`H4:H${3+tasks.length}`).fillDown();roadmap.getRange('H4:H300').format.numberFormat='0%';roadmap.getRange('A3:J3').format={fill:C.green,font:{bold:true,color:C.dark},wrapText:true};roadmap.getRange(`A3:J${3+tasks.length}`).format.borders={insideHorizontal:{style:'thin',color:'#E3EBE7'}};roadmap.tables.add(`A3:J${3+tasks.length}`,true,'RoadmapTable').style='TableStyleMedium4';roadmap.freezePanes.freezeRows(3);['A','B','C','D','E','F','G','H','I','J'].forEach((c,i)=>roadmap.getRange(`${c}:${c}`).format.columnWidth=[12,17,38,15,17,16,14,12,14,34][i]);roadmap.getRange('D4:D300').dataValidation={rule:{type:'list',values:priorities}};roadmap.getRange('E4:E300').dataValidation={rule:{type:'list',values:taskStatuses}};roadmap.getRange('F4:F300').dataValidation={rule:{type:'list',formula1:"'Listy'!$D$2:$D$6"}};addStatusCF(roadmap.getRange('E4:E300'));roadmap.getRange('H4:H300').conditionalFormats.add('dataBar',{color:C.green,gradient:true});roadmap.getRange('J4:J300').format.wrapText=true;
 
 const dash=wb.worksheets.add('Dashboard'); dash.showGridLines=false;dash.mergeCells('A1:L2');dash.getRange('A1').values=[['MYTHBOUNDS — TRACKER PRODUKCJI']];dash.getRange('A1:L2').format={fill:C.dark,font:{bold:true,color:C.white,size:20},horizontalAlignment:'left',verticalAlignment:'center'};dash.mergeCells('A3:L3');dash.getRange('A3').values=[['Gra Mythbounds · narzędzia CubeForge · dane, modele, balans i roadmapa w jednym miejscu']];dash.getRange('A3:L3').format={fill:C.dark2,font:{color:C.pale,italic:true}};
-const cards=[['A5:C5','A6:C7','Elementy danych',"=COUNTA('Rasy'!$A$4:$A$100)+COUNTA('Klasy'!$A$4:$A$100)+COUNTA('Specjalizacje'!$A$4:$A$100)+COUNTA('Drzewka'!$A$4:$A$100)+COUNTA('Traity'!$A$4:$A$100)+COUNTA('Umiejętności'!$A$4:$A$200)+COUNTA('Profesje'!$A$4:$A$100)+COUNTA('Przedmioty'!$A$4:$A$100)+COUNTA('Stworzenia'!$A$4:$A$100)+COUNTA('Biomy'!$A$4:$A$100)+COUNTA('Loot'!$A$4:$A$100)+COUNTA('Receptury'!$A$4:$A$100)+COUNTA('Questy'!$A$4:$A$100)+COUNTA('Osady'!$A$4:$A$100)+COUNTA('NPC usługowi'!$A$4:$A$100)+COUNTA('Camping 0.26'!$A$4:$A$100)+COUNTA('Quest Flow 0.26'!$A$4:$A$100)+COUNTA('Quest Chain 0.35'!$A$4:$A$100)+COUNTA('Rest Encounters 0.27'!$A$4:$A$100)"],['D5:F5','D6:F7','Postęp roadmapy',"=IFERROR(AVERAGE('Roadmap'!$H$4:$H$300),0)"],['G5:I5','G6:I7','Gotowe zadania',"=COUNTIF('Roadmap'!$E$4:$E$300,\"Gotowe\")"],['J5:L5','J6:L7','Gotowe sloty wyglądu',"=COUNTIF('Wyglądy'!$K$4:$K$223,\"Gotowe\")"]];
+const contentSheets=['Rasy','Klasy','Specjalizacje','Drzewka','Traity','Umiejętności','Profesje','Przedmioty','Stworzenia','Biomy','Loot','Receptury','Questy','Osady','Drogi świata','Krainy','Pętla krainy','Progresje użycia','Sloty docelowe','Loot co-op','NPC usługowi','Camping 0.26','Quest Flow 0.26','Quest Chain 0.35','Rest Encounters 0.27','Modele','Budynki','Wyglądy'];
+const elementCountFormula='='+contentSheets.map(s=>`COUNTA('${s}'!$A$4:$A$300)`).join('+');
+const cards=[['A5:C5','A6:C7','Elementy danych',elementCountFormula],['D5:F5','D6:F7','Postęp roadmapy',"=IFERROR(AVERAGE('Roadmap'!$H$4:$H$300),0)"],['G5:I5','G6:I7','Gotowe zadania',"=COUNTIF('Roadmap'!$E$4:$E$300,\"Gotowe\")"],['J5:L5','J6:L7','Gotowe sloty wyglądu',"=COUNTIF('Wyglądy'!$K$4:$K$223,\"Gotowe\")"]];
 for(const [labelR,valueR,label,formula] of cards){dash.mergeCells(labelR);dash.mergeCells(valueR);dash.getRange(labelR.split(':')[0]).values=[[label]];dash.getRange(valueR.split(':')[0]).formulas=[[formula]];dash.getRange(labelR).format={fill:C.dark2,font:{bold:true,color:C.pale},horizontalAlignment:'center',verticalAlignment:'center',borders:{preset:'outside',style:'thin',color:C.line}};dash.getRange(valueR).format={fill:C.white,font:{bold:true,color:C.dark,size:22},horizontalAlignment:'center',verticalAlignment:'center',borders:{preset:'outside',style:'thin',color:C.line}};}
 dash.getRange('D6').format.numberFormat='0%';
 dash.getRange('A10:B10').values=[['Status roadmapy','Liczba']];dash.getRange('A11:A14').values=taskStatuses.map(x=>[x]);dash.getRange('B11').formulas=[["=COUNTIF('Roadmap'!$E$4:$E$300,A11)"]];dash.getRange('B11:B14').fillDown();dash.getRange('A10:B14').format.borders={preset:'all',style:'thin',color:C.line};dash.getRange('A10:B10').format={fill:C.green,font:{bold:true,color:C.dark}};
-const contentSheets=['Rasy','Klasy','Specjalizacje','Drzewka','Traity','Umiejętności','Profesje','Przedmioty','Stworzenia','Biomy','Loot','Receptury','Questy','Osady','Drogi świata','NPC usługowi','Camping 0.26','Quest Flow 0.26','Quest Chain 0.35','Rest Encounters 0.27','Modele','Wyglądy'];dash.getRange('A18:B18').values=[['Kategoria','Liczba']];dash.getRange('A19:A40').values=contentSheets.map(x=>[x]);contentSheets.forEach((s,i)=>dash.getRange(`B${19+i}`).formulas=[[`=COUNTA('${s}'!$A$4:$A$300)`]]);dash.getRange('A18:B40').format.borders={preset:'all',style:'thin',color:C.line};dash.getRange('A18:B18').format={fill:C.green,font:{bold:true,color:C.dark}};
+const contentEndRow=18+contentSheets.length;dash.getRange('A18:B18').values=[['Kategoria','Liczba']];dash.getRange(`A19:A${contentEndRow}`).values=contentSheets.map(x=>[x]);contentSheets.forEach((s,i)=>dash.getRange(`B${19+i}`).formulas=[[`=COUNTA('${s}'!$A$4:$A$300)`]]);dash.getRange(`A18:B${contentEndRow}`).format.borders={preset:'all',style:'thin',color:C.line};dash.getRange('A18:B18').format={fill:C.green,font:{bold:true,color:C.dark}};
 const statusChart=dash.charts.add('doughnut',dash.getRange('A10:B14'));statusChart.title='Status roadmapy';statusChart.hasLegend=true;statusChart.setPosition('D10','H24');
-const contentChart=dash.charts.add('bar',dash.getRange('A18:B40'));contentChart.title='Liczba elementów według kategorii';contentChart.hasLegend=false;contentChart.xAxis={axisType:'textAxis',textStyle:{fontSize:9}};contentChart.yAxis={numberFormatCode:'0'};contentChart.setPosition('D25','L51');
+const contentChart=dash.charts.add('bar',dash.getRange(`A18:B${contentEndRow}`));contentChart.title='Liczba elementów według kategorii';contentChart.hasLegend=false;contentChart.xAxis={axisType:'textAxis',textStyle:{fontSize:9}};contentChart.yAxis={numberFormatCode:'0'};contentChart.setPosition('D25','L55');
 for(let i=0;i<12;i++)dash.getRange(`${colLetter(i)}:${colLetter(i)}`).format.columnWidth=12;dash.freezePanes.freezeRows(3);
 
 // Reorder is not required for correctness; Dashboard remains easy to select by tab.
-const inspect = await wb.inspect({kind:'table',range:'Dashboard!A1:L40',include:'values,formulas',tableMaxRows:42,tableMaxCols:12});
+const inspect = await wb.inspect({kind:'table',range:`Dashboard!A1:L${contentEndRow}`,include:'values,formulas',tableMaxRows:50,tableMaxCols:12});
 console.log(inspect.ndjson);
 const professionInspect = await wb.inspect({kind:'table',range:'Profesje!A1:K10',include:'values,formulas',tableMaxRows:10,tableMaxCols:11});
 console.log(professionInspect.ndjson);
 const releaseInspect = await wb.inspect({kind:'table',range:`Roadmap!A${tasks.length}:J${3+tasks.length}`,include:'values,formulas',tableMaxRows:6,tableMaxCols:10});
 console.log(releaseInspect.ndjson);
+const mainMenuInspect = await wb.inspect({kind:'match',sheetId:'Roadmap',searchTerm:'T-167',options:{useRegex:false,maxResults:10},summary:'Main Menu 0.38 tracker row'});
+console.log(mainMenuInspect.ndjson);
 const roadInspect = await wb.inspect({kind:'table',range:'Drogi świata!A1:L8',include:'values,formulas',tableMaxRows:8,tableMaxCols:12});
 console.log(roadInspect.ndjson);
+const regionInspect = await wb.inspect({kind:'table',range:'Krainy!A1:N8',include:'values,formulas',tableMaxRows:8,tableMaxCols:14});
+console.log(regionInspect.ndjson);
+const progressionInspect = await wb.inspect({kind:'table',range:'Progresje użycia!A1:K8',include:'values,formulas',tableMaxRows:8,tableMaxCols:11});
+console.log(progressionInspect.ndjson);
+const slotsInspect = await wb.inspect({kind:'table',range:'Sloty docelowe!A1:K16',include:'values,formulas',tableMaxRows:16,tableMaxCols:11});
+console.log(slotsInspect.ndjson);
+const levelProgressInspect = await wb.inspect({kind:'table',range:'Progresja!A4:H12',include:'values,formulas',tableMaxRows:12,tableMaxCols:8});
+console.log(levelProgressInspect.ndjson);
+const coopLootInspect = await wb.inspect({kind:'table',range:'Loot co-op!A1:K7',include:'values,formulas',tableMaxRows:7,tableMaxCols:11});
+console.log(coopLootInspect.ndjson);
+const regionStyleInspect = await wb.inspect({kind:'computedStyle',sheetId:'Krainy',range:'A1:N8',maxChars:2500});
+console.log(regionStyleInspect.ndjson);
 const questInspect = await wb.inspect({kind:'table',range:'Quest Chain 0.35!A1:N8',include:'values,formulas',tableMaxRows:8,tableMaxCols:14});
 console.log(questInspect.ndjson);
 const errors = await wb.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A',options:{useRegex:true,maxResults:300},summary:'formula error scan'});
@@ -430,16 +495,17 @@ console.log(`SAVED ${outputPath}`);
 if(process.env.CUBEFORGE_PREVIEW_DIR){
  await fs.mkdir(process.env.CUBEFORGE_PREVIEW_DIR,{recursive:true});
  const previewRanges=process.env.CUBEFORGE_PREVIEW_COMPACT ? [
-  ['Roadmap',`A108:J${3+tasks.length}`,'roadmap_029.png']
+  ['Roadmap',`A${Math.max(4,tasks.length-24)}:J${3+tasks.length}`,'roadmap_latest.png']
  ] : [
-  ['Dashboard','A1:L40','dashboard.png'],['Roadmap',`A1:J${3+tasks.length}`,'roadmap.png'],['Listy','A1:D6','listy.png'],
+  ['Dashboard',`A1:L${contentEndRow}`,'dashboard.png'],['Roadmap',`A1:J${3+tasks.length}`,'roadmap.png'],['Listy','A1:D6','listy.png'],
   ['Rasy','A1:P10','rasy.png'],['Klasy','A1:P12','klasy.png'],['Specjalizacje','A1:M20','specjalizacje.png'],
   ['Drzewka','A1:I20','drzewka.png'],['Traity','A1:K36','traity.png'],['Umiejętności','A1:M58','umiejetnosci.png'],
-  ['Profesje','A1:K10','profesje.png'],['Przedmioty','A1:N24','przedmioty.png'],['Stworzenia','A1:Q10','stworzenia.png'],['Biomy','A1:O10','biomy.png'],
+  ['Profesje','A1:K10','profesje.png'],['Przedmioty','A1:N24','przedmioty.png'],['Stworzenia','A1:Q10','stworzenia.png'],['Biomy','A1:O12','biomy.png'],
   ['Loot','A1:H10','loot.png'],['Receptury','A1:K14','receptury.png'],['Questy','A1:M15','questy.png'],
   ['Camping 0.26','A1:M8','camping_026.png'],['Quest Flow 0.26','A1:M9','quest_flow_026.png'],['Quest Chain 0.35','A1:N8','quest_chain_035.png'],['Rest Encounters 0.27','A1:O8','rest_encounters_027.png'],
-  ['Osady','A1:N8','osady.png'],['NPC usługowi','A1:K10','npc_uslugowi.png'],
-  ['Modele','A1:I35','modele.png'],['Wyglądy','A1:L35','wyglady.png'],['Macierz postaci','A1:I12','macierz.png'],
+  ['Osady','A1:N8','osady.png'],['Drogi świata','A1:L8','drogi.png'],['Krainy','A1:N8','krainy.png'],['Pętla krainy','A1:I12','petla_krainy.png'],
+  ['Progresje użycia','A1:K8','progresje_uzycia.png'],['Sloty docelowe','A1:K16','sloty_docelowe.png'],['Loot co-op','A1:K7','loot_coop.png'],['NPC usługowi','A1:K10','npc_uslugowi.png'],
+  ['Modele','A1:I35','modele.png'],['Budynki','A1:M24','budynki.png'],['Wyglądy','A1:L35','wyglady.png'],['Macierz postaci','A1:I12','macierz.png'],
   ['Progresja','A1:H25','progresja.png']
  ];
  for(const [sheetName,range,fileName] of previewRanges){

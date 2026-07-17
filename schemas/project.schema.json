@@ -42,13 +42,13 @@
       "properties": {
         "races": { "$ref": "#/$defs/entities" },
         "character_looks": { "$ref": "#/$defs/entities" },
-        "classes": { "$ref": "#/$defs/entities" },
+        "classes": { "type": "array", "items": { "$ref": "#/$defs/class" } },
         "stat_definitions": { "$ref": "#/$defs/entities" },
         "stat_profiles": { "$ref": "#/$defs/entities" },
-        "specializations": { "$ref": "#/$defs/entities" },
+        "specializations": { "type": "array", "items": { "$ref": "#/$defs/specialization" } },
         "talent_trees": { "$ref": "#/$defs/entities" },
         "traits": { "$ref": "#/$defs/entities" },
-        "abilities": { "$ref": "#/$defs/entities" },
+        "abilities": { "type": "array", "items": { "$ref": "#/$defs/ability" } },
         "weapon_skills": { "$ref": "#/$defs/entities" },
         "professions": { "$ref": "#/$defs/entities" },
         "affixes": { "$ref": "#/$defs/entities" },
@@ -56,6 +56,7 @@
         "items": { "$ref": "#/$defs/entities" },
         "creatures": { "$ref": "#/$defs/entities" },
         "biomes": { "$ref": "#/$defs/entities" },
+        "building_assets": { "$ref": "#/$defs/entities" },
         "settlements": { "type": "array", "items": { "$ref": "#/$defs/settlement" } },
         "settlement_npcs": { "type": "array", "items": { "$ref": "#/$defs/settlement_npc" } },
         "camping_items": { "type": "array", "items": { "$ref": "#/$defs/camping_item" } },
@@ -83,7 +84,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
         "format": { "const": "cubeforge-model" },
-        "category": { "enum": ["weapon", "armor", "potion", "material", "tool", "item", "character"] },
+        "category": { "enum": ["weapon", "armor", "potion", "material", "tool", "item", "character", "tree", "rock", "cloud", "plant", "building", "wall", "roof", "door", "window", "floor", "furniture", "lamp", "road", "terrain", "effect"] },
         "ref": { "type": "string", "pattern": "^cubeforge://models/" },
         "voxel_scale": { "type": "number", "exclusiveMinimum": 0 },
         "voxels": { "type": "array" }
@@ -354,6 +355,43 @@
       "minItems": 3,
       "maxItems": 3,
       "items": { "type": "number" }
+    },
+    "class": {
+      "allOf": [{ "$ref": "#/$defs/entity" }],
+      "required": ["id", "name", "resource", "basic_attack", "right_mouse_ability", "active_slot_count", "starting_abilities", "specializations"],
+      "properties": {
+        "resource": { "enum": ["mana", "spirit", "rage", "focus", "rhythm"] },
+        "basic_attack": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "right_mouse_ability": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "active_slot_count": { "const": 4 },
+        "ability_pool": { "type": "string" },
+        "starting_abilities": { "type": "string" },
+        "specializations": { "type": "string" }
+      }
+    },
+    "specialization": {
+      "allOf": [{ "$ref": "#/$defs/entity" }],
+      "required": ["id", "name", "class_id", "passive_ability", "signature_ability", "abilities", "talent_tree"],
+      "properties": {
+        "class_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "passive_ability": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "signature_ability": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "abilities": { "type": "string", "minLength": 1 },
+        "talent_tree": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+      }
+    },
+    "ability": {
+      "allOf": [{ "$ref": "#/$defs/entity" }],
+      "required": ["id", "name", "kind", "input_role", "resource_cost", "resource_gain", "unlock_tier"],
+      "properties": {
+        "kind": { "enum": ["melee", "ranged", "magic", "movement", "healing", "passive"] },
+        "input_role": { "enum": ["lmb", "rmb", "active", "ultimate", "passive"] },
+        "resource_cost": { "type": "number", "minimum": 0, "maximum": 100 },
+        "resource_gain": { "type": "number", "minimum": 0 },
+        "unlock_tier": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "max_charges": { "type": "integer", "minimum": 1 },
+        "charge_recovery": { "type": "number", "minimum": 0 }
+      }
     },
     "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } }
   }

@@ -26,7 +26,7 @@ Rasy, klasy, umiejętności i content żyją w JSON-ie. Kod runtime interpretuje
 
 ## D-005 — Pięć ras i siedem klas jako docelowa baza
 
-Status: zaakceptowana dla danych, nie dla zakresu pierwszego MVP.
+Status: zastąpiona przez D-050.
 
 MVP implementuje jedną rasę i klasę, ale format obejmuje pełny katalog.
 
@@ -311,6 +311,78 @@ Status: zaakceptowana jako kierunek świata po 0.36.
 Każda wioska zostaje połączona z innymi wioskami trwałym, deterministycznym grafem. Kapliczki, studnie, ruiny, dungeony i pozostałe POI są celowo wykluczone i pozostają dzikimi odkryciami. Krawędź składa się z powierzchniowych szlaków, podejść do osad, przełęczy albo odcinków jaskiń. Droga ma subtelnie odmienną nawierzchnię, nieregularne szare obrzeże i rzadkie latarnie. Droga ułatwia orientację, lecz nie jest bezpieczną strefą i może prowadzić przez regionalne zagrożenia.
 
 Latarnie używają widocznej emisji, a dynamiczne światło bez cieni dostaje wyłącznie maksymalnie 8 najbliższych instancji. Geometrię odtwarza seed, natomiast host zapisuje i replikuje spotkania oraz zmiany. Powód: sieć tras nadaje światu czytelny kierunek i łączy osady bez ręcznego stawiania każdej kostki, a twardy budżet oświetlenia chroni Intel UHD 620.
+
+## D-044 — Podstawową jednostką przygody jest proceduralna kraina
+
+Status: zaakceptowana jako kierunek produktu po 0.36.
+
+Standardowa kraina ma jedną wioskę, jeden główny dungeon, regionalne zagrożenie i rozdział zadań prowadzący do sąsiedniej krainy. Duży region może mieć dwie wioski i drugi opcjonalny dungeon, jeżeli generator zachowa co najmniej sześć chunków między osadami. Pozycje są deterministyczne dla seedu. Quest daje kierunek, ale nie odsłania automatycznie wszystkich dzikich POI.
+
+Pierwsze trzy docelowe biomy to Verdant Forest, Gloamwood i Ashen Caldera. Wejście do krainy zmienia muzykę, skybox, mgłę i populację oraz pokazuje krótki napis regionu. Pełny kontrakt znajduje się w `MYTHBOUNDS_VISION.md`.
+
+Powód: podróż ma być główną treścią, a nie pustą przestrzenią między niezależnymi systemami. Regionalna struktura daje proceduralnemu światu kierunek bez zamiany eksploracji w liniową listę ikon.
+
+## D-045 — HUD pokazuje kolor zagrożenia, a silny cel można przełamywać combo
+
+Status: zaakceptowana jako kierunek walki.
+
+Poziom przeciwnika pozostaje wewnętrzną daną generatora i balansu. Gracz widzi szary, zielony, żółty, pomarańczowy lub czerwony poziom zagrożenia względem swojej postaci; niebieski oznacza rozpoznanego przyjaznego NPC. Nierozpoznany patrol nie ujawnia nastawienia z dużego dystansu.
+
+Pomarańczowe i czerwone cele mogą początkowo silnie redukować obrażenia. Ciąg poprawnych trafień buduje `pressure_combo`, które łagodnie przełamuje karę. Czerwony cel pozostaje trudny nawet przy wysokim combo, a system nie omija immunitetów, faz bossa ani wymagań narzędzia. Okno combo skaluje się z szybkością legalnej broni.
+
+Powód: kolor pozwala ocenić ryzyko bez czytania liczb, a combo nagradza zręczność i wytrwałość bez całkowitego zamykania trudnego spotkania sztuczną ścianą poziomu.
+
+## D-046 — Poziom, weapon skill, Defense i profesje rozwijają się równolegle
+
+Status: zaakceptowana jako kierunek progresji.
+
+Każdy poziom daje jeden `character_point` do małych drzewek klasy, specjalizacji albo przygody. Weapon skill 1–300 rośnie przez poprawne użycie broni, Defense 1–300 przez otrzymanie lub zablokowanie istotnych obrażeń, a każda profesja przez właściwe zbieranie lub crafting. Szare cele, samookaleczenie, środowisko i bezczynne powtarzanie nie mogą służyć do nieskończonego treningu.
+
+Po śmierci postać traci część niesionego złota i XP bieżącego poziomu, ale nigdy nie traci poziomu, punktów, receptur, biegłości ani profesji. Odradza się przy najbliższym aktywowanym waystone, następnie w wiosce regionu albo na starcie.
+
+Powód: wiele małych osi progresji nagradza samą podróż i korzystanie z systemów, a zabezpieczenie poziomu ogranicza frustrację po śmierci.
+
+## D-047 — Docelowy ekwipunek ma 11 slotów noszonych oraz dwa bojowe
+
+Status: zaakceptowana jako rozszerzenie po obecnym save v6.
+
+Docelowe sloty to `head`, `back`, `neck`, `chest`, `waist`, `legs`, `hands`, `feet`, `ring_1`, `ring_2`, `trinket_1`, `weapon` i `off_hand`. Obecny słownik dziesięciu slotów pozostaje źródłem prawdy dla działającej wersji 0.36 do czasu jawnej migracji. Migracja zmieni `amulet` na `neck`, doda puste sloty i nie usunie żadnego przedmiotu z inventory.
+
+Gemy oraz 0–2 sockety są etapem po generatorze afiksów i nie należą do pierwszej pełnej krainy. Ekran porównania, statystyki runtime i widoczne nakładki nadal używają jednego pipeline danych.
+
+Powód: pełniejszy zestaw slotów wspiera długoterminowy loot, ale wdrożenie bez migracji uszkodziłoby istniejące zapisy oraz ekran wyposażenia.
+
+## D-048 — Zwykły loot jest wspólny, a boss używa personal loot claim
+
+Status: zaakceptowana dla przyszłego host-authoritative co-opu.
+
+Zwykły przeciwnik tworzy jeden wspólny drop; pierwsze poprawne żądanie podniesienia zatwierdzone przez hosta staje się właścicielem, a kolejne są odrzucane idempotentnie. Boss tworzy jedną skrzynię, lecz każdy uprawniony uczestnik ma własny `personal_loot_claim`. Otwarcie skrzyni przez jedną osobę nie zużywa nagrody drugiej, a claim jest zapisany przed pokazaniem wyniku i przetrwa reconnect.
+
+Powód: spontaniczny loot zachowuje szybkie tempo wyprawy, natomiast kluczowa nagroda bossa nie wywołuje wyścigu ani konfliktu między graczami.
+
+## D-049 — Teren świata nie podlega swobodnej destrukcji
+
+Status: zaakceptowana.
+
+Gracz nie ścina drzew i nie kopie dowolnie ziemi. Zbiera luźny kamień, martwe drewno, rośliny, żyły i przygotowane złoża. Materiał wybuchowy może otworzyć wyłącznie oznaczony blocker przy jaskini lub sekrecie; nie zapisuje dowolnej deformacji chunka.
+
+Powód: eksploracja i czytelne szlaki są ważniejsze niż sandbox budowlany, a ograniczenie znacząco upraszcza streaming, nawigację AI, zapis i synchronizację co-op.
+
+## D-050 — Sześć rodzin klas i dwanaście specjalizacji
+
+Status: zaakceptowana, 2026-07-16.
+
+Bazowy roster to Warrior (Weapon Master/Berserker), Shaman (Spirit Shaman/Elementalist), Priest (Priest of Light/Cult Priest), Mage (Phase Mage/Wizard), Ninja (Shinobi/Samurai) oraz Wanderer (Hunter/Bard). Necromancer i Druid pozostają późniejszym rozszerzeniem. Techniczne ID istniejących specjalizacji Warrior/Shaman pozostają stabilne do jawnej migracji save.
+
+Każda specjalizacja ma sześć zdolności, cztery sloty aktywne i małe drzewko odblokowań. Kanoniczny opis znajduje się w `CLASS_COMBAT_DESIGN.md`.
+
+## D-051 — Prosta pętla LMB–zasób–RMB i sterowanie ruchem
+
+Status: zaakceptowana, 2026-07-16.
+
+LMB jest podstawową akcją broni i generuje zasób wyłącznie po zatwierdzonym trafieniu. Ładowany RMB oraz cztery aktywne zdolności wydają tę samą pulę klasy. Fizyczna stamina jest oddzielna: `Shift` sprint, `MMB` unik/fikołek, `Ctrl` wspinanie, `Space` skok. RMB nie jest blokiem globalnym; wariant z tarczą może zmienić jego zachowanie dla Warriora.
+
+Powód: jedna czytelna pętla zachowuje prostotę walki, ogranicza liczbę przycisków i jest łatwa do zreplikowania przez host-authoritative AI oraz co-op.
 
 ## Jak dodać decyzję
 

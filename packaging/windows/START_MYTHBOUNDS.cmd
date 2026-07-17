@@ -1,5 +1,5 @@
 @echo off
 setlocal
 set "ROOT=%~dp0"
-"%ROOT%Runtime\Godot.exe" --path "%ROOT%Game" -- --coop-menu
+"%ROOT%Mythbounds.exe" --path "%ROOT%"
 if errorlevel 1 pause
