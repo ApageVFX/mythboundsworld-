@@ -451,7 +451,11 @@ func _nearest_target(origin: Vector3, candidates: Array, maximum_range: float) -
 
 
 func _deal_damage(target: Node3D, amount: float, origin: Vector3) -> void:
-	target.call("take_damage", maxf(0.0, amount), origin)
+	var owner_player := get_parent()
+	if owner_player != null and owner_player.has_method("deal_damage_to"):
+		owner_player.call("deal_damage_to", target, maxf(0.0, amount), origin)
+	else:
+		target.call("take_damage", maxf(0.0, amount), origin)
 
 
 func _heal_target(target: Node3D, amount: float) -> bool:

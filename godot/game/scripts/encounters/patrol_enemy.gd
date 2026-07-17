@@ -1,6 +1,8 @@
 class_name MythboundsPatrolEnemy
 extends CharacterBody3D
 
+const ThreatMarkerScript = preload("res://scripts/combat/threat_marker.gd")
+
 const PatrolVisual := preload("res://scripts/encounters/patrol_enemy_visual.gd")
 
 signal defeated(position: Vector3, loot_table: String, xp_reward: int)
@@ -55,6 +57,7 @@ func configure(data: Dictionary) -> void:
 		ability_loadout = _default_ability_loadout(class_id)
 	_ability_timer = 0.65 + float(member_index) * 0.35
 	_apply_role_stats()
+	ThreatMarkerScript.attach(self, 2.5)
 
 
 func _ready() -> void:

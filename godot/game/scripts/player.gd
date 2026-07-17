@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const PressureComboScript = preload("res://scripts/combat/pressure_combo.gd")
 const PurrianBuilder = preload("res://scripts/purrian_avatar_builder.gd")
 const WarriorAbilities = preload("res://scripts/warrior_abilities.gd")
 const ShamanAbilities = preload("res://scripts/shaman_abilities.gd")
@@ -26,6 +27,7 @@ signal abilities_changed(snapshot: Dictionary)
 signal died
 
 var move_speed := 5.6
+var pressure_combo: Node
 var max_health := 120.0
 var health := 120.0
 var max_stamina := 100.0
@@ -59,6 +61,9 @@ var _gravity := 9.8
 
 func _ready() -> void:
 	add_to_group("player")
+	pressure_combo = PressureComboScript.new()
+	pressure_combo.name = "PressureCombo"
+	add_child(pressure_combo)
 	collision_layer = 2
 	collision_mask = 1 | 4
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
@@ -129,6 +134,8 @@ func _physics_process(delta: float) -> void:
 		invulnerable_time = 0.38
 		_sprinting = false
 		_animate_dodge_roll()
+		if is_instance_valid(pressure_combo):
+			pressure_combo.register_sustain()
 		GameState.message_requested.emit("Dodge roll")
 	if _climbing:
 		stamina = maxf(0.0, stamina - CLIMB_STAMINA_PER_SECOND * delta)
@@ -288,7 +295,7 @@ func attack() -> void:
 		var multiplier := 1.0
 		if is_instance_valid(ability_controller) and ability_controller.has_method("get_outgoing_damage_multiplier"):
 			multiplier = float(ability_controller.call("get_outgoing_damage_multiplier"))
-		enemy.take_damage((damage + GameState.level * 1.5) * _weapon_skill_damage_multiplier() * multiplier, global_position)
+		deal_damage_to(enemy, (damage + GameState.level * 1.5) * _weapon_skill_damage_multiplier() * multiplier, global_position)
 		hit = true
 	if hit:
 		GameState.record_weapon_use(weapon_skill, 1)
@@ -455,7 +462,7 @@ func _shaman_basic_attack() -> void:
 	attack_cooldown = 0.62
 	var target := _nearest_enemy_in_front(8.5)
 	if is_instance_valid(target):
-		target.take_damage((damage * 1.1 + GameState.level * 1.2) * _weapon_skill_damage_multiplier(), global_position)
+		deal_damage_to(target, (damage * 1.1 + GameState.level * 1.2) * _weapon_skill_damage_multiplier(), global_position)
 		GameState.record_weapon_use(_current_weapon_skill(), 1)
 		GameState.message_requested.emit("Spirit Spark hits. Staff skill increased.")
 		_spawn_spirit_bolt(target.global_position + Vector3.UP * 0.65)
@@ -585,6 +592,8 @@ func take_damage(amount: float) -> void:
 	var reduced := incoming * (100.0 / (100.0 + maxf(0.0, armor))) * (1.0 - clampf(versatility * 0.5, 0.0, 0.35))
 	reduced = maxf(1.0, reduced) if incoming > 0.0 else 0.0
 	health = maxf(0.0, health - reduced)
+	if is_instance_valid(pressure_combo):
+		pressure_combo.on_player_damaged(reduced, max_health)
 	invulnerable_time = 0.22
 	_animate_hurt()
 	GameState.message_requested.emit("Received %.0f damage" % reduced)
@@ -944,3 +953,19 @@ func _animate_movement(delta: float) -> void:
 		if right_leg: right_leg.rotation.x = -swing
 		if left_arm: left_arm.rotation.x = -swing * 0.72
 		if right_arm: right_arm.rotation.x = swing * 0.72
+
+
+func deal_damage_to(target: Node3D, amount: float, origin: Vector3) -> float:
+	if not is_instance_valid(target) or not target.has_method("take_damage"):
+		return 0.0
+	var scaled: float = maxf(0.0, amount) * MythboundsCombatBalance.effective_damage_multiplier(threat_color_for(target), pressure_combo.points if is_instance_valid(pressure_combo) else 0)
+	target.call("take_damage", scaled, origin)
+	if is_instance_valid(pressure_combo):
+		pressure_combo.register_hit()
+	return scaled
+
+
+func threat_color_for(target: Node3D) -> String:
+	var raw: Variant = target.get("enemy_level")
+	var level := int(raw) if raw != null else GameState.level
+	return MythboundsCombatBalance.threat_color(GameState.level, level)

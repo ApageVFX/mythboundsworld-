@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Threat & Combo 0.39 (Faza B1+B2)
+
+- Kolory zagrożenia zamiast liczby poziomu: szary/zielony/żółty/pomarańczowy/czerwony nad każdym przeciwnikiem (`ThreatMarker`), klasyfikacja w `MythboundsCombatBalance.threat_color`.
+- Pressure combo: trafienia budują punkty, unik podtrzymuje, mocny otrzymany cios (≥18% HP) resetuje; okna 2,2/1,8/1,5 s zgodnie z wizją.
+- Kary trudnych celów: pomarańczowy zaczyna od 55% obrażeń i wraca do 100% przy combo 30; czerwony zaczyna od 10% i dochodzi do pułapu 75% przy combo 60. Zielone/żółte cele bez zmian — kontrakt TTK nienaruszony.
+- Cały tor obrażeń gracza (LMB, atak Shamana, zdolności obu klas) przechodzi przez `player.deal_damage_to`.
+- HUD pokazuje licznik combo (od x2; kolor zmienia się przy 20 i 50).
+- Nowy test `threat_combo_test.gd`: 41 kontroli klasyfikacji, kar, okien i modułu combo.
+
+
 ## Unreleased — Przejęcie i konsolidacja
 
 - Przywrócono refaktor `game.gd` (moduły playground/rest/menu/service) na kodzie 0.38; plik ma 1707 linii i niezmienione API testów.

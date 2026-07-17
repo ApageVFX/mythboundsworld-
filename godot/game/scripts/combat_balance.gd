@@ -33,6 +33,74 @@ static func resolve_enemy_stats(creature: Dictionary, player_level: int) -> Dict
 	}
 
 
+const THREAT_GRAY := "gray"
+const THREAT_GREEN := "green"
+const THREAT_YELLOW := "yellow"
+const THREAT_ORANGE := "orange"
+const THREAT_RED := "red"
+const THREAT_BLUE := "blue"
+
+const ORANGE_PENALTY := 0.55
+const RED_PENALTY := 0.10
+const ORANGE_FULL_RECOVERY_COMBO := 30
+const RED_CAP_COMBO := 60
+const RED_DAMAGE_CAP := 0.75
+
+
+static func threat_color(player_level: int, enemy_level: int) -> String:
+	var diff := enemy_level - player_level
+	if diff >= 5:
+		return THREAT_RED
+	if diff >= 3:
+		return THREAT_ORANGE
+	if diff >= -2:
+		return THREAT_YELLOW
+	if diff >= -4:
+		return THREAT_GREEN
+	return THREAT_GRAY
+
+
+static func threat_color_hex(color_id: String) -> String:
+	match color_id:
+		THREAT_GRAY: return "#9aa0a6"
+		THREAT_GREEN: return "#6ccb5f"
+		THREAT_YELLOW: return "#ffd75e"
+		THREAT_ORANGE: return "#ff9d3b"
+		THREAT_RED: return "#ff5a52"
+		THREAT_BLUE: return "#6fb7ff"
+	return "#ffffff"
+
+
+static func threat_penalty(color_id: String) -> float:
+	match color_id:
+		THREAT_ORANGE: return ORANGE_PENALTY
+		THREAT_RED: return RED_PENALTY
+	return 1.0
+
+
+static func combo_window_seconds(combo: int) -> float:
+	if combo >= 50:
+		return 1.5
+	if combo >= 20:
+		return 1.8
+	return 2.2
+
+
+static func combo_break_multiplier(color_id: String, combo: int) -> float:
+	match color_id:
+		THREAT_ORANGE:
+			var t := clampf(float(combo) / float(ORANGE_FULL_RECOVERY_COMBO), 0.0, 1.0)
+			return lerpf(1.0, 1.0 / ORANGE_PENALTY, t)
+		THREAT_RED:
+			var t := clampf(float(combo) / float(RED_CAP_COMBO), 0.0, 1.0)
+			return lerpf(1.0, RED_DAMAGE_CAP / RED_PENALTY, t)
+	return 1.0
+
+
+static func effective_damage_multiplier(color_id: String, combo: int) -> float:
+	return threat_penalty(color_id) * combo_break_multiplier(color_id, combo)
+
+
 static func estimate_basic_attack_ttk(enemy_health: float, hit_damage: float, attack_interval: float) -> Dictionary:
 	var safe_damage := maxf(0.001, hit_damage)
 	var safe_interval := maxf(0.001, attack_interval)
