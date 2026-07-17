@@ -1,6 +1,7 @@
 param(
     [string]$GodotDirectory = "C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot",
-    [string]$OutputDirectory = ""
+    [string]$OutputDirectory = "",
+    [string]$Version = "0.38"
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,11 +10,13 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $repoRoot "work-game\dist"
 }
 $outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
-$packageRoot = Join-Path $outputRoot "Mythbounds_Tester_0.38"
+$packageRoot = Join-Path $outputRoot ("Mythbounds_Tester_" + $Version)
 $repoPrefix = $repoRoot.TrimEnd('\') + '\'
 $packagePrefix = [System.IO.Path]::GetFullPath($packageRoot)
-if (-not $packagePrefix.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "Package output must remain inside the repository: $packagePrefix"
+$allowedBuilds = [System.IO.Path]::GetFullPath((Join-Path $repoRoot "..\..\02_Game_Builds"))
+if (-not ($packagePrefix.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $packagePrefix.StartsWith($allowedBuilds, [System.StringComparison]::OrdinalIgnoreCase))) {
+    throw "Package output must stay inside the repository or 02_Game_Builds: $packagePrefix"
 }
 
 $godotExe = Join-Path $GodotDirectory "Godot_v4.7-stable_win64.exe"
@@ -62,7 +65,7 @@ foreach ($document in @("COOP_ALPHA_036.md", "NETWORK_ARCHITECTURE.md", "README_
 }
 
 $manifest = @(
-    "Mythbounds Tester 0.38.0",
+    "Mythbounds Tester $Version",
     "Built: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')",
     "Protocol: mythbounds-coop-1",
     "Players in current alpha runtime: 2 (host + one guest)",
@@ -71,7 +74,7 @@ $manifest = @(
 ) -join [Environment]::NewLine
 Set-Content -LiteralPath (Join-Path $packageRoot "BUILD_INFO.txt") -Value $manifest -Encoding UTF8
 
-$zipPath = Join-Path $outputRoot "Mythbounds_Tester_0.38_Windows.zip"
+$zipPath = Join-Path $outputRoot ("Mythbounds_Tester_" + $Version + "_Windows.zip")
 if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }
