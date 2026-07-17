@@ -344,7 +344,8 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var added_vertices := 0
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.html(color) if Color.html_is_valid(color) else Color.WHITE
+		material.albedo_color = _vivid_color(color)
+		material.vertex_color_use_as_albedo = true
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		surface.set_material(material)
 		added_vertices = _add_greedy_color(surface, voxels, occupied, str(color), origin, effective_voxel_scale)
@@ -359,7 +360,8 @@ func _build_precomputed_voxel_mesh(mesh: ArrayMesh, quads: Array, colors: Packed
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.html(color) if Color.html_is_valid(color) else Color.WHITE
+		material.albedo_color = _vivid_color(color)
+		material.vertex_color_use_as_albedo = true
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		surface.set_material(material)
 		var added_vertices := 0
@@ -459,10 +461,25 @@ func _emit_greedy_quad(surface: SurfaceTool, face_index: int, plane: int, start:
 		_:
 			normal = Vector3.FORWARD
 			corners = [Vector3(u, v, plane), Vector3(u + w, v, plane), Vector3(u + w, v + h, plane), Vector3(u, v + h, plane)]
+	var face_shade := _face_shade(face_index)
 	for vertex_index in [0, 1, 2, 0, 2, 3]:
+		surface.set_color(face_shade)
 		surface.set_normal(normal)
 		surface.add_vertex((corners[vertex_index] - origin) * scale)
 	return 6
+
+func _face_shade(face_index: int) -> Color:
+	match face_index:
+		2: return Color(1.0, 1.0, 1.0)
+		3: return Color(0.55, 0.55, 0.55)
+		0, 1: return Color(0.86, 0.86, 0.86)
+	return Color(0.78, 0.78, 0.78)
+
+func _vivid_color(raw: String) -> Color:
+	var parsed := Color.html(raw) if Color.html_is_valid(raw) else Color.WHITE
+	parsed.s = minf(1.0, parsed.s * 1.18)
+	parsed.v = minf(1.0, parsed.v * 1.05)
+	return parsed
 
 func _voxel_key(position: Vector3i) -> String:
 	return "%d,%d,%d" % [position.x, position.y, position.z]

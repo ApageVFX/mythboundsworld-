@@ -537,12 +537,12 @@ func _setup_chunk_world() -> void:
 	var village_footprint := SettlementCatalog.footprint(settlement_instance_data)
 	chunk_world = ChunkWorld.attach(self, player, seed_value, {
 		"chunk_size": 16,
-		"view_radius_chunks": 5,
+		"view_radius_chunks": 8,
 		"detail_radius_chunks": 2,
 		"decorations_per_chunk": 30,
 		"tree_model_ref": "cubeforge://models/drzewo_bazowe",
-		"tree_scale_min": 1.35,
-		"tree_scale_max": 1.70,
+		"tree_scale_min": 2.7,
+		"tree_scale_max": 3.4,
 		"build_budget": 4,
 		"decoration_exclusions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
 		"terrain_flatten_regions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
@@ -623,6 +623,7 @@ func _build_first_settlement_poi(poi_definition: Dictionary) -> Node3D:
 		var provider: Area3D = NpcServiceProvider.create(provider_definition)
 		provider.set_meta("settlement_record", record.duplicate(true))
 		marker.add_child(provider)
+		provider.scale = Vector3.ONE / PurrianVillageBuilder.BUILD_SCALE
 		_ensure_service_quest_marker(provider)
 		_set_service_quest_marker(provider, quest_manager.get_marker_state(str(record.get("id", ""))))
 
@@ -631,6 +632,8 @@ func _build_first_settlement_poi(poi_definition: Dictionary) -> Node3D:
 		var village_anvil: Node3D = CraftingStation.create_from_preset("anvil_forge", "hearthglow_anvil")
 		village_anvil.add_to_group("crafting_stations")
 		anvil_marker.add_child(village_anvil)
+		# Wioska jest budowana w BUILD_SCALE, wiec zasieg uslugi kowadla rosnie razem z nia.
+		village_anvil.interaction_radius = float(village_anvil.interaction_radius) * PurrianVillageBuilder.BUILD_SCALE
 		crafting_stations.append(village_anvil)
 	var discovery := village_root.get_node_or_null("DiscoveryArea") as Area3D
 	if discovery != null:
@@ -929,7 +932,7 @@ func _on_world_time_changed(snapshot: Dictionary) -> void:
 		return
 	var minute := float(snapshot.get("minute_of_day", 480.0))
 	var daylight := clampf(sin((minute - 360.0) / 720.0 * PI), 0.0, 1.0)
-	sun_light.light_energy = lerpf(0.08, 0.9, daylight)
+	sun_light.light_energy = lerpf(0.1, 1.05, daylight)
 	sun_light.rotation_degrees.x = lerpf(-8.0, -58.0, daylight)
 	_atmosphere_snapshot = snapshot.duplicate(true)
 	AtmosphereScript.apply_time(world_environment.environment, _atmosphere_snapshot, _atmosphere_dungeon_blend)
@@ -1646,7 +1649,7 @@ func _build_environment() -> void:
 	add_child(world_environment)
 	sun_light = DirectionalLight3D.new()
 	sun_light.rotation_degrees = Vector3(-48, -32, 0)
-	sun_light.light_energy = 0.88
+	sun_light.light_energy = 1.02
 	sun_light.shadow_enabled = true
 	add_child(sun_light)
 

@@ -12,6 +12,7 @@ signal retreated(member_id: String)
 const ENEMY_ID := "wandering_class_patrol"
 
 var stable_id := "patrol_member"
+var enemy_level := 1
 var class_id := "warrior"
 var patrol_role := "leader"
 var tactical_role := "vanguard"
@@ -146,7 +147,7 @@ func get_enemy_id() -> String:
 
 
 func get_enemy_level() -> int:
-	return maxi(1, int(get_node_or_null("/root/GameState").get("level"))) if is_instance_valid(get_node_or_null("/root/GameState")) else 1
+	return enemy_level
 
 
 func get_default_drops() -> Array[Dictionary]:
@@ -154,6 +155,7 @@ func get_default_drops() -> Array[Dictionary]:
 
 
 func refresh_scaled_stats(player_level: int) -> void:
+	enemy_level = maxi(1, player_level)
 	var ratio := clampf(health / maxf(1.0, max_health), 0.0, 1.0)
 	_apply_role_stats()
 	var level_step := maxi(0, player_level - 1)

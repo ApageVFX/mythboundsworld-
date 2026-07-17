@@ -26,7 +26,7 @@ const DEFAULT_TREE_MODEL_REF := "cubeforge://models/drzewo_bazowe"
 const DEFAULT_TREE_SCALE_MIN := 1.35
 const DEFAULT_TREE_SCALE_MAX := 1.70
 const MAX_ACTIVE_CHUNKS := 9
-const MAX_VIEW_RADIUS_CHUNKS := 5
+const MAX_VIEW_RADIUS_CHUNKS := 10
 const MAX_DECORATIONS_PER_CHUNK := 48
 
 const STREAM_OFFSETS: Array[Vector2i] = [
@@ -101,8 +101,8 @@ func configure(seed_value: int = DEFAULT_WORLD_SEED, options: Dictionary = {}) -
 	)
 	build_budget_per_frame = clampi(int(options.get("build_budget", DEFAULT_BUILD_BUDGET)), 1, 4)
 	tree_model_ref = str(options.get("tree_model_ref", DEFAULT_TREE_MODEL_REF))
-	tree_scale_min = clampf(float(options.get("tree_scale_min", DEFAULT_TREE_SCALE_MIN)), 0.5, 3.0)
-	tree_scale_max = clampf(float(options.get("tree_scale_max", DEFAULT_TREE_SCALE_MAX)), tree_scale_min, 3.0)
+	tree_scale_min = clampf(float(options.get("tree_scale_min", DEFAULT_TREE_SCALE_MIN)), 0.5, 4.0)
+	tree_scale_max = clampf(float(options.get("tree_scale_max", DEFAULT_TREE_SCALE_MAX)), tree_scale_min, 4.0)
 	decoration_exclusion_rects.clear()
 	var exclusions: Variant = options.get("decoration_exclusions", [])
 	if exclusions is Array:
@@ -337,6 +337,8 @@ func _add_chunk_detail(coord: Vector2i, chunk: Node3D, chunk_seed: int) -> void:
 		if transforms.is_empty():
 			continue
 		_add_multimesh(detail, group_name, transforms)
+		if group_name in ["trees", "trunks"]:
+			_add_tree_colliders(chunk, transforms)
 		decoration_instances += transforms.size()
 		multimesh_groups += 1
 		for transform in transforms:
@@ -361,6 +363,7 @@ func _remove_chunk_detail(coord: Vector2i, chunk: Node3D) -> void:
 	if is_instance_valid(detail):
 		chunk.remove_child(detail)
 		detail.queue_free()
+	_free_tree_colliders(chunk)
 	chunk.set_meta("decoration_instances", 0)
 	chunk.set_meta("multimesh_groups", 0)
 	chunk.set_meta("fingerprint", "")
@@ -383,6 +386,14 @@ func _should_have_detail(coord: Vector2i) -> bool:
 		return true
 	var offset := coord - _center_chunk
 	return absi(offset.x) + absi(offset.y) <= detail_radius_chunks
+
+
+func _exit_tree() -> void:
+	# Rezerwy PhysicsServer3D nie zwalniaja sie same przy zamknieciu drzewa.
+	for chunk_variant in _active_chunks.values():
+		var chunk := chunk_variant as Node3D
+		if is_instance_valid(chunk):
+			_free_tree_colliders(chunk)
 
 
 func _unload_chunk(coord: Vector2i) -> void:
@@ -523,11 +534,11 @@ func _add_multimesh(chunk: Node3D, group_name: String, transforms: Array[Transfo
 func _create_shared_resources() -> void:
 	_shared_meshes.clear()
 	_shared_ground_materials.clear()
-	_shared_meshes["grass"] = _make_box_mesh(Vector3(0.11, 0.42, 0.11), Color("#4ea957"))
+	_shared_meshes["grass"] = _make_box_mesh(Vector3(0.11, 0.42, 0.11), Color("#46b653"))
 	_shared_meshes["flowers"] = _make_box_mesh(Vector3(0.17, 0.17, 0.17), Color("#ffe27a"))
 	_shared_meshes["stones"] = _make_box_mesh(Vector3(0.68, 0.52, 0.62), Color("#89968e"))
 	_shared_meshes["trunks"] = _make_box_mesh(Vector3(0.66, 1.8, 0.66), Color("#765239"))
-	_shared_meshes["crowns"] = _make_box_mesh(Vector3(2.35, 1.8, 2.35), Color("#398b4d"))
+	_shared_meshes["crowns"] = _make_box_mesh(Vector3(2.35, 1.8, 2.35), Color("#37a352"))
 	var database: Node = null
 	var main_loop := Engine.get_main_loop()
 	if main_loop is SceneTree:
@@ -537,7 +548,7 @@ func _create_shared_resources() -> void:
 		var tree_mesh: ArrayMesh = database.build_voxel_mesh(tree_asset)
 		if tree_mesh.get_surface_count() > 0:
 			_shared_meshes["trees"] = tree_mesh
-	for color in [Color("#69bd5b"), Color("#65b657"), Color("#70c260")]:
+	for color in [Color("#5fc754"), Color("#59bf4e"), Color("#67cf5c")]:
 		_shared_ground_materials.append(_make_material(color))
 
 
@@ -580,3 +591,36 @@ func _emit_stats_if_changed() -> void:
 		return
 	_last_stats_fingerprint = fingerprint
 	stats_changed.emit(stats)
+
+
+func _add_tree_colliders(chunk: Node3D, transforms: Array[Transform3D]) -> void:
+	# Kolizje pni przez PhysicsServer3D: zero dodatkowych wezlow sceny,
+	# wiec budzet wezlow chunka i benchmarki UHD 620 pozostaja nietkniete.
+	if not is_inside_tree():
+		return
+	var space := get_world_3d().space
+	var rids: Array = chunk.get_meta("tree_collider_rids", [])
+	for transform in transforms:
+		var tree_scale := transform.basis.get_scale().x
+		var body := PhysicsServer3D.body_create()
+		PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
+		PhysicsServer3D.body_set_space(body, space)
+		PhysicsServer3D.body_set_collision_layer(body, 1)
+		PhysicsServer3D.body_set_collision_mask(body, 0)
+		var shape := PhysicsServer3D.cylinder_shape_create()
+		PhysicsServer3D.shape_set_data(shape, {"radius": 0.42 * tree_scale, "height": 4.2 * tree_scale})
+		PhysicsServer3D.body_add_shape(body, shape)
+		PhysicsServer3D.body_set_state(
+			body,
+			PhysicsServer3D.BODY_STATE_TRANSFORM,
+			Transform3D(Basis.IDENTITY, chunk.global_transform * transform.origin + Vector3(0.0, 2.1 * tree_scale, 0.0))
+		)
+		rids.append(body)
+		rids.append(shape)
+	chunk.set_meta("tree_collider_rids", rids)
+
+
+func _free_tree_colliders(chunk: Node3D) -> void:
+	for rid in chunk.get_meta("tree_collider_rids", []):
+		PhysicsServer3D.free_rid(rid)
+	chunk.set_meta("tree_collider_rids", [])

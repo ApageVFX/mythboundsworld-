@@ -6,18 +6,18 @@ extends RefCounted
 ## ProceduralSkyMaterial nie wymaga tekstur ani dodatkowych plikow, a jedna
 ## instancja Environment obsluguje otwarty swiat, osady, obozy i dungeon.
 
-const DAY_TOP := Color("#267fc3")
-const DAY_HORIZON := Color("#bfe8ef")
-const DAY_GROUND := Color("#6f9b79")
-const DAY_FOG := Color("#8dbac4")
+const DAY_TOP := Color("#2f95e6")
+const DAY_HORIZON := Color("#c8f0fa")
+const DAY_GROUND := Color("#5fae6e")
+const DAY_FOG := Color("#a5d6e6")
 const NIGHT_TOP := Color("#061325")
 const NIGHT_HORIZON := Color("#263c58")
 const NIGHT_GROUND := Color("#08121a")
 const NIGHT_FOG := Color("#172b40")
 const TWILIGHT := Color("#d17d67")
 const DUNGEON_TINT := Color("#25313b")
-const DAY_HORIZON_FOG_DENSITY := 0.012
-const NIGHT_HORIZON_FOG_DENSITY := 0.023
+const DAY_HORIZON_FOG_DENSITY := 0.006
+const NIGHT_HORIZON_FOG_DENSITY := 0.014
 
 
 static func create_environment() -> Environment:
@@ -34,10 +34,10 @@ static func create_environment() -> Environment:
 	sky.sky_material = material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
-	environment.background_energy_multiplier = 0.8
+	environment.background_energy_multiplier = 1.0
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#d9eff0")
-	environment.ambient_light_energy = 0.42
+	environment.ambient_light_energy = 0.5
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.fog_enabled = true

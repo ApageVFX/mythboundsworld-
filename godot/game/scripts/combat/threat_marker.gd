@@ -1,3 +1,4 @@
+class_name MythboundsThreatMarker
 extends Label3D
 
 ## Kolor zagrożenia nad przeciwnikiem zamiast liczby poziomu
@@ -13,7 +14,7 @@ var _timer := 0.0
 static func attach(enemy: Node3D, height: float = 2.1) -> void:
 	if enemy.get_node_or_null("ThreatMarker") != null:
 		return
-	var marker: Label3D = new()
+	var marker := MythboundsThreatMarker.new()
 	marker.name = "ThreatMarker"
 	marker._enemy = enemy
 	marker.position = Vector3(0.0, height, 0.0)
@@ -42,6 +43,8 @@ func _refresh() -> void:
 		return
 	var raw: Variant = _enemy.get("enemy_level")
 	var level := int(raw) if raw != null else 1
-	var color_id := CombatBalance.threat_color(GameState.level, level)
+	var state := get_node_or_null("/root/GameState")
+	var player_level := int(state.get("level")) if state != null else 1
+	var color_id := CombatBalance.threat_color(player_level, level)
 	modulate = Color(CombatBalance.threat_color_hex(color_id))
 	modulate.a = 0.55 if color_id == CombatBalance.THREAT_GRAY else 1.0

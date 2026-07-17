@@ -209,7 +209,7 @@ func _spawn_rest_class_patrol(result: Dictionary, definition: Dictionary) -> voi
 		_game.add_child(member)
 		member.global_position = _game._grounded_position(anchor + formation[index]) + Vector3(0, 0.25, 0)
 		member.set_meta("creature_id", "wandering_class_patrol")
-		member.refresh_scaled_stats(_game._danger_level_for(member.global_position))
+		member.refresh_scaled_stats(_roll_patrol_level(rng, _game._danger_level_for(member.global_position)))
 		member.defeated.connect(_game._on_rest_patrol_member_defeated)
 		controller.register_member(member)
 	controller.activate(_game.player, anchor)
@@ -256,3 +256,23 @@ func _parse_patrol_loadouts(raw: String) -> Dictionary:
 func _first_weighted_id(raw: String, fallback: String) -> String:
 	var values := _weighted_ids(raw)
 	return str(values[0]) if not values.is_empty() else fallback
+
+
+func _roll_patrol_level(rng: RandomNumberGenerator, base_level: int) -> int:
+	# Patrole maja celowo szeroka wariancje sily: od latwych celow po smiertelne
+	# spotkania. Kolor zagrozenia nad glowa komunikuje wynik graczowi.
+	var roll := rng.randf()
+	var offset := 5
+	if roll < 0.16:
+		offset = -2
+	elif roll < 0.36:
+		offset = -1
+	elif roll < 0.60:
+		offset = 0
+	elif roll < 0.76:
+		offset = 1
+	elif roll < 0.87:
+		offset = 2
+	elif roll < 0.96:
+		offset = 3
+	return maxi(1, base_level + offset)

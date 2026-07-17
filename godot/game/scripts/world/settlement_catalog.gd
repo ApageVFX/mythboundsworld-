@@ -80,7 +80,7 @@ static func stable_seed(parts: Array[String]) -> int:
 
 static func footprint(instance: Dictionary) -> Rect2:
 	var position := _decode_position(instance.get("position", [0.0, 0.0, 0.0]))
-	var radius := maxf(4.0, float(instance.get("bounds_radius", 10.0)))
+	var radius := maxf(4.0, float(instance.get("bounds_radius", 10.0))) * 2.0  # wioska budowana w BUILD_SCALE 2.0
 	return Rect2(Vector2(position.x - radius, position.z - radius), Vector2(radius * 2.0, radius * 2.0))
 
 

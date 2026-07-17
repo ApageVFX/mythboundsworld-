@@ -14,6 +14,9 @@ const DEFAULT_FOOTPRINT := Vector2(24.0, 20.0)
 const NPC_ROLES := ["trainer", "recipe_merchant", "blacksmith", "general_merchant"]
 
 
+const BUILD_SCALE := 2.0
+
+
 static func build(parent: Node3D = null, definition: Dictionary = {}) -> Node3D:
 	var seed_value := int(definition.get("variant_seed", definition.get("seed", 25001)))
 	var root := Node3D.new()
@@ -53,6 +56,7 @@ static func build(parent: Node3D = null, definition: Dictionary = {}) -> Node3D:
 	root.set_meta("collision_shape_count", collision_body.get_child_count())
 	root.set_meta("npc_marker_count", NPC_ROLES.size())
 	root.set_meta("layout_fingerprint", fingerprint)
+	root.scale = Vector3.ONE * BUILD_SCALE
 	return root
 
 
