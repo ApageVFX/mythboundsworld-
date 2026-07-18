@@ -50,6 +50,8 @@ var decorations_per_chunk: int = DEFAULT_DECORATIONS_PER_CHUNK
 var build_budget_per_frame: int = DEFAULT_BUILD_BUDGET
 var decoration_exclusion_rects: Array[Rect2] = []
 var tree_model_ref: String = DEFAULT_TREE_MODEL_REF
+var tree_model_refs: Array = []
+var _tree_variant_count := 0
 var tree_scale_min: float = DEFAULT_TREE_SCALE_MIN
 var tree_scale_max: float = DEFAULT_TREE_SCALE_MAX
 
@@ -101,6 +103,9 @@ func configure(seed_value: int = DEFAULT_WORLD_SEED, options: Dictionary = {}) -
 	)
 	build_budget_per_frame = clampi(int(options.get("build_budget", DEFAULT_BUILD_BUDGET)), 1, 4)
 	tree_model_ref = str(options.get("tree_model_ref", DEFAULT_TREE_MODEL_REF))
+	tree_model_refs = options.get("tree_model_refs", [])
+	if tree_model_refs.is_empty():
+		tree_model_refs = [tree_model_ref]
 	tree_scale_min = clampf(float(options.get("tree_scale_min", DEFAULT_TREE_SCALE_MIN)), 0.5, 4.0)
 	tree_scale_max = clampf(float(options.get("tree_scale_max", DEFAULT_TREE_SCALE_MAX)), tree_scale_min, 4.0)
 	decoration_exclusion_rects.clear()
@@ -332,12 +337,15 @@ func _add_chunk_detail(coord: Vector2i, chunk: Node3D, chunk_seed: int) -> void:
 	var fingerprint_parts := PackedStringArray()
 	var decoration_instances := 0
 	var multimesh_groups := 0
-	for group_name in ["grass", "flowers", "stones", "trees", "trunks", "crowns"]:
-		var transforms: Array[Transform3D] = decoration_data[group_name]
+	var group_names := ["grass", "flowers", "stones", "trees", "trunks", "crowns"]
+	for variant_index in range(_tree_variant_count):
+		group_names.append("trees_%d" % variant_index)
+	for group_name in group_names:
+		var transforms: Array[Transform3D] = decoration_data.get(group_name, [] as Array[Transform3D])
 		if transforms.is_empty():
 			continue
 		_add_multimesh(detail, group_name, transforms)
-		if group_name in ["trees", "trunks"]:
+		if group_name in ["trees", "trunks"] or group_name.begins_with("trees_"):
 			_add_tree_colliders(chunk, transforms)
 		decoration_instances += transforms.size()
 		multimesh_groups += 1
@@ -438,6 +446,10 @@ func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) ->
 	var flowers: Array[Transform3D] = []
 	var stones: Array[Transform3D] = []
 	var trees: Array[Transform3D] = []
+	var tree_variants: Array = []
+	for _variant_index in range(maxi(1, _tree_variant_count)):
+		var bucket: Array[Transform3D] = []
+		tree_variants.append(bucket)
 	var trunks: Array[Transform3D] = []
 	var crowns: Array[Transform3D] = []
 	var tree_count := clampi(decorations_per_chunk / 20, 1, 2)
@@ -470,11 +482,12 @@ func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) ->
 		var tree_scale := rng.randf_range(tree_scale_min, tree_scale_max)
 		var tree_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * tree_scale)
 		if uses_custom_tree:
-			trees.append(Transform3D(tree_basis, position))
+			var variant := rng.randi_range(0, maxi(0, _tree_variant_count - 1))
+			tree_variants[variant].append(Transform3D(tree_basis, position))
 		else:
 			trunks.append(Transform3D(tree_basis, position))
 			crowns.append(Transform3D(tree_basis, position + Vector3(0.0, 2.05 * tree_scale, 0.0)))
-	return {
+	var result := {
 		"grass": grass,
 		"flowers": flowers,
 		"stones": stones,
@@ -482,6 +495,9 @@ func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) ->
 		"trunks": trunks,
 		"crowns": crowns,
 	}
+	for variant_index in range(tree_variants.size()):
+		result["trees_%d" % variant_index] = tree_variants[variant_index]
+	return result
 
 
 func _random_local_position(rng: RandomNumberGenerator, coord: Vector2i, height: float) -> Vector3:
@@ -543,11 +559,18 @@ func _create_shared_resources() -> void:
 	var main_loop := Engine.get_main_loop()
 	if main_loop is SceneTree:
 		database = main_loop.root.get_node_or_null("KostkaDB")
-	var tree_asset: Dictionary = database.get_model_asset(tree_model_ref) if is_instance_valid(database) else {}
-	if not tree_asset.is_empty():
-		var tree_mesh: ArrayMesh = database.build_voxel_mesh(tree_asset)
-		if tree_mesh.get_surface_count() > 0:
-			_shared_meshes["trees"] = tree_mesh
+	_tree_variant_count = 0
+	if is_instance_valid(database):
+		for ref_variant in tree_model_refs:
+			var tree_asset: Dictionary = database.get_model_asset(str(ref_variant))
+			if tree_asset.is_empty():
+				continue
+			var tree_mesh: ArrayMesh = database.build_voxel_mesh(tree_asset)
+			if tree_mesh.get_surface_count() > 0:
+				_shared_meshes["trees_%d" % _tree_variant_count] = tree_mesh
+				_tree_variant_count += 1
+	if _tree_variant_count > 0:
+		_shared_meshes["trees"] = _shared_meshes["trees_0"]
 	for color in [Color("#5fc754"), Color("#59bf4e"), Color("#67cf5c")]:
 		_shared_ground_materials.append(_make_material(color))
 
