@@ -382,7 +382,9 @@ Kraina ma oprócz walki także odkrycia w stylu klasycznych RPG:
   ukończenia krainy; generator gwarantuje rozwiązywalność (kryształy
   osiągalne bez przedmiotów z innych krain).
 
-## Szósta rodzina klas: Vulpin (motyw lisa, walka dystansowa)
+## Rodzina klas Vulpin (motyw lisa, walka dystansowa)
+
+Pełny kanoniczny projekt: `CLASS_COMBAT_DESIGN.md`, sekcja 9b.
 
 Kierunek zaakceptowany; wdrożenie po ustabilizowaniu pary Warrior/Shaman.
 

@@ -250,6 +250,74 @@ Pasywka `Refrain`: gdy Bard zastępuje aktywną pieśń inną, poprzednia dział
 5. `Dissonant Note` — pojedynczy pocisk osłabiający damage celu i powodujący stagger.
 6. `Grand Finale` — ultimate: jedna duża fala rani i zachwiewa wrogów, lekko leczy sojuszników oraz daje krótki bonus ruchu. Nie wskrzesza.
 
+# 9b. Vulpin (rozszerzenie rosteru — decyzja D-054)
+
+Ósma rodzina: lisi wędrowiec walczący wyłącznie z dystansu. Wdrożenie po
+zamknięciu balansu Warrior/Shaman, ale projekt jest kanoniczny.
+
+## Broń i Cunning
+
+- łuk krótki albo miotane ostrza; później kusza jednoręczna;
+- zasób: `Cunning` 0–100, budowany trafionym LMB z dystansu co najmniej
+  6 m oraz udanym unikiem; poza walką szybko wygasa;
+- `LMB — Quick Shot`: szybki strzał, buduje Cunning tylko z dystansu —
+  strzał w zwarciu trafia, ale nie generuje zasobu (kara za tank-sniping);
+- `RMB — Charged Shot`: ładowany strzał wydający 25–100 Cunning; pełne
+  naładowanie przebija pierwszy cel i zwiększa zasięg;
+- niższe HP i pancerz niż Warrior: szklane działko z narzędziami ucieczki.
+
+## Trickster (kontrola, pułapki, wabiki)
+
+Pasywka `Sly Momentum`: udany unik daje 2 s +15% prędkości ruchu, a
+następny Quick Shot jest darmowy energetycznie.
+
+1. `Fox Step` — dash 6 m zostawiający iluzoryczny „ślad"; wrogowie
+   atakują ślad przez 1,5 s.
+2. `Snare Wire` — rozpięta linka: pierwszy wróg zostaje spowolniony
+   i przewrócony; czytelny telegraph nitki.
+3. `Den Decoy` — wabik-lisek na 6 s przejmujący aggro w promieniu 10 m;
+   fundament dla ultimate.
+4. `Trick Shot` — rykoszet do dwóch dodatkowych celów, −30% obrażeń na
+   każdy przeskok.
+5. `Smoke Tail` — obłok 4 m: wrogowie gubią cel, sojusznicy w środku
+   dostają premię uniku.
+6. `Kitsune Gambit` — ultimate: natychmiastowa zamiana miejsc z aktywnym
+   wabikiem i wybuch dezorientacji wokół punktu startowego.
+
+## Longshot (daleki zasięg i egzekucja)
+
+Pasywka `Deadeye`: cele w odległości co najmniej 14 m otrzymują +10%
+obrażeń i +5% szansy krytycznej.
+
+1. `Piercing Bolt` — przebijający strzał w linii przez wszystkie cele.
+2. `Volley` — trzy strzały w wachlarzu; blisko siebie stojący wrogowie
+   mogą zebrać dwa.
+3. `Hunter's Mark` — znacznik 8 s: cel widoczny przez przeszkody
+   i otrzymuje zwiększone obrażenia od Vulpina.
+4. `Steady Aim` — krótkie kanałowanie: następny strzał to gwarantowany
+   krytyk; przerwane obrażeniem.
+5. `Fox Hole` — odskok w tył z natychmiastowym strzałem bez przerywania
+   biegu zasobu.
+6. `Skyfall Arrow` — ultimate: strzała orbitalna spadająca po 1,5 s na
+   obszar z wyraźnym okręgiem telegraphu.
+
+## Statystyki, TTK i AI
+
+- Agility jest główną wagą ofensywną (jak Intellect u Maga), Spirit
+  wtórnie zasila regenerację Cunning;
+- kontrakt TTK identyczny z parą Warrior/Shaman (slime 3–4,5 s, Żuk
+  6–10 s, Strażnik 40–60 s) mierzony z dystansu 10 m;
+- NPC Vulpin używa istniejących ról Skirmisher/Artillery kontrolera
+  taktycznego: utrzymuje 10–16 m i wykonuje Fox Step po zbliżeniu wroga;
+- wygląd: lisie uszy i ogon jako `character_parts`, paleta rudo-kremowa;
+  ogon unosi się wraz z poziomem Cunning — feedback zasobu bez UI.
+
+## Kryteria wdrożenia Vulpina
+
+Standardowe kryteria z sekcji 11 oraz dodatkowo: test utrzymania dystansu
+przez AI, test kary zwarcia (LMB w zwarciu nie buduje Cunning), test
+rykoszetu Trick Shot i deterministyczny test zamiany miejsc Kitsune Gambit.
+
 ## 10. Odblokowanie i małe drzewka
 
 Postać zaczyna wyłącznie z LMB i RMB broni. Zdolności aktywne są odblokowywane punktami:
