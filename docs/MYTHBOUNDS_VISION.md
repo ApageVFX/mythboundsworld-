@@ -365,6 +365,42 @@ Waystone jest dzikim POI i nie staje się przez to węzłem sieci dróg.
 - Generator składa przygotowane moduły z gwarancją ścieżki wejście → cele → boss → wyjście; proceduralność nie może tworzyć nierozwiązywalnego labiryntu.
 - Region ma jeden dungeon główny i konfigurowalną szansę na drugi opcjonalny.
 
+## Zagadki świata i skarbce
+
+Kraina ma oprócz walki także odkrycia w stylu klasycznych RPG:
+
+- **kryształy aktywacyjne**: 2–4 kryształy ukryte w terenie krainy;
+  aktywowanie wszystkich otwiera skarbiec (vault) z gwarantowaną skrzynią;
+- **zagadki przyniesienia**: znaleziony przedmiot (relikt, klucz, totem)
+  pasuje do mechanizmu w innym miejscu krainy — posąg, brama, ołtarz;
+- **sekrety środowiskowe**: przejście za wodospadem, pęknięta ściana pod
+  ładunek wybuchowy, platforma dostępna tylko wspinaczką lub lotnią;
+- **skrzynia na końcu każdego dungeonu**: obok osobistego lootu bossa
+  dungeon zawsze kończy się fizyczną skrzynią do otwarcia (w co-opie
+  po kolei, personal claim);
+- zagadki są opcjonalne: nagradzają eksplorację, nigdy nie blokują
+  ukończenia krainy; generator gwarantuje rozwiązywalność (kryształy
+  osiągalne bez przedmiotów z innych krain).
+
+## Szósta rodzina klas: Vulpin (motyw lisa, walka dystansowa)
+
+Kierunek zaakceptowany; wdrożenie po ustabilizowaniu pary Warrior/Shaman.
+
+- **Fantazja**: zwinny lisi wędrowiec — chytrość, finта i dystans zamiast
+  pancerza; sylwetka z lisimi uszami i ogonem, paleta rudo-kremowa.
+- **Zasób**: Cunning (Przebiegłość) — buduje się trafieniami z dystansu
+  i unikami, wydawany na triki.
+- **Broń**: łuk lub miotane ostrza; LMB = strzał budujący zasób po
+  trafieniu (kanon LMB–zasób–RMB), ładowany RMB = precyzyjny strzał.
+- **Sloty startowe (4)**: Fox Step (dash z krótką niewidzialnością śladu),
+  Trick Shot (rykoszet do drugiego celu), Snare Wire (pułapka spowalniająca),
+  Den Decoy (wabik-lisek przejmujący aggro na kilka sekund).
+- **Specjalizacje**: Trickster (pułapki, wabiki, kontrola) i Longshot
+  (daleki zasięg, obrażenia krytyczne, egzekucje słabych celów).
+- **Statystyki**: Agility jako główna ofensywna, Spirit wtórna.
+- Patrol NPC klasy Vulpin strzela z dystansu i utrzymuje odstęp
+  (rola Skirmisher/Artillery w istniejącym kontrolerze taktycznym).
+
 ## HUD i mapa
 
 HUD jest lekki, kolorowy i autorski:

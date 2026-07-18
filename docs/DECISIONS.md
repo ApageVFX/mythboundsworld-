@@ -403,6 +403,25 @@ save postaci przechowuje mapę znajomości; UI profesji pokazuje dwa paski.
 
 Ponowne rozważenie: jeśli 0–50 okaże się zbyt krótkie przy 10–20 biomach.
 
+## D-053 — Zagadki świata, kryształy skarbców i skrzynia dungeonu
+
+Status: zaakceptowane (właściciel projektu, 2026-07-17).
+
+Każda kraina otrzymuje opcjonalne zagadki RPG: kryształy aktywacyjne
+otwierające skarbiec, przedmioty do przyniesienia do mechanizmów oraz
+sekrety środowiskowe. Każdy dungeon kończy się fizyczną skrzynią
+(personal claim w co-opie). Zagadki nigdy nie blokują ukończenia krainy.
+Szczegóły: `MYTHBOUNDS_VISION.md`, sekcja "Zagadki świata i skarbce".
+
+## D-054 — Szósta rodzina klas: Vulpin (lis, dystans)
+
+Status: zaakceptowane kierunkowo (właściciel projektu, 2026-07-17).
+
+Nowa rodzina klas o motywie lisa i walce dystansowej: zasób Cunning,
+łuk/miotane ostrza, triki (dash, rykoszet, pułapka, wabik), specjalizacje
+Trickster i Longshot. Wdrożenie dopiero po zamknięciu balansu
+Warrior/Shaman zgodnie z roadmapą (kolejne klasy pojedynczo).
+
 ## Jak dodać decyzję
 
 Dodaj numer, status, datę opcjonalną, treść, powód, konsekwencje i warunek ponownego rozważenia. Nie usuwaj starych decyzji; oznacz je jako zastąpione.
