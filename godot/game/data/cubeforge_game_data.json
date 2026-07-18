@@ -1033743,6 +1033743,17 @@
         "base_armor_bonus": 0,
         "specializations": "hunter_ranger, hunter_beastmaster",
         "tags": "playable, six_families"
+      },
+      {
+        "id": "vulpin",
+        "name": "Vulpin",
+        "description": "Lisi wędrowiec walczący z dystansu. LMB buduje Cunning tylko z ≥6 m; RMB wydaje 25–100.",
+        "resource": "cunning",
+        "basic_attack": "vulpin_quick_shot",
+        "right_mouse_ability": "vulpin_charged_shot",
+        "active_slot_count": 4,
+        "ability_pool": "vulpin_fox_step, vulpin_snare_wire, vulpin_den_decoy, vulpin_trick_shot, vulpin_smoke_tail, vulpin_kitsune_gambit, vulpin_piercing_bolt, vulpin_volley, vulpin_hunters_mark, vulpin_steady_aim, vulpin_fox_hole, vulpin_skyfall_arrow",
+        "tags": "family:vulpin, ranged, design:D-054"
       }
     ],
     "stat_definitions": [
@@ -1034037,6 +1034048,30 @@
         "abilities": "bard_battle_anthem, bard_mending_melody, bard_lullaby, bard_crescendo, bard_dissonant_note, bard_grand_finale",
         "talent_tree": "drzewko_hunter_beastmaster",
         "tags": "class:hunter"
+      },
+      {
+        "id": "vulpin_trickster",
+        "name": "Trickster",
+        "description": "Kontrola, pułapki i wabiki.",
+        "class_id": "vulpin",
+        "unlock_level": 10,
+        "passive_ability": "vulpin_trickster_pasywka",
+        "signature_ability": "vulpin_kitsune_gambit",
+        "abilities": "vulpin_fox_step, vulpin_snare_wire, vulpin_den_decoy, vulpin_trick_shot, vulpin_smoke_tail, vulpin_kitsune_gambit",
+        "talent_tree": "drzewko_vulpin_trickster",
+        "tags": "class:vulpin"
+      },
+      {
+        "id": "vulpin_longshot",
+        "name": "Longshot",
+        "description": "Daleki zasięg i egzekucja.",
+        "class_id": "vulpin",
+        "unlock_level": 10,
+        "passive_ability": "vulpin_longshot_pasywka",
+        "signature_ability": "vulpin_skyfall_arrow",
+        "abilities": "vulpin_piercing_bolt, vulpin_volley, vulpin_hunters_mark, vulpin_steady_aim, vulpin_fox_hole, vulpin_skyfall_arrow",
+        "talent_tree": "drzewko_vulpin_longshot",
+        "tags": "class:vulpin"
       }
     ],
     "talent_trees": [
@@ -1034123,6 +1034158,20 @@
         "description": "Small tree with meaningful unlocks and variants.",
         "max_points": 8,
         "nodes": "foundation | 1 | 1 | Unlocks the first ability pair\nchoice_a | 2 | 2 | Safer mechanic variant\nchoice_b | 2 | 2 | Riskier offensive variant\nmastery | 4 | 3 | Unlocks and improves the ultimate"
+      },
+      {
+        "id": "drzewko_vulpin_trickster",
+        "name": "Talents — Trickster",
+        "description": "Small tree with meaningful unlocks and variants.",
+        "max_points": 8,
+        "nodes": "foundation | 1 | 1 | Unlocks the first ability pair\nchoice_a | 2 | 2 | Safer mechanic variant\nchoice_b | 2 | 2 | Riskier offensive variant\nmastery | 4 | 3 | Unlocks and improves the signature ability"
+      },
+      {
+        "id": "drzewko_vulpin_longshot",
+        "name": "Talents — Longshot",
+        "description": "Small tree with meaningful unlocks and variants.",
+        "max_points": 8,
+        "nodes": "foundation | 1 | 1 | Unlocks the first ability pair\nchoice_a | 2 | 2 | Safer mechanic variant\nchoice_b | 2 | 2 | Riskier offensive variant\nmastery | 4 | 3 | Unlocks and improves the signature ability"
       }
     ],
     "traits": [
@@ -1036588,6 +1036637,198 @@
         "input_role": "ultimate",
         "description": "Ability of Bard. Canonical behavior: docs/CLASS_COMBAT_DESIGN.md.",
         "granted_trait": ""
+      },
+      {
+        "id": "vulpin_quick_shot",
+        "name": "Quick Shot",
+        "description": "LMB: szybki strzał; buduje Cunning tylko z dystansu ≥6 m.",
+        "kind": "ranged",
+        "damage": 10,
+        "cooldown": 0.5,
+        "stamina_cost": 0,
+        "range": 18,
+        "effect_tags": "physical, builder",
+        "animation": "attack"
+      },
+      {
+        "id": "vulpin_charged_shot",
+        "name": "Charged Shot",
+        "description": "RMB: ładowany strzał wydający 25–100 Cunning; pełny ładunek przebija cel.",
+        "kind": "ranged",
+        "damage": 26,
+        "cooldown": 1.2,
+        "stamina_cost": 0,
+        "range": 24,
+        "effect_tags": "physical, spender, pierce",
+        "animation": "attack"
+      },
+      {
+        "id": "vulpin_fox_step",
+        "name": "Fox Step",
+        "description": "Dash 6 m; iluzoryczny ślad ściąga ataki przez 1,5 s.",
+        "kind": "mobility",
+        "damage": 0,
+        "cooldown": 8,
+        "stamina_cost": 0,
+        "range": 6,
+        "effect_tags": "dash, decoy",
+        "animation": "dodge"
+      },
+      {
+        "id": "vulpin_snare_wire",
+        "name": "Snare Wire",
+        "description": "Linka-pułapka: spowalnia i przewraca pierwszego wroga.",
+        "kind": "trap",
+        "damage": 6,
+        "cooldown": 12,
+        "stamina_cost": 0,
+        "range": 8,
+        "effect_tags": "control, slow, knockdown",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_den_decoy",
+        "name": "Den Decoy",
+        "description": "Wabik-lisek na 6 s przejmuje aggro w promieniu 10 m.",
+        "kind": "summon",
+        "damage": 0,
+        "cooldown": 18,
+        "stamina_cost": 0,
+        "range": 10,
+        "effect_tags": "decoy, taunt",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_trick_shot",
+        "name": "Trick Shot",
+        "description": "Rykoszet do 2 dodatkowych celów, −30% obrażeń na przeskok.",
+        "kind": "ranged",
+        "damage": 18,
+        "cooldown": 6,
+        "stamina_cost": 0,
+        "range": 16,
+        "effect_tags": "physical, ricochet",
+        "animation": "attack"
+      },
+      {
+        "id": "vulpin_smoke_tail",
+        "name": "Smoke Tail",
+        "description": "Obłok 4 m: wrogowie gubią cel, sojusznicy zyskują unik.",
+        "kind": "area",
+        "damage": 0,
+        "cooldown": 16,
+        "stamina_cost": 0,
+        "range": 4,
+        "effect_tags": "smoke, evasion",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_kitsune_gambit",
+        "name": "Kitsune Gambit",
+        "description": "Ultimate: zamiana miejsc z wabikiem i wybuch dezorientacji.",
+        "kind": "ultimate",
+        "damage": 22,
+        "cooldown": 45,
+        "stamina_cost": 0,
+        "range": 10,
+        "effect_tags": "teleport, confuse",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_piercing_bolt",
+        "name": "Piercing Bolt",
+        "description": "Przebijający strzał w linii przez wszystkie cele.",
+        "kind": "ranged",
+        "damage": 24,
+        "cooldown": 7,
+        "stamina_cost": 0,
+        "range": 22,
+        "effect_tags": "physical, pierce",
+        "animation": "attack"
+      },
+      {
+        "id": "vulpin_volley",
+        "name": "Volley",
+        "description": "Trzy strzały w wachlarzu.",
+        "kind": "ranged",
+        "damage": 12,
+        "cooldown": 8,
+        "stamina_cost": 0,
+        "range": 16,
+        "effect_tags": "physical, multishot",
+        "animation": "attack"
+      },
+      {
+        "id": "vulpin_hunters_mark",
+        "name": "Hunter's Mark",
+        "description": "Znacznik 8 s: cel widoczny przez przeszkody, +obrażenia od Vulpina.",
+        "kind": "debuff",
+        "damage": 0,
+        "cooldown": 14,
+        "stamina_cost": 0,
+        "range": 24,
+        "effect_tags": "mark, vulnerability",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_steady_aim",
+        "name": "Steady Aim",
+        "description": "Kanałowanie: następny strzał to gwarantowany krytyk; przerywane obrażeniem.",
+        "kind": "buff",
+        "damage": 0,
+        "cooldown": 12,
+        "stamina_cost": 0,
+        "range": 0,
+        "effect_tags": "channel, crit",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_fox_hole",
+        "name": "Fox Hole",
+        "description": "Odskok w tył z natychmiastowym strzałem.",
+        "kind": "mobility",
+        "damage": 12,
+        "cooldown": 9,
+        "stamina_cost": 0,
+        "range": 6,
+        "effect_tags": "dash, physical",
+        "animation": "dodge"
+      },
+      {
+        "id": "vulpin_skyfall_arrow",
+        "name": "Skyfall Arrow",
+        "description": "Ultimate: strzała spadająca po 1,5 s na obszar z telegraphem.",
+        "kind": "ultimate",
+        "damage": 40,
+        "cooldown": 50,
+        "stamina_cost": 0,
+        "range": 20,
+        "effect_tags": "physical, aoe, telegraph",
+        "animation": "cast"
+      },
+      {
+        "id": "vulpin_trickster_pasywka",
+        "name": "Sly Momentum",
+        "description": "Pasywka: udany unik daje 2 s +15% prędkości i darmowy Quick Shot.",
+        "kind": "passive",
+        "damage": 0,
+        "cooldown": 0,
+        "stamina_cost": 0,
+        "range": 0,
+        "effect_tags": "passive",
+        "animation": ""
+      },
+      {
+        "id": "vulpin_longshot_pasywka",
+        "name": "Deadeye",
+        "description": "Pasywka: cele ≥14 m otrzymują +10% obrażeń i +5% kryt.",
+        "kind": "passive",
+        "damage": 0,
+        "cooldown": 0,
+        "stamina_cost": 0,
+        "range": 0,
+        "effect_tags": "passive",
+        "animation": ""
       }
     ],
     "weapon_skills": [
