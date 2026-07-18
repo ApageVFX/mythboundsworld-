@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Content Pass 0.40b
+
+- 18 autorskich drzew voxelowych (po 6 sylwetek na biom: Verdant/Gloamwood/Ashen) z pionowymi gradientami kolorów; generator `scripts/generate_tree_models.py`, assety w `04_Assets/trees` i w danych gry.
+- `chunk_world` obsługuje warianty drzew (`tree_model_refs`): Purriańska Łąka losuje deterministycznie spośród 7 modeli; kolizje pni działają dla wszystkich wariantów.
+- `AI_COLLABORATION.md`: obowiązkowe zasady pracy sesji AI (git jako źródło prawdy, zakaz kopiowania drzew plików, pliki krytyczne, parytet loaderów).
+- D-053: zagadki świata — kryształy otwierające skarbce, przedmioty do mechanizmów, sekrety środowiskowe, skrzynia na końcu każdego dungeonu.
+- D-054: szósta rodzina klas Vulpin (motyw lisa, walka dystansowa, zasób Cunning, spec Trickster/Longshot) — projekt zatwierdzony, wdrożenie po balansie Warrior/Shaman.
+- Macierz Full 67/67 GREEN.
+
+
 ## Unreleased — Visual Pass 0.40
 
 - Cieniowanie ścianek voxeli wg kierunku (góra 100%, boki 86/78%, spód 55%) + podbite nasycenie — czytelne krawędzie i żywsze kolory bez kosztu wydajności.
