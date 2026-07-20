@@ -422,6 +422,21 @@ Nowa rodzina klas o motywie lisa i walce dystansowej: zasób Cunning,
 Trickster i Longshot. Wdrożenie dopiero po zamknięciu balansu
 Warrior/Shaman zgodnie z roadmapą (kolejne klasy pojedynczo).
 
+## D-055 — Wygląd klas: rasa daje ciało, ekwipunek sugeruje klasę
+
+Status: zaakceptowane (właściciel projektu, 2026-07-20).
+
+Nie tworzymy osobnych modeli postaci per klasa (macierz 5 ras × 7 klas
+byłaby nieutrzymywalna). Wzorzec Cube World: ciało pochodzi z rasy,
+a klasę komunikują broń sygnaturowa i zestawy pancerza. Dozwolone są
+drobne akcenty klasowe — np. Vulpin ma odmienny, lisi ogon (wariant
+części postaci), a jego ogon w runtime unosi się z poziomem Cunning.
+
+Konsekwencje: każda rodzina klas otrzymuje voxelową broń sygnaturową
+(assets `weapon_*`, generator `scripts/generate_weapon_models.py`);
+bronie startowe używają refów `cubeforge://models/...`; zestawy pancerza
+per klasa wchodzą etapami razem z kolejnymi klasami.
+
 ## Jak dodać decyzję
 
 Dodaj numer, status, datę opcjonalną, treść, powód, konsekwencje i warunek ponownego rozważenia. Nie usuwaj starych decyzji; oznacz je jako zastąpione.
