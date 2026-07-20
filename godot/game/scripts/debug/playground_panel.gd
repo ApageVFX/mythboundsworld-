@@ -13,6 +13,7 @@ const ACTIONS := [
 	["Toggle distance fog", "toggle_fog"],
 	["Warrior", "class_warrior"],
 	["Shaman", "class_shaman"],
+	["Vulpin", "class_vulpin"],
 	["Full heal", "full_heal"],
 	["Starter test kit", "starter_kit"],
 	["Spawn Forest Slime", "spawn_slime"],

@@ -48,6 +48,8 @@ func execute(action_id: String) -> String:
 			return _playground_set_class("warrior", "warrior_blademaster")
 		"class_shaman":
 			return _playground_set_class("shaman", "shaman_spirit_caller")
+		"class_vulpin":
+			return _playground_set_class("vulpin", "vulpin_trickster")
 		"full_heal":
 			_game.player.respawn(_game.player.global_position)
 			return "Health and stamina restored."
@@ -125,6 +127,7 @@ func _playground_add_starter_kit() -> void:
 		"mikstura_leczenia": 10,
 		"bandaz_lniany": 10,
 		"fiolka_wody": 10,
+		"luk_poczatkujacego": 1,
 	}
 	for item_id in kit:
 		GameState.inventory[item_id] = int(GameState.inventory.get(item_id, 0)) + int(kit[item_id])

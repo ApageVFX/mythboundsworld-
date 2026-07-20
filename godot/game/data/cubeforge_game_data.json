@@ -1037583,6 +1037583,29 @@
         "random_mode": "fixed",
         "value": 40,
         "tags": "material, herb, tier_4"
+      },
+      {
+        "id": "luk_poczatkujacego",
+        "name": "Beginner Bow",
+        "description": "A light training bow for a cunning fox.",
+        "kind": "weapon",
+        "slot": "main_hand",
+        "armor_type": "none",
+        "rarity": "common",
+        "item_level": 1,
+        "stack_size": 1,
+        "weapon_skill": "luki",
+        "allowed_classes": "vulpin, hunter",
+        "random_mode": "affixes",
+        "affix_pool": "bron_podstawowa",
+        "model": "models/wood_bow.obj",
+        "value": 9,
+        "damage": 5,
+        "armor": 0,
+        "agility": 1,
+        "abilities": "vulpin_quick_shot",
+        "traits": "",
+        "tags": "weapon, bow, starter"
       }
     ],
     "creatures": [

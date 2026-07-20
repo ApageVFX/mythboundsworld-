@@ -4,6 +4,7 @@ const PressureComboScript = preload("res://scripts/combat/pressure_combo.gd")
 const PurrianBuilder = preload("res://scripts/purrian_avatar_builder.gd")
 const WarriorAbilities = preload("res://scripts/warrior_abilities.gd")
 const ShamanAbilities = preload("res://scripts/shaman_abilities.gd")
+const VulpinAbilities = preload("res://scripts/vulpin_abilities.gd")
 
 const JUMP_VELOCITY := 5.4
 const JUMP_BUFFER_SECONDS := 0.14
@@ -281,6 +282,9 @@ func attack() -> void:
 	if weapon_skill == "kostury":
 		_shaman_basic_attack()
 		return
+	if weapon_skill == "luki":
+		_vulpin_basic_attack()
+		return
 	attack_cooldown = 0.48
 	var hit := false
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -344,8 +348,16 @@ func _setup_abilities() -> void:
 			remove_child(ability_controller)
 		ability_controller.queue_free()
 		ability_controller = null
-	ability_controller = ShamanAbilities.new() if GameState.player_class == "shaman" else WarriorAbilities.new()
-	ability_controller.name = "ShamanAbilities" if GameState.player_class == "shaman" else "WarriorAbilities"
+	match GameState.player_class:
+		"shaman":
+			ability_controller = ShamanAbilities.new()
+			ability_controller.name = "ShamanAbilities"
+		"vulpin":
+			ability_controller = VulpinAbilities.new()
+			ability_controller.name = "VulpinAbilities"
+		_:
+			ability_controller = WarriorAbilities.new()
+			ability_controller.name = "WarriorAbilities"
 	add_child(ability_controller)
 	ability_controller.set_specialization(GameState.specialization)
 	if ability_controller.has_method("set_resource_regen_bonus"):
@@ -969,3 +981,20 @@ func threat_color_for(target: Node3D) -> String:
 	var raw: Variant = target.get("enemy_level")
 	var level := int(raw) if raw != null else GameState.level
 	return MythboundsCombatBalance.threat_color(GameState.level, level)
+
+
+func _vulpin_basic_attack() -> void:
+	attack_cooldown = 0.55
+	var target := _nearest_enemy_in_front(14.0)
+	if is_instance_valid(target):
+		var distance := global_position.distance_to(target.global_position)
+		var multiplier := 1.0
+		if is_instance_valid(ability_controller) and ability_controller.has_method("get_outgoing_damage_multiplier"):
+			multiplier = float(ability_controller.call("get_outgoing_damage_multiplier"))
+		deal_damage_to(target, (damage + GameState.level * 1.2) * _weapon_skill_damage_multiplier() * multiplier, global_position)
+		GameState.record_weapon_use(_current_weapon_skill(), 1)
+		if is_instance_valid(ability_controller) and ability_controller.has_method("record_basic_hit"):
+			ability_controller.call("record_basic_hit", distance)
+		if has_method("_spawn_spirit_bolt"):
+			_spawn_spirit_bolt(target.global_position + Vector3.UP * 0.65)
+	_animate_current_weapon()

@@ -1202,7 +1202,11 @@ func _on_class_selection_requested(class_id: String, specialization_id: String) 
 		GameState.message_requested.emit("This class path cannot be selected")
 		_resume_after_class_menu()
 		return
-	var preferred_weapon := "kostur_poczatkujacego" if class_id == "shaman" else "drewniany_miecz"
+	var preferred_weapon := "drewniany_miecz"
+	if class_id == "shaman":
+		preferred_weapon = "kostur_poczatkujacego"
+	elif class_id == "vulpin":
+		preferred_weapon = "luk_poczatkujacego"
 	if int(GameState.inventory.get(preferred_weapon, 0)) > 0:
 		GameState.equip_item(preferred_weapon, false)
 	if is_instance_valid(player) and player.has_method("reconfigure_class"):
