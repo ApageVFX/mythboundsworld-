@@ -46,8 +46,8 @@
     "clientVersion": "6.8.0"
   },
   "nativeAllowList": [
-    "filesystem.readFile",
-    "filesystem.writeFile",
-    "filesystem.getStats"
+    "filesystem.*",
+    "app.*",
+    "os.getEnv"
   ]
 }
