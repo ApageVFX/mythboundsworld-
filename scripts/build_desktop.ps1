@@ -26,8 +26,20 @@ Push-Location $BuildRoot
 try {
     if ($NeuCommand -eq "neu" -and -not (Get-Command $NeuCommand -ErrorAction SilentlyContinue)) {
         $BundledNode = Join-Path $env:USERPROFILE ".cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
-        $BundledNeu = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot "..\..\work\desktop-build\neu-runtime\node_modules\@neutralinojs\neu\bin\neu.js"))
-        if (-not (Test-Path -LiteralPath $BundledNode) -or -not (Test-Path -LiteralPath $BundledNeu)) {
+        $BundledNeuCandidates = @(
+            [System.IO.Path]::GetFullPath((Join-Path $RepoRoot "..\..\work\desktop-build\neu-runtime\node_modules\@neutralinojs\neu\bin\neu.js")),
+            (Join-Path $env:USERPROFILE "Documents\Codex\2026-07-12\c\work\desktop-build\neu-runtime\node_modules\@neutralinojs\neu\bin\neu.js")
+        )
+        $BundledNeu = $BundledNeuCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (-not $BundledNeu) {
+            $CodexDocuments = Join-Path $env:USERPROFILE "Documents\Codex"
+            if (Test-Path -LiteralPath $CodexDocuments) {
+                $BundledNeu = Get-ChildItem -LiteralPath $CodexDocuments -Recurse -Filter "neu.js" -ErrorAction SilentlyContinue |
+                    Where-Object { $_.FullName -like "*\node_modules\@neutralinojs\neu\bin\neu.js" } |
+                    Select-Object -First 1 -ExpandProperty FullName
+            }
+        }
+        if (-not (Test-Path -LiteralPath $BundledNode) -or -not $BundledNeu -or -not (Test-Path -LiteralPath $BundledNeu)) {
             throw "Nie znaleziono polecenia neu ani lokalnego runtime Neutralino."
         }
         & $BundledNode $BundledNeu build --release --embed-resources
