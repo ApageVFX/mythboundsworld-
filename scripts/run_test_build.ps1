@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $ProjectPath = Join-Path $RepoRoot 'godot\game'
-$Godot = Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64.exe'
+$Godot = Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64.exe'
 
 if (-not (Test-Path -LiteralPath $Godot)) {
     throw "Nie znaleziono Godota: $Godot"

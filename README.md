@@ -18,6 +18,7 @@ Projekt jest przygotowany z myślą o laptopie:
 
 Gotowe i przetestowane:
 
+- **Shaman Combat 0.39**: wspólna pętla trafiony LMB → Spirit → ładowany RMB, cztery aktywne sloty, 12 grywalnych zdolności dwóch specjalizacji, ograniczone totemy i reakcje żywiołów;
 - **Main Menu 0.38**: angielskie menu startowe z lekkim tłem voxelowym, Continue/New Journey/Co-op/Testing Grounds/Playground, trwałymi ustawieniami audio i obrazu oraz bezpośrednimi skrótami CLI dla testerów;
 - **Co-op Alpha 0.36**: przenośna paczka dla hosta i jednego gościa, bezpośrednie IP, ENet/UDP 7777, wersjonowany handshake oraz synchronizacja ruchu, obrotu, nazw i obecności; host zachowuje wyłączność na zapis i stan świata;
 - QA 0.36: 65/65 Full, 14/14 Visual, 7/7 Benchmark/Soak oraz czysty dwuprocesowy test finalnej paczki host/client z 0 błędów skryptów; wariant Hamachi/VPN używa wirtualnego IPv4 hosta i nie używa `localhost` między komputerami;
@@ -60,7 +61,7 @@ Gotowe i przetestowane:
 - Purrianie jako pierwsza autorska rasa: 2 sylwetki, 20 twarzy, 20 fryzur, 5 palet, kocie uszy, segmentowy ogon, płaskie oczy i pasywka **Koci instynkt**;
 - przełączalne moduły Purrianina: napierśnik, miecz i tarcza oraz proceduralne animacje idle, walk, attack, hurt i death;
 - grywalny Warrior/Weapon Master z osobnym Rage, ładowanym Weapon Finisherem oraz `Charge`, `Whirlwind`, `Guard Break` i `Weapon Guard`;
-- grywalny Shaman z Pociskiem ducha, Totemem odnowy, kosturem oraz specjalizacjami **Przywoływacz Duchów** i **Tkacz Burz**; trzeci slot dynamicznie zmienia Echo przodków na Łańcuch błyskawic;
+- grywalny Shaman z kosturem, osobnym Spirit, ładowanym Totemic Burst oraz specjalizacjami **Spirit Shaman** i **Elementalist**; każda zna sześć zdolności i wystawia cztery na aktywny pasek;
 - **Zapomniany Gaj** z deterministycznym układem 17 węzłów, trzema grupami MultiMesh i ośmioma uproszczonymi kształtami kolizji;
 - spłaszczony teren areny i strefa wykluczenia dekoracji, dzięki którym drzewa oraz inne obiekty streamowanych chunków nie przecinają dungeonu;
 - Pradawny Strażnik `pradawny_straznik`: szczegółowa sylwetka co najmniej 300 voxeli w pięciu grupach rysowania, dwie fazy, Runiczne uderzenie w kole oraz Promień strażnika w pasie;

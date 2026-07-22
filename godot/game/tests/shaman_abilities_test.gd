@@ -4,6 +4,7 @@ class CombatTarget extends Node3D:
 	var health := 500.0
 	var healing_received := 0.0
 	var damage_events: Array[float] = []
+	var stun_received := 0.0
 
 	func take_damage(amount: float, _attacker_position := Vector3.ZERO) -> void:
 		damage_events.append(amount)
@@ -13,11 +14,14 @@ class CombatTarget extends Node3D:
 		healing_received += amount
 		health += amount
 
+	func apply_stun(duration: float) -> void:
+		stun_received = maxf(stun_received, duration)
 
-var failures: PackedStringArray = []
+
+var failures := PackedStringArray()
 var used_signal_count := 0
 var failed_signal_count := 0
-var resource_signal_count := 0
+var pulse_events: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -26,7 +30,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var controller_script: Script = load("res://scripts/shaman_abilities.gd")
-	_check(controller_script != null, "Shaman ability controller loads")
+	_check(controller_script != null, "canonical Shaman controller loads")
 	if controller_script == null:
 		_finish()
 		return
@@ -35,108 +39,142 @@ func _run() -> void:
 	root.add_child(controller)
 	controller.ability_used.connect(func(_id: String, _result: Dictionary): used_signal_count += 1)
 	controller.ability_failed.connect(func(_id: String, _reason: String): failed_signal_count += 1)
-	controller.resource_changed.connect(func(_current: float, _maximum: float): resource_signal_count += 1)
+	controller.totem_pulsed.connect(func(id: String, result: Dictionary): pulse_events.append({"id": id, "result": result}))
 	await process_frame
 
-	var shaman := CombatTarget.new()
-	shaman.name = "Shaman"
-	root.add_child(shaman)
-	shaman.global_position = Vector3.ZERO
-	var first := _make_target("First", Vector3(0.0, 0.0, -4.0))
-	var second := _make_target("Second", Vector3(2.5, 0.0, -5.0))
-	var third := _make_target("Third", Vector3(5.5, 0.0, -5.0))
-	var fourth := _make_target("Fourth", Vector3(9.5, 0.0, -5.0))
-	var isolated := _make_target("Isolated", Vector3(-11.0, 0.0, 0.0))
-	var ally := _make_target("Ally", Vector3(3.0, 0.0, 0.0))
-	var far_ally := _make_target("FarAlly", Vector3(8.0, 0.0, 0.0))
-
-	var base_context := {
+	var shaman := _make_target("Shaman", Vector3.ZERO)
+	var first := _make_target("First", Vector3(0.0, 0.0, 4.0))
+	var second := _make_target("Second", Vector3(2.0, 0.0, 5.0))
+	var third := _make_target("Third", Vector3(4.0, 0.0, 6.0))
+	var fourth := _make_target("Fourth", Vector3(5.0, 0.0, 7.0))
+	var side := _make_target("Side", Vector3(7.0, 0.0, 0.0))
+	var ally := _make_target("Ally", Vector3(2.0, 0.0, 0.0))
+	var context := {
 		"source": shaman,
-		"targets": [isolated, third, first, fourth, second],
+		"targets": [side, fourth, second, first, third],
+		"allies": [ally],
 		"damage": 20.0,
 		"healing": 25.0,
+		"facing": Vector3.BACK,
 	}
-	_check(controller.specialization_id == controller.SPIRIT_CALLER, "Spirit Caller is the deterministic default specialization")
-	_check(Array(controller.get_ability_order()) == [controller.SPIRIT_BOLT, controller.RENEWAL_TOTEM, controller.ECHO_ANCESTORS], "Spirit Caller exposes Bolt, Totem and Echo only")
-	_check(controller.get_ability_for_slot(1) == controller.SPIRIT_BOLT and controller.get_ability_for_slot(3) == controller.ECHO_ANCESTORS, "One-based slot lookup follows Spirit Caller loadout")
-	_check(controller.get_ability_for_slot(0).is_empty() and controller.get_ability_for_slot(4).is_empty(), "Invalid slots return stable empty ability")
-	var inactive_chain: Dictionary = controller.try_use(controller.STORM_CHAIN, base_context)
-	_check(not inactive_chain.success and inactive_chain.reason == "inactive_specialization_ability", "Spirit Caller cannot cast Storm Weaver signature")
 
-	var bolt: Dictionary = controller.try_use(controller.SPIRIT_BOLT, base_context)
-	_check(bolt.success, "Spirit Bolt succeeds")
-	_check(bolt.targets_hit == 1 and bolt.target_order[0] == "First", "Spirit Bolt deterministically selects nearest target")
-	_check(is_equal_approx(first.damage_events[0], 20.0), "Spirit Bolt applies deterministic single-target damage")
-	_check(is_equal_approx(bolt.resource_after, 88.0), "Spirit Bolt spends internal spirit")
-	_check(bolt.target_positions.size() == 1 and bolt.target_positions[0] == first.global_position, "Spirit Bolt result exposes VFX target position")
-	var repeated: Dictionary = controller.try_use(controller.SPIRIT_BOLT, base_context)
-	_check(not repeated.success and repeated.reason == "cooldown", "Cooldown rejects immediate Spirit Bolt repeat")
-	controller.advance_time(1.25)
-	_check(is_zero_approx(controller.get_cooldown_remaining(controller.SPIRIT_BOLT)), "Cooldown expires deterministically")
-	_check(is_equal_approx(controller.resource_current, 95.5), "Spirit Caller regenerates spirit while cooldown advances")
+	_check(controller.specialization_id == controller.SPIRIT_SHAMAN, "Spirit Shaman is the default specialization")
+	_check(is_zero_approx(controller.resource_current), "Shaman starts with empty Spirit")
+	_check(Array(controller.get_known_ability_order()) == Array(controller.SPIRIT_ABILITY_ORDER), "Spirit Shaman knows six authored abilities")
+	_check(Array(controller.get_ability_order()) == [controller.SPIRIT_BOLT, controller.RENEWAL_TOTEM, controller.ANCESTRAL_WAVE, controller.WOLF_CLAWS], "Spirit Shaman exposes four default active slots")
+	_check(controller.get_ability_for_slot(1) == controller.SPIRIT_BOLT and controller.get_ability_for_slot(4) == controller.WOLF_CLAWS, "one-based slot lookup covers all four slots")
+	_check(controller.get_ability_for_slot(0).is_empty() and controller.get_ability_for_slot(5).is_empty(), "invalid slots remain empty")
+	_check(not controller.set_active_loadout([controller.SPIRIT_BOLT, controller.SPIRIT_BOLT, controller.SPIRIT_LINK, controller.ANCESTOR_STAMPEDE]), "loadout rejects duplicate abilities")
+	_check(controller.set_active_loadout([controller.SPIRIT_BOLT, controller.SPIRIT_LINK, controller.ANCESTRAL_WAVE, controller.ANCESTOR_STAMPEDE]), "four unique known abilities can be assigned")
+	_check(controller.get_ability_for_slot(2) == controller.SPIRIT_LINK and controller.get_ability_for_slot(4) == controller.ANCESTOR_STAMPEDE, "custom loadout preserves authored order")
 
-	controller.set_resource(5.0)
-	var starved: Dictionary = controller.try_use(controller.ECHO_ANCESTORS, base_context)
-	_check(not starved.success and starved.reason == "not_enough_spirit", "Spirit cost is enforced")
-	controller.set_resource(100.0)
-
-	var totem_context := base_context.duplicate()
-	totem_context.allies = [ally, ally, far_ally]
-	var totem: Dictionary = controller.try_use(controller.RENEWAL_TOTEM, totem_context)
-	_check(totem.success and totem.targets_healed == 2, "Renewal Totem heals source and unique nearby ally")
-	_check(is_equal_approx(totem.healing_done, 70.0), "Renewal Totem reports specialized total healing")
-	_check(is_equal_approx(shaman.healing_received, 35.0) and is_equal_approx(ally.healing_received, 35.0), "Renewal Totem applies its specialized pulse")
-	_check(is_zero_approx(far_ally.healing_received), "Renewal Totem respects range")
-	_check(totem.target_positions == [shaman.global_position, ally.global_position], "Renewal Totem exposes ordered VFX positions")
-	controller.advance_time(12.0)
+	_check(is_equal_approx(controller.record_basic_hit(1), 10.0) and is_equal_approx(controller.resource_current, 10.0), "confirmed LMB hit generates ten Spirit")
+	_check(is_zero_approx(controller.record_basic_hit(0)), "zero hits never generate Spirit")
+	var starved: Dictionary = controller.try_use(controller.SPIRIT_BOLT, context)
+	_check(not starved.success and starved.reason == "not_enough_spirit", "active spell enforces Spirit cost")
+	controller.set_resource(40.0)
+	var bolt: Dictionary = controller.try_use(controller.LEGACY_SPIRIT_BOLT, context)
+	_check(bolt.success and bolt.ability_id == controller.SPIRIT_BOLT, "legacy Spirit Bolt ID migrates to canonical runtime")
+	_check(bolt.targets_hit == 1 and bolt.target_order[0] == "First", "Spirit Bolt selects the nearest valid target")
+	_check(is_equal_approx(first.damage_events[-1], 23.0), "Spirit Bolt applies canonical damage")
+	_check(is_equal_approx(controller.resource_current, 30.0), "Spirit Bolt pays twenty and refunds ten on hit")
+	_check(not controller.try_use(controller.SPIRIT_BOLT, context).success, "Spirit Bolt cooldown rejects immediate repetition")
+	controller.advance_time(1.0)
+	_check(is_zero_approx(controller.get_cooldown_remaining(controller.SPIRIT_BOLT)), "Spirit Bolt cooldown expires deterministically")
 
 	controller.set_resource(100.0)
-	var echo_context := base_context.duplicate()
-	echo_context.allies = [third, first, second, ally, fourth, ally]
-	var echo: Dictionary = controller.try_use(controller.ECHO_ANCESTORS, echo_context)
-	_check(echo.success and echo.targets_healed == 4, "Spirit Caller Echo heals four unique targets")
-	_check(Array(echo.target_order) == ["Shaman", "Ally", "First", "Second"], "Echo chooses healing targets deterministically by distance")
-	_check(is_equal_approx(echo.healing_done, 190.0), "Echo healing is deterministic")
-	_check(echo.target_positions == [shaman.global_position, ally.global_position, first.global_position, second.global_position], "Echo exposes ordered VFX target positions")
-	_check(is_equal_approx(echo.resource_after, 76.0) and is_equal_approx(float(echo.cooldown), 7.0), "Echo uses specialization cost and cooldown")
+	var renewal: Dictionary = controller.try_use(controller.RENEWAL_TOTEM, context)
+	_check(renewal.success and renewal.totem_placed and renewal.targets_healed == 0, "Renewal Totem is placed without an instant heal")
+	_check(controller.get_active_totem_snapshot().size() == 1 and is_equal_approx(float(controller.get_active_totem_snapshot()[0].next_pulse), 3.0), "Renewal Totem schedules its first pulse after three seconds")
+	var before_acceleration := float(controller.get_active_totem_snapshot()[0].next_pulse)
+	controller.record_basic_hit(1)
+	_check(float(controller.get_active_totem_snapshot()[0].next_pulse) < before_acceleration, "Ancestral Current accelerates the oldest totem on LMB hit")
+	controller.advance_time(2.7)
+	_check(pulse_events.size() == 1 and pulse_events[0].id == controller.RENEWAL_TOTEM, "accelerated Renewal Totem emits its first pulse")
+	var first_pulse: Dictionary = pulse_events[0].result
+	_check(first_pulse.first_pulse and first_pulse.targets_healed == 2, "large first pulse heals Shaman and nearby ally")
+	_check(is_equal_approx(float(first_pulse.healing_done), 90.0), "large first pulse uses the 1.8 healing multiplier")
+	controller.advance_time(3.0)
+	_check(pulse_events.size() == 2 and not bool(pulse_events[1].result.first_pulse), "later Renewal pulse is marked as a smaller repeat")
+	_check(float(pulse_events[1].result.healing_done) < float(first_pulse.healing_done), "repeat healing is weaker than the opening pulse")
+	controller.advance_time(6.4)
+	controller.set_resource(100.0)
+	var replacement: Dictionary = controller.try_use(controller.RENEWAL_TOTEM, context)
+	_check(replacement.success and controller.get_active_totem_snapshot().size() == 1, "base runtime hard-caps one Renewal Totem of the same type")
 
-	var spirit_totem: Dictionary = controller.get_ability_definition(controller.RENEWAL_TOTEM)
-	_check(is_equal_approx(float(spirit_totem.resource_cost), 24.0), "Spirit Caller reduces Totem cost")
-	_check(is_equal_approx(float(spirit_totem.healing_multiplier), 1.4), "Spirit Caller strengthens Totem healing")
+	controller.set_resource(100.0)
+	var wave: Dictionary = controller.try_use(controller.ANCESTRAL_WAVE, context)
+	_check(wave.success and wave.targets_hit >= 2 and wave.targets_healed == 2, "Ancestral Wave mixes frontal damage with nearby healing")
+	controller.set_resource(100.0)
+	var claws: Dictionary = controller.try_use(controller.WOLF_CLAWS, context)
+	_check(claws.success and controller.get_outgoing_damage_multiplier() > 1.0 and controller.get_basic_attack_interval() < 0.62, "Wolf Claws strengthens and accelerates Spirit Strike")
+	controller.advance_time(6.0)
+	_check(is_equal_approx(controller.get_outgoing_damage_multiplier(), 1.0), "Wolf Claws expires deterministically")
+	controller.set_resource(100.0)
+	var link: Dictionary = controller.try_use(controller.SPIRIT_LINK, context)
+	_check(link.success and link.linked_target == "Ally", "Spirit Link selects one nearby ally")
+	controller.set_resource(100.0)
+	var stampede: Dictionary = controller.try_use(controller.ANCESTOR_STAMPEDE, context)
+	_check(stampede.success and stampede.wave_count == 3 and stampede.targets_hit >= 2, "Ancestor Stampede executes three spectral corridor waves")
+	_check(is_zero_approx(controller.resource_current), "Spirit ultimate consumes the full resource bar")
+
+	_check(controller.set_specialization(controller.ELEMENTALIST), "Elementalist specialization can be selected")
+	_check(Array(controller.get_known_ability_order()) == Array(controller.ELEMENTAL_ABILITY_ORDER), "Elementalist knows six authored abilities")
+	_check(Array(controller.get_ability_order()) == [controller.FIRE_TOTEM, controller.CHAIN_LIGHTNING, controller.TIDAL_WAVE, controller.STONE_SPIKES], "Elementalist exposes four default active slots")
+	_check(not controller.try_use(controller.SPIRIT_BOLT, context).success, "Elementalist rejects Spirit Shaman abilities")
+
+	pulse_events.clear()
+	controller.set_resource(100.0)
+	var fire: Dictionary = controller.try_use(controller.FIRE_TOTEM, context)
+	_check(fire.success and fire.totem_placed, "Fire Totem enters the shared bounded totem runtime")
+	var first_health_before := first.health
+	controller.advance_time(1.5)
+	_check(pulse_events.size() == 1 and first.health < first_health_before, "Fire Totem shoots the nearest enemy on its first pulse")
+	_check(float(first.get_meta("mythbounds_burning_until", 0.0)) > 0.0, "Fire Totem applies a lightweight burning marker")
+
+	controller.set_resource(100.0)
+	var tidal: Dictionary = controller.try_use(controller.TIDAL_WAVE, context)
+	_check(tidal.success and tidal.wet_targets >= 2 and tidal.pushed_targets == tidal.wet_targets, "Tidal Wave damages, marks Wet and reports push targets")
+	controller.set_resource(100.0)
+	var chain: Dictionary = controller.try_use(controller.CHAIN_LIGHTNING, context)
+	_check(chain.success and chain.targets_hit == 4, "Chain Lightning reaches four deterministic targets")
+	_check(int(chain.get("wet_reactions", 0)) >= 2, "lightning reacts with Wet at 1.25x")
+	controller.set_resource(100.0)
+	var spikes: Dictionary = controller.try_use(controller.STONE_SPIKES, context)
+	_check(spikes.success and spikes.staggered_targets >= 1 and first.stun_received > 0.0, "Stone Spikes damages and staggers its line")
+	controller.set_resource(100.0)
+	var step: Dictionary = controller.try_use(controller.STORM_STEP, context)
+	_check(step.success and is_equal_approx(float(step.travel_distance), 4.0), "Storm Step returns a bounded four-metre movement request")
+	controller.set_resource(100.0)
+	var convergence: Dictionary = controller.try_use(controller.ELEMENTAL_CONVERGENCE, context)
+	_check(convergence.success and Array(convergence.element_sequence) == ["fire", "water", "lightning"], "Elemental Convergence executes the authored three-element sequence")
+	_check(is_zero_approx(controller.resource_current), "Elementalist ultimate consumes one full Spirit bar")
+
+	controller.set_resource(24.0)
+	var weak_burst: Dictionary = controller.try_use_burst(context, 25.0)
+	_check(not weak_burst.success and weak_burst.reason == "not_enough_spirit", "Totemic Burst enforces its twenty-five Spirit floor")
+	controller.set_resource(100.0)
+	var full_burst: Dictionary = controller.try_use_burst(context, 100.0)
+	_check(full_burst.success and is_equal_approx(float(full_burst.resource_cost), 100.0) and is_equal_approx(float(full_burst.charge_ratio), 1.0), "fully charged RMB consumes one hundred Spirit")
+	_check(full_burst.targets_hit >= 2 and is_zero_approx(controller.resource_current), "fully charged Totemic Burst damages its broad frontal wave")
+
 	controller.set_resource(0.0)
 	controller.advance_time(2.0)
-	_check(is_equal_approx(controller.resource_current, 12.0), "Spirit Caller increases passive spirit regeneration")
-	controller.advance_time(5.0)
-	_check(is_zero_approx(controller.get_cooldown_remaining(controller.ECHO_ANCESTORS)), "Echo cooldown expires deterministically")
-
-	_check(controller.set_specialization(controller.STORM_WEAVER), "Storm Weaver specialization can be selected")
-	_check(Array(controller.get_ability_order()) == [controller.SPIRIT_BOLT, controller.RENEWAL_TOTEM, controller.STORM_CHAIN], "Storm Weaver replaces only slot three with Chain Lightning")
-	_check(controller.get_ability_for_slot(3) == controller.STORM_CHAIN, "Slot three lookup follows Storm Weaver loadout")
-	var inactive_echo: Dictionary = controller.try_use(controller.ECHO_ANCESTORS, echo_context)
-	_check(not inactive_echo.success and inactive_echo.reason == "inactive_specialization_ability", "Storm Weaver cannot cast Spirit Caller signature")
-	var storm_definition: Dictionary = controller.get_ability_definition(controller.STORM_CHAIN)
-	_check(int(storm_definition.max_targets) == 4 and is_equal_approx(float(storm_definition.resource_cost), 24.0) and is_equal_approx(float(storm_definition.cooldown), 7.0), "Storm Weaver defines chain target cap, cost and cooldown")
-	controller.set_resource(100.0)
-	var storm_chain: Dictionary = controller.try_use(controller.STORM_CHAIN, base_context)
-	_check(storm_chain.success and storm_chain.targets_hit == 4, "Storm Weaver chain reaches a fourth target")
-	_check(Array(storm_chain.target_order) == ["First", "Second", "Third", "Fourth"], "Storm Weaver preserves deterministic chain order")
-	_check(is_equal_approx(storm_chain.damage_done, 87.872512), "Storm Weaver total damage is deterministic")
-	_check(storm_chain.target_positions == [first.global_position, second.global_position, third.global_position, fourth.global_position], "Chain Lightning exposes ordered VFX positions")
-	controller.set_resource(0.0)
+	_check(is_zero_approx(controller.resource_current), "Spirit does not regenerate passively without an item bonus")
+	controller.set_resource_regen_bonus(2.0)
 	controller.advance_time(2.0)
-	_check(is_equal_approx(controller.resource_current, 8.0), "Storm Weaver uses base spirit regeneration")
-
+	_check(is_equal_approx(controller.resource_current, 4.0), "explicit equipment regeneration remains supported")
 	var ui: Dictionary = controller.get_ui_snapshot()
-	_check(ui.class_id == "shaman" and ui.resource_name == "spirit", "UI snapshot exposes class and resource identity")
-	_check(ui.resource_current == ui.current and ui.resource_max == ui.max, "UI snapshot exposes current and maximum resource")
-	_check(ui.abilities.size() == 3 and ui.abilities[0].slot == 1 and ui.abilities[2].slot == 3, "UI snapshot exposes exactly three numbered Shaman slots")
-	_check(ui.abilities[2].id == controller.STORM_CHAIN and ui.abilities.all(func(entry: Dictionary): return entry.id != controller.ECHO_ANCESTORS), "UI snapshot contains only active specialization abilities")
-	_check(ui.specialization_id == controller.STORM_WEAVER and ui.spec.id == controller.STORM_WEAVER, "UI snapshot exposes active specialization")
-	_check(not bool(ui.abilities[2].available), "UI availability reflects spirit and active cooldown")
-	_check(not controller.set_specialization("unknown"), "Unknown specialization is rejected")
-	_check(used_signal_count == 4, "Successful casts emit gameplay signal")
-	_check(failed_signal_count == 4, "Rejected casts emit failure signal")
-	_check(resource_signal_count >= 6, "Resource mutations emit observable state")
+	_check(ui.abilities.size() == 4 and ui.active_slot_count == 4 and ui.known_ability_ids.size() == 6, "HUD snapshot exposes four active and six known abilities")
+	_check(ui.basic_attack.id == controller.SPIRIT_STRIKE and ui.class_power.id == controller.TOTEMIC_BURST, "HUD snapshot exposes permanent LMB and RMB actions")
+	_check(ui.specialization_name == "Elementalist" and ui.resource_name == "spirit", "HUD snapshot uses canonical specialization and resource names")
+	_check(not controller.set_specialization("unknown"), "unknown specialization is rejected")
+	_check(used_signal_count >= 10 and failed_signal_count >= 4, "successful and rejected actions remain observable")
+
+	controller.queue_free()
+	for node in [shaman, first, second, third, fourth, side, ally]:
+		node.queue_free()
+	await process_frame
 	_finish()
 
 
@@ -158,8 +196,8 @@ func _check(condition: bool, label: String) -> void:
 
 func _finish() -> void:
 	if failures.is_empty():
-		print("CUBEFORGE_SHAMAN_ABILITIES_OK checks=49")
+		print("MYTHBOUNDS_SHAMAN_CANONICAL_LOOP_OK checks=59")
 		quit(0)
 	else:
-		print("CUBEFORGE_SHAMAN_ABILITIES_FAILED: ", failures)
+		print("MYTHBOUNDS_SHAMAN_CANONICAL_LOOP_FAILED: ", failures)
 		quit(1)

@@ -2,6 +2,7 @@
 
 - [Sponsor-ready GDD Mythbounds (Word)](MYTHBOUNDS_GDD_SPONSOR.docx) — jeden pełny dokument z wizją, mechanikami, stanem prototypu, roadmapą, ryzykami i zakresem pionowego wycinka.
 - [Main Menu 0.38](MAIN_MENU_038.md) — przyciski, ustawienia, tryby uruchomienia i kontrakt testowy nowego menu gry.
+- [Shaman Runtime 0.39](SHAMAN_RUNTIME_039.md) — sterowanie, obie specjalizacje, totemy, reakcje żywiołów, testy i ograniczenia obecnego pionowego wycinka.
 - [Kanoniczna wizja Mythbounds](MYTHBOUNDS_VISION.md) — główna pętla krain, walka, progresja, loot, biomy, UI i kolejność produkcji.
 - [Co-op Alpha 0.36](COOP_ALPHA_036.md) — działający zakres i ograniczenia pierwszej sesji dwuosobowej.
 - [Architektura sieci](NETWORK_ARCHITECTURE.md) — authority, RPC, bezpieczeństwo i kolejność replikacji.

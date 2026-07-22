@@ -34,10 +34,6 @@ func _run() -> void:
 	_check(InputMap.has_action("professions_menu"), "project maps the professions menu action")
 	_check(menu.get_child_count() == 0, "closed controller keeps no heavy UI tree")
 	game.chunk_world.process_pending(64)
-	# Streaming przy promieniu 8 buduje chunki jeszcze w trakcie testu —
-	# domykamy go przed pomiarem, bo kontrakt dotyczy wyciekow UI.
-	if is_instance_valid(game.chunk_world):
-		game.chunk_world.process_pending(400)
 	var baseline_nodes := _count_nodes(game)
 	_check(game._open_adventure_menu("professions"), "game controller opens the professions page")
 	await process_frame
@@ -71,8 +67,6 @@ func _run() -> void:
 		menu.close_menu()
 		await process_frame
 		await process_frame
-	if is_instance_valid(game.chunk_world):
-		game.chunk_world.process_pending(400)
 	_check(menu.get_child_count() == 0 and _count_nodes(game) <= baseline_nodes + 5, "repeated open-close cycles release the lazy UI tree")
 	_send_professions_key(true)
 	await process_frame

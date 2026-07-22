@@ -25,7 +25,7 @@ func _run() -> void:
 		failures.append("streamed chunk ground missing")
 	if chunk_world != null and int(chunk_world.get_stats().detail_chunks) != 13:
 		failures.append("near detail ring missing")
-	if Performance.get_monitor(Performance.OBJECT_NODE_COUNT) > 1450:
+	if Performance.get_monitor(Performance.OBJECT_NODE_COUNT) > 1000:
 		failures.append("unexpected node count")
 	if failures.is_empty():
 		print("CUBEFORGE_SOAK_OK nodes=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT))

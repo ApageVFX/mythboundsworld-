@@ -384,59 +384,6 @@ LMB jest podstawową akcją broni i generuje zasób wyłącznie po zatwierdzonym
 
 Powód: jedna czytelna pętla zachowuje prostotę walki, ogranicza liczbę przycisków i jest łatwa do zreplikowania przez host-authoritative AI oraz co-op.
 
-## D-052 — Profesje: globalny poziom plus Znajomość biomu
-
-Status: zaakceptowane (właściciel projektu, 2026-07-17).
-
-Globalny poziom profesji 1–300 pozostaje trwały i wspólny dla całej gry.
-Progresję w nowych terenach zapewnia osobna Znajomość biomu 0–50 dla
-każdej pary profesja × typ biomu. Znajomość odblokowuje unikalne zasoby
-i bonusy biomu, uczy się szybciej przy wysokim poziomie globalnym i nigdy
-się nie resetuje. Szczegóły: `MYTHBOUNDS_VISION.md`, sekcja "Znajomość biomu".
-
-Powód: po jednorazowym wbiciu limitu profesje traciły sens na resztę gry;
-pełny reset per kraina odrzucono jako sprzeczny z filarem trwałego
-postępu i główną wadę Cube World 2019.
-
-Konsekwencje: rekordy zasobów biomowych wymagają pól progu Znajomości;
-save postaci przechowuje mapę znajomości; UI profesji pokazuje dwa paski.
-
-Ponowne rozważenie: jeśli 0–50 okaże się zbyt krótkie przy 10–20 biomach.
-
-## D-053 — Zagadki świata, kryształy skarbców i skrzynia dungeonu
-
-Status: zaakceptowane (właściciel projektu, 2026-07-17).
-
-Każda kraina otrzymuje opcjonalne zagadki RPG: kryształy aktywacyjne
-otwierające skarbiec, przedmioty do przyniesienia do mechanizmów oraz
-sekrety środowiskowe. Każdy dungeon kończy się fizyczną skrzynią
-(personal claim w co-opie). Zagadki nigdy nie blokują ukończenia krainy.
-Szczegóły: `MYTHBOUNDS_VISION.md`, sekcja "Zagadki świata i skarbce".
-
-## D-054 — Szósta rodzina klas: Vulpin (lis, dystans)
-
-Status: zaakceptowane kierunkowo (właściciel projektu, 2026-07-17).
-
-Nowa rodzina klas o motywie lisa i walce dystansowej: zasób Cunning,
-łuk/miotane ostrza, triki (dash, rykoszet, pułapka, wabik), specjalizacje
-Trickster i Longshot. Wdrożenie dopiero po zamknięciu balansu
-Warrior/Shaman zgodnie z roadmapą (kolejne klasy pojedynczo).
-
-## D-055 — Wygląd klas: rasa daje ciało, ekwipunek sugeruje klasę
-
-Status: zaakceptowane (właściciel projektu, 2026-07-20).
-
-Nie tworzymy osobnych modeli postaci per klasa (macierz 5 ras × 7 klas
-byłaby nieutrzymywalna). Wzorzec Cube World: ciało pochodzi z rasy,
-a klasę komunikują broń sygnaturowa i zestawy pancerza. Dozwolone są
-drobne akcenty klasowe — np. Vulpin ma odmienny, lisi ogon (wariant
-części postaci), a jego ogon w runtime unosi się z poziomem Cunning.
-
-Konsekwencje: każda rodzina klas otrzymuje voxelową broń sygnaturową
-(assets `weapon_*`, generator `scripts/generate_weapon_models.py`);
-bronie startowe używają refów `cubeforge://models/...`; zestawy pancerza
-per klasa wchodzą etapami razem z kolejnymi klasami.
-
 ## Jak dodać decyzję
 
 Dodaj numer, status, datę opcjonalną, treść, powód, konsekwencje i warunek ponownego rozważenia. Nie usuwaj starych decyzji; oznacz je jako zastąpione.

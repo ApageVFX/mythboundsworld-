@@ -46,8 +46,8 @@ func _run() -> void:
 	_check(game.get_node_or_null("HUD") != null, "HUD spawned")
 	var chunk_world := game.get_node_or_null("ChunkWorld")
 	var world_stats: Dictionary = chunk_world.get_stats() if chunk_world != null else {}
-	_check(chunk_world != null and int(world_stats.get("target_chunks", 0)) == 145, "sixteen-chunk-wide streamed horizon is requested")
-	_check(chunk_world != null and int(world_stats.get("active_chunks", 0)) + int(world_stats.get("pending_chunks", 0)) == 145, "horizon chunks are active or queued")
+	_check(chunk_world != null and int(world_stats.get("target_chunks", 0)) == 61, "ten-chunk-wide streamed horizon is requested")
+	_check(chunk_world != null and int(world_stats.get("active_chunks", 0)) + int(world_stats.get("pending_chunks", 0)) == 61, "horizon chunks are active or queued")
 	_check(chunk_world != null and int(world_stats.get("detail_chunks", 0)) == 13, "near detail ring is fully spawned")
 	_check(chunk_world != null and int(chunk_world.get_stats().terrain_triangles) > 0, "stepped terrain meshes spawned")
 	var profession_system := game.get_node_or_null("ProfessionSystem")
@@ -61,7 +61,7 @@ func _run() -> void:
 	var crafting_menu := game.get_node_or_null("CraftingMenu")
 	_check(crafting_menu != null, "crafting menu spawned")
 	_check(game.get_node_or_null("PurrianScoutMira") != null, "Purrian scout NPC spawned")
-	var quest_manager := game.get_node_or_null("QuestJournal")
+	var quest_manager := game.get_node_or_null("PurrianScoutQuestChain")
 	_check(quest_manager != null, "NPC quest chain spawned")
 	# The dedicated First Hearth integration test exercises the five-step starter
 	# chapter. This smoke section keeps the older Scout's Trail regression focused.

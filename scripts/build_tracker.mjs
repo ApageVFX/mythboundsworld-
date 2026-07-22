@@ -78,7 +78,11 @@ const treeRows=specCfg.map(s=>[`drzewko_${s[0]}`,`Talenty — ${s[1]}`,s[0],8,'t
 addDataSheet('Drzewka','Małe drzewka talentów','Krótkie drzewka specjalizacji bez zbędnego rozdrobnienia.', ['ID','Nazwa','Specjalizacja','Maks. punktów','Węzły','Status danych','Status balansu','Właściciel','Notatki'],treeRows,[32,27,28,14,55,16,16,16,35],'TreesTable').getRange('E4:E17').format.wrapText=true;
 const traitRows=traits.map(t=>[t[0],t[1],t[2],t[3],t[4],t[5],t[6],'Gotowe','Do testów','Ty + AI','']);
 addDataSheet('Traity','Traity i modyfikatory','Cechy rasowe, klasowe, specjalizacyjne i losowane.', ['ID','Nazwa','Statystyka','Operacja','Wartość','Rzadkość','Tagi','Status danych','Status balansu','Właściciel','Notatki'],traitRows,[29,29,18,14,12,14,20,16,16,16,30],'TraitsTable');
-const playableRuntimeAbilities=new Set(['pocisk_ducha','totem_odnowy','echo_przodkow','lancuch_blyskawic','warrior_weapon_combo','warrior_weapon_finisher','warrior_charge','warrior_whirlwind','warrior_guard_break','warrior_weapon_guard']);
+const playableRuntimeAbilities=new Set([
+ 'warrior_weapon_combo','warrior_weapon_finisher','warrior_charge','warrior_whirlwind','warrior_guard_break','warrior_weapon_guard',
+ 'shaman_spirit_strike','shaman_totemic_burst','shaman_spirit_bolt','shaman_renewal_totem','shaman_ancestral_wave','shaman_wolf_claws','shaman_spirit_link','shaman_ancestor_stampede',
+ 'shaman_fire_totem','shaman_chain_lightning','shaman_tidal_wave','shaman_stone_spikes','shaman_storm_step','shaman_elemental_convergence'
+]);
 const abilityRows=gameData.abilities.map(a=>[a.id,a.name,a.kind,a.input_role||'legacy',a.damage||0,a.cooldown||0,a.resource_cost??a.stamina_cost??0,a.resource_gain||0,a.unlock_tier||0,a.range||0,a.granted_trait||'',a.description||'','Gotowe',playableRuntimeAbilities.has(a.id)?'Gotowe':a.kind==='passive'?'Do testów':'Szkic',playableRuntimeAbilities.has(a.id)?'AI':'Ty + AI',playableRuntimeAbilities.has(a.id)?'Działa w runtime Warriora/Shamana':'Projekt danych; wdrożyć pionowo']);
 addDataSheet('Umiejętności','Umiejętności i pasywki','LMB/RMB, pasywki oraz 72 zdolności 12 specjalizacji. Fizyczna stamina ruchu pozostaje osobna.', ['ID','Nazwa','Rodzaj','Rola','Moc','Cooldown','Koszt zasobu','Zysk zasobu','Tier','Zasięg','Trait','Opis','Status danych','Status VFX','Właściciel','Notatki'],abilityRows,[31,28,15,13,11,12,14,14,9,11,30,34,16,16,16,32],'AbilitiesTable');
 const professionRows = [
@@ -277,7 +281,7 @@ const tasks=[
 const deliveredStatus={
  'T-013':['Gotowe','AI','5 aktywnych chunków 16×16, streaming i budowa etapami'],
  'T-009':['Gotowe','AI','Proceduralne idle, walk, attack, hurt i death'],
- 'T-011':['Gotowe','AI','Purrian Warrior i Shaman są grywalni; Warrior ma kanoniczne Rage/RMB i cztery sloty, Shaman czeka na migrację'],
+ 'T-011':['Gotowe','AI','Purrian Warrior i Shaman są grywalni; obie klasy mają kanoniczny LMB–zasób–RMB i cztery sloty'],
  'T-012':['Gotowe','AI','Atak, stożek, AoE, buff, stun, cooldowny i koszty staminy'],
  'T-014':['Gotowe','AI','Deterministyczna Purriańska Łąka z dekoracjami MultiMesh'],
  'T-015':['Gotowe','AI','Model cute_v1, pościg, atak, stun, śmierć i respawn'],
@@ -293,6 +297,7 @@ const classDataTask=tasks.find(task=>task[0]==='T-004');if(classDataTask){classD
 tasks.push(['T-165','Narzędzia','CubeForge Building Editor categories and presets','Wysoka','Gotowe','AI',null,'','T-002','64×64×96 profile; house, wall, roof, door, window and lamp presets; publication to building_assets.']);
 tasks.push(['T-166','Świat','Runtime modular building assembler','Wysoka','Planowane','Ty + AI',null,'','T-165,T-137','Validated socket matching, footprint, collision, navigation and deterministic settlement placement.']);
 tasks.push(['T-167','UI/UX','Mythbounds Main Menu 0.38','Wysoka','Gotowe','AI',null,'','T-163,T-164','English 3D voxel menu; Continue/New Journey/Co-op/Testing Grounds/Playground/Settings/Quit; persistent audio/display settings; 12/12 checks.']);
+tasks.push(['T-168','Walka','Kanoniczny Shaman Runtime 0.39','Krytyczna','Gotowe','AI',null,'','T-059,T-145,T-164','LMB daje 10 Spirit po trafieniu, RMB wydaje 25–100, 2×6 zdolności, 4 aktywne sloty, totemy i reakcja Wet + Lightning; 59/59 oraz Full 66/66.']);
 tasks.push(['T-021','Dokumentacja','Pełna dokumentacja i instrukcje dla AI','Wysoka','Gotowe','AI',null,'','T-001','README, AGENTS, AI_CONTEXT i dokumenty tematyczne']);
 tasks.push(['T-022','Narzędzia','Lekka aplikacja Windows EXE','Wysoka','Gotowe','AI',null,'','T-002','Neutralinojs + WebView2, pojedynczy plik']);
 tasks.push(['T-023','Narzędzia','Biblioteka części i kreator wyglądu postaci','Wysoka','Gotowe','AI',null,'','T-002','220 slotów, publikowanie z Modelera i składanie zestawu']);
@@ -466,6 +471,8 @@ const releaseInspect = await wb.inspect({kind:'table',range:`Roadmap!A${tasks.le
 console.log(releaseInspect.ndjson);
 const mainMenuInspect = await wb.inspect({kind:'match',sheetId:'Roadmap',searchTerm:'T-167',options:{useRegex:false,maxResults:10},summary:'Main Menu 0.38 tracker row'});
 console.log(mainMenuInspect.ndjson);
+const shamanInspect = await wb.inspect({kind:'match',sheetId:'Roadmap',searchTerm:'T-168',options:{useRegex:false,maxResults:10},summary:'Shaman Runtime 0.39 tracker row'});
+console.log(shamanInspect.ndjson);
 const roadInspect = await wb.inspect({kind:'table',range:'Drogi świata!A1:L8',include:'values,formulas',tableMaxRows:8,tableMaxCols:12});
 console.log(roadInspect.ndjson);
 const regionInspect = await wb.inspect({kind:'table',range:'Krainy!A1:N8',include:'values,formulas',tableMaxRows:8,tableMaxCols:14});

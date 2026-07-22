@@ -29,12 +29,10 @@ const DEFAULT_EQUIPPED := {
 const CLASS_SPECIALIZATIONS := {
 	"warrior": ["warrior_guardian", "warrior_blademaster"],
 	"shaman": ["shaman_spirit_caller", "shaman_storm_weaver"],
-	"vulpin": ["vulpin_trickster", "vulpin_longshot"],
 }
 const DEFAULT_SPECIALIZATIONS := {
 	"warrior": "warrior_blademaster",
 	"shaman": "shaman_spirit_caller",
-	"vulpin": "vulpin_trickster",
 }
 
 var save_path := SAVE_PATH
@@ -44,7 +42,7 @@ var xp := 0
 var gold := 6
 var inventory: Dictionary = {"drewniany_miecz": 1, "kostur_poczatkujacego": 1, "mikstura_leczenia": 2}
 var equipped: Dictionary = DEFAULT_EQUIPPED.duplicate(true)
-var weapon_skills: Dictionary = {"miecze": {"points": 1, "xp": 0.0}, "kostury": {"points": 1, "xp": 0.0}, "luki": {"points": 1, "xp": 0.0}}
+var weapon_skills: Dictionary = {"miecze": {"points": 1, "xp": 0.0}, "kostury": {"points": 1, "xp": 0.0}}
 var profession_skills: Dictionary = {
 	"mining": 1,
 	"herbalism": 1,

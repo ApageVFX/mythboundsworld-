@@ -44,12 +44,8 @@ func _run() -> void:
 	var stats: Dictionary = world.get_stats()
 	_check(bool(stats.custom_tree_mesh), "chunk world uses the authored voxel tree mesh")
 	_check(str(stats.tree_model_ref) == "cubeforge://models/drzewo_bazowe", "world reports the selected tree reference")
-	var tree_instances := 0
-	for candidate in world.find_children("Trees*", "MultiMeshInstance3D", true, false):
-		var instance := candidate as MultiMeshInstance3D
-		if is_instance_valid(instance) and instance.multimesh != null:
-			tree_instances += instance.multimesh.instance_count
-	_check(tree_instances > 0, "tree instances are visible in streamed world detail")
+	var trees := world.find_child("Trees", true, false) as MultiMeshInstance3D
+	_check(is_instance_valid(trees) and trees.multimesh.instance_count > 0, "tree instances are visible in streamed world detail")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 70421
 	var authored_transforms: Array[Transform3D] = world._make_decoration_transforms(rng, Vector2i.ZERO).trees

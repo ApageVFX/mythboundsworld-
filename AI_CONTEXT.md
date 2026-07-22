@@ -6,7 +6,7 @@
 - Pełne zestawy broni, pasywek i 72 zdolności specjalizacji opisuje `docs/CLASS_COMBAT_DESIGN.md`; dane JSON i schema są z nim zsynchronizowane.
 - LMB buduje zasób tylko po trafieniu, ładowany RMB zużywa 25–100, a z sześciu zdolności specjalizacji gracz przypisuje cztery. Fizyczna stamina ruchu jest osobna.
 - Sterowanie ruchu: `Shift` sprint, `Space` skok, `MMB` unik/fikołek, `Ctrl` wspinanie.
-- Warrior/Weapon Master ma kanoniczny runtime: trafiony LMB daje 14 Rage, RMB wydaje 25–100, a cztery sloty to Charge, Whirlwind, Guard Break i Weapon Guard. Shaman pozostaje grywalnym starszym kontrolerem do następnej migracji. Pozostałych klas nie wolno opisywać jako zaimplementowanych przed pionowym wdrożeniem i testami.
+- Warrior/Weapon Master ma kanoniczny runtime: trafiony LMB daje 14 Rage, RMB wydaje 25–100, a cztery sloty to Charge, Whirlwind, Guard Break i Weapon Guard. Shaman 0.39 używa tego samego kontraktu: trafiony LMB daje 10 Spirit, RMB wydaje 25–100, obie specjalizacje mają po 6 grywalnych zdolności i 4 aktywne sloty. Pozostałych klas nie wolno opisywać jako zaimplementowanych przed pionowym wdrożeniem i testami.
 - Modeler publikuje kategorie `building/wall/roof/door/window/floor/furniture/lamp/road` do `data.building_assets`; kanon workflow i ograniczenia runtime są w `docs/BUILDING_EDITOR.md`.
 
 ## Jednozdaniowy opis
@@ -15,7 +15,7 @@ Mythbounds to voxelowe action RPG w Godot 4. CubeForge jest lekkim toolkitem pro
 
 ## Stan repozytorium
 
-- Mythbounds 0.38 uruchamia się w `scenes/main_menu.tscn`. Menu zawiera Continue/New Journey/Co-op/Testing Grounds/Playground/Settings/Quit, zapisuje audio/window/VSync w osobnym ConfigFile i przekazuje tryb do `main.tscn` przez root meta `mythbounds_launch_mode`. Argumenty host/join/test/playground omijają menu. Testy po zmianie: 66/66 Full i 12/12 kontraktu menu. Czytaj `docs/MAIN_MENU_038.md`.
+- Mythbounds 0.39 uruchamia się w `scenes/main_menu.tscn`. Menu 0.38 pozostaje wejściem do Continue/New Journey/Co-op/Testing Grounds/Playground/Settings/Quit, a wydanie 0.39 dodaje kanoniczny runtime Shamana. QA: 66/66 Full, Shaman 59/59, integracja klas 45/45 i test wizualny na Intel UHD 620. Czytaj `docs/MAIN_MENU_038.md` oraz `docs/SHAMAN_RUNTIME_039.md`.
 - Lokalne repo Git.
 - Gałąź `main`.
 - Brak remote i brak publikacji.

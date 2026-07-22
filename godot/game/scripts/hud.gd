@@ -8,7 +8,6 @@ var chunk_world: Node
 var profession_system: Node
 var world_clock: Node
 var health_bar: ProgressBar
-var combo_label: Label
 var stamina_bar: ProgressBar
 var class_resource_bar: ProgressBar
 var class_resource_label: Label
@@ -43,9 +42,6 @@ func _ready() -> void:
 
 
 func bind_player(target: Node) -> void:
-	var combo := target.get_node_or_null("PressureCombo")
-	if combo != null and not combo.combo_changed.is_connected(_on_combo_changed):
-		combo.combo_changed.connect(_on_combo_changed)
 	player = target
 	if player.has_signal("stats_changed"):
 		player.stats_changed.connect(_on_player_stats)
@@ -361,13 +357,6 @@ func _build_ui() -> void:
 	stats.add_child(class_resource_bar)
 	xp_bar = _bar(Color("#65bdf0"), "Experience")
 	stats.add_child(xp_bar)
-	combo_label = Label.new()
-	combo_label.add_theme_font_size_override("font_size", 22)
-	combo_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	combo_label.add_theme_constant_override("shadow_offset_x", 2)
-	combo_label.add_theme_constant_override("shadow_offset_y", 2)
-	combo_label.visible = false
-	stats.add_child(combo_label)
 	skill_label = Label.new()
 	stats.add_child(skill_label)
 	profession_label = Label.new()
@@ -453,11 +442,11 @@ func _build_ui() -> void:
 	dialogue_panel.add_child(dialogue_label)
 	var controls_panel := PanelContainer.new()
 	controls_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	controls_panel.position = Vector2(-750, -58)
-	controls_panel.size = Vector2(730, 40)
+	controls_panel.position = Vector2(-850, -58)
+	controls_panel.size = Vector2(830, 40)
 	root.add_child(controls_panel)
 	var controls := Label.new()
-	controls.text = "WASD · Shift run · Space jump · Ctrl climb · MMB roll · LMB attack · 1/2/3 · E · I/P/B · F5/F9"
+	controls.text = "WASD · Shift run · Space jump · Ctrl climb · MMB roll · LMB attack · RMB power · 1–4 · E · I/P/B · F5/F9"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	controls.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls_panel.add_child(controls)
@@ -485,16 +474,3 @@ func _bar(color: Color, tooltip: String) -> ProgressBar:
 	fill.corner_radius_bottom_right = 4
 	bar.add_theme_stylebox_override("fill", fill)
 	return bar
-
-
-func _on_combo_changed(points: int) -> void:
-	if not is_instance_valid(combo_label):
-		return
-	combo_label.visible = points >= 2
-	combo_label.text = "Combo x%d" % points
-	var color := Color("#f2f2f2")
-	if points >= 50:
-		color = Color("#ff5a52")
-	elif points >= 20:
-		color = Color("#ff9d3b")
-	combo_label.add_theme_color_override("font_color", color)

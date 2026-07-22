@@ -236,33 +236,6 @@ Profesja rośnie przy poprawnym zbieraniu lub wytwarzaniu. Receptury mają `prof
 - zdobyte z zadania;
 - wylosowane z potwora lub bossa.
 
-### Znajomość biomu
-
-Aby profesje nie kończyły progresji po jednorazowym wbiciu limitu,
-obok globalnego poziomu istnieje **Znajomość biomu**:
-
-- globalny poziom profesji (1–300) nigdy nie spada i pozostaje wspólny
-  dla całej gry — filar trwałego postępu obowiązuje;
-- każda para profesja × TYP biomu ma osobną Znajomość 0–50
-  (np. Herbalism: Las 50, Mroczny Las 12, Lawa 0); druga kraina tego
-  samego typu korzysta z tej samej Znajomości;
-- zasoby wspólne (podstawowy kamień, drewno opałowe, zwykłe zioła)
-  działają wyłącznie na poziomie globalnym — wejście do nowego biomu
-  niczego nie odbiera;
-- zasoby unikalne biomu mają progi Znajomości: tier podstawowy od 0
-  (dłuższe zbieranie, mniejszy uzysk), kolejne tiery od 10/25/40;
-- Znajomość rośnie tylko przy poprawnym zbieraniu lub przetwarzaniu
-  zasobów danego typu biomu; wyższe tiery dają więcej punktów;
-- tempo nauki Znajomości skaluje się z globalnym poziomem profesji
-  (orientacyjnie do +50% przy 300), więc mistrz poznaje nowy teren
-  szybciej niż nowicjusz;
-- Znajomość odblokowuje: wyższe tiery zasobów biomu, większy uzysk,
-  szansę na rzadki dodatkowy materiał, krótszy czas zbierania oraz
-  opcjonalnie 1–2 receptury biomowe u lokalnego recipe merchanta;
-- Znajomość zapisuje się per postać i nie resetuje się nigdy;
-  pełny reset profesji per kraina (wzorzec Cube World 2019) pozostaje
-  zakazany.
-
 ## Statystyki
 
 Każda dozwolona statystyka działa na każdą klasę, ale profil klasy określa jej ofensywną wagę.
@@ -364,44 +337,6 @@ Waystone jest dzikim POI i nie staje się przez to węzłem sieci dróg.
 - Wulkaniczny wariant może prowadzić przez kuźnię i tunele lawowe.
 - Generator składa przygotowane moduły z gwarancją ścieżki wejście → cele → boss → wyjście; proceduralność nie może tworzyć nierozwiązywalnego labiryntu.
 - Region ma jeden dungeon główny i konfigurowalną szansę na drugi opcjonalny.
-
-## Zagadki świata i skarbce
-
-Kraina ma oprócz walki także odkrycia w stylu klasycznych RPG:
-
-- **kryształy aktywacyjne**: 2–4 kryształy ukryte w terenie krainy;
-  aktywowanie wszystkich otwiera skarbiec (vault) z gwarantowaną skrzynią;
-- **zagadki przyniesienia**: znaleziony przedmiot (relikt, klucz, totem)
-  pasuje do mechanizmu w innym miejscu krainy — posąg, brama, ołtarz;
-- **sekrety środowiskowe**: przejście za wodospadem, pęknięta ściana pod
-  ładunek wybuchowy, platforma dostępna tylko wspinaczką lub lotnią;
-- **skrzynia na końcu każdego dungeonu**: obok osobistego lootu bossa
-  dungeon zawsze kończy się fizyczną skrzynią do otwarcia (w co-opie
-  po kolei, personal claim);
-- zagadki są opcjonalne: nagradzają eksplorację, nigdy nie blokują
-  ukończenia krainy; generator gwarantuje rozwiązywalność (kryształy
-  osiągalne bez przedmiotów z innych krain).
-
-## Rodzina klas Vulpin (motyw lisa, walka dystansowa)
-
-Pełny kanoniczny projekt: `CLASS_COMBAT_DESIGN.md`, sekcja 9b.
-
-Kierunek zaakceptowany; wdrożenie po ustabilizowaniu pary Warrior/Shaman.
-
-- **Fantazja**: zwinny lisi wędrowiec — chytrość, finта i dystans zamiast
-  pancerza; sylwetka z lisimi uszami i ogonem, paleta rudo-kremowa.
-- **Zasób**: Cunning (Przebiegłość) — buduje się trafieniami z dystansu
-  i unikami, wydawany na triki.
-- **Broń**: łuk lub miotane ostrza; LMB = strzał budujący zasób po
-  trafieniu (kanon LMB–zasób–RMB), ładowany RMB = precyzyjny strzał.
-- **Sloty startowe (4)**: Fox Step (dash z krótką niewidzialnością śladu),
-  Trick Shot (rykoszet do drugiego celu), Snare Wire (pułapka spowalniająca),
-  Den Decoy (wabik-lisek przejmujący aggro na kilka sekund).
-- **Specjalizacje**: Trickster (pułapki, wabiki, kontrola) i Longshot
-  (daleki zasięg, obrażenia krytyczne, egzekucje słabych celów).
-- **Statystyki**: Agility jako główna ofensywna, Spirit wtórna.
-- Patrol NPC klasy Vulpin strzela z dystansu i utrzymuje odstęp
-  (rola Skirmisher/Artillery w istniejącym kontrolerze taktycznym).
 
 ## HUD i mapa
 

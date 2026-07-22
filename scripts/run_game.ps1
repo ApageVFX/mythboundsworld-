@@ -1,6 +1,6 @@
 param([switch]$Editor)
 
-$godot = 'C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64.exe'
+$godot = 'C:\Users\Lenovo\Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64.exe'
 $project = Join-Path $PSScriptRoot '..\godot\game'
 
 if (-not (Test-Path -LiteralPath $godot)) {

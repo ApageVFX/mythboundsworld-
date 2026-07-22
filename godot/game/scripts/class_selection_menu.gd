@@ -3,7 +3,7 @@ extends CanvasLayer
 signal selection_requested(class_id: String, specialization_id: String)
 signal closed
 
-const CLASS_ORDER: PackedStringArray = ["warrior", "shaman", "vulpin"]
+const CLASS_ORDER: PackedStringArray = ["warrior", "shaman"]
 const CLASSES := {
 	"warrior": {
 		"name": "Warrior",
@@ -12,15 +12,6 @@ const CLASSES := {
 		"specializations": [
 			{"id": "warrior_blademaster", "name": "Weapon Master", "description": "Weapon styles, guard breaks and adaptable close combat."},
 			{"id": "warrior_guardian", "name": "Berserker", "description": "Aggression, Rage and health costs that can never kill the user."},
-		],
-	},
-	"vulpin": {
-		"name": "Vulpin",
-		"resource": "Cunning",
-		"description": "A cunning fox skirmisher. Ranged shots build Cunning only from 6 m or farther.",
-		"specializations": [
-			{"id": "vulpin_trickster", "name": "Trickster", "description": "Traps, decoys and control (prototype)."},
-			{"id": "vulpin_longshot", "name": "Longshot", "description": "Long range and executions (prototype)."},
 		],
 	},
 	"shaman": {

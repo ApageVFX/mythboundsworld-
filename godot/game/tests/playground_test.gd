@@ -24,7 +24,7 @@ func _run() -> void:
 	game.add_child(panel)
 	panel.bind(game, false)
 	await process_frame
-	_check(panel.get_action_ids().size() == 21, "playground exposes twenty-one focused test actions")
+	_check(panel.get_action_ids().size() == 20, "playground exposes twenty focused test actions")
 	_check(panel.get_action_ids().has("capture_screenshot"), "playground includes screenshot evidence action")
 
 	var fog_before: bool = game.world_environment.environment.fog_enabled

@@ -18,10 +18,10 @@ func _run() -> void:
 		str(game.chunk_world.get_active_chunk_coords()),
 		str(game.world_poi_system.get_covered_chunk_coords()),
 	])
-	# Visual Pass 0.40 rozszerza horyzont do 145 chunkow terenu (promien 8);
-	# detale to nadal 13 chunkow. Zmierzone idle to ~1293 wezly - budzet 1450
-	# nadal chroni UHD 620 przed przypadkowym zaladowaniem wioski lub wyciekiem.
-	if not loaded and nodes <= 1450:
+	# Horizon Streaming 0.31 keeps 61 terrain chunks but only 13 detailed chunks.
+	# The budget still protects the UHD 620 target from an accidental village
+	# load or an unbounded node leak while allowing the visible 80 m horizon.
+	if not loaded and nodes <= 1000:
 		print("MYTHBOUNDS_VILLAGE_IDLE_OK")
 		quit(0)
 	else:

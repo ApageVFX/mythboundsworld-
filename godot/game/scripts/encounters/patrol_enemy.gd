@@ -1,8 +1,6 @@
 class_name MythboundsPatrolEnemy
 extends CharacterBody3D
 
-const ThreatMarkerScript = preload("res://scripts/combat/threat_marker.gd")
-
 const PatrolVisual := preload("res://scripts/encounters/patrol_enemy_visual.gd")
 
 signal defeated(position: Vector3, loot_table: String, xp_reward: int)
@@ -12,7 +10,6 @@ signal retreated(member_id: String)
 const ENEMY_ID := "wandering_class_patrol"
 
 var stable_id := "patrol_member"
-var enemy_level := 1
 var class_id := "warrior"
 var patrol_role := "leader"
 var tactical_role := "vanguard"
@@ -58,7 +55,6 @@ func configure(data: Dictionary) -> void:
 		ability_loadout = _default_ability_loadout(class_id)
 	_ability_timer = 0.65 + float(member_index) * 0.35
 	_apply_role_stats()
-	ThreatMarkerScript.attach(self, 2.5)
 
 
 func _ready() -> void:
@@ -147,7 +143,7 @@ func get_enemy_id() -> String:
 
 
 func get_enemy_level() -> int:
-	return enemy_level
+	return maxi(1, int(get_node_or_null("/root/GameState").get("level"))) if is_instance_valid(get_node_or_null("/root/GameState")) else 1
 
 
 func get_default_drops() -> Array[Dictionary]:
@@ -155,7 +151,6 @@ func get_default_drops() -> Array[Dictionary]:
 
 
 func refresh_scaled_stats(player_level: int) -> void:
-	enemy_level = maxi(1, player_level)
 	var ratio := clampf(health / maxf(1.0, max_health), 0.0, 1.0)
 	_apply_role_stats()
 	var level_step := maxi(0, player_level - 1)

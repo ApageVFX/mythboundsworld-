@@ -1,7 +1,5 @@
 extends CharacterBody3D
 
-const ThreatMarkerScript = preload("res://scripts/combat/threat_marker.gd")
-
 const SlimeVisual = preload("res://scripts/visuals/forest_slime_visual.gd")
 const CombatBalance = preload("res://scripts/combat_balance.gd")
 
@@ -32,7 +30,6 @@ func _ready() -> void:
 	_build_collision()
 	_build_visual()
 	_apply_database_stats()
-	ThreatMarkerScript.attach(self, 1.35)
 
 func _physics_process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
