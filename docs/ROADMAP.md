@@ -61,7 +61,6 @@ Status: **Gotowe dla pierwszego pionowego wycinka**
 - skok, sprint, fikołek i wejście na pojedynczy stopień — gotowe w 0.30;
 - prosty HUD — gotowe.
 - angielskie menu główne z Continue/New Journey/Co-op/Settings oraz wejściami testowymi — gotowe w 0.38.
-- kanoniczna walka Shamana: trafiony LMB buduje Spirit, ładowany RMB wydaje 25–100, 4 z 6 zdolności specjalizacji i osobna stamina ruchu — gotowe w 0.39.
 
 Definicja ukończenia: gracz może poruszać się po arenie, atakować cel testowy i nie przenika przez podłoże.
 

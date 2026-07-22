@@ -26,7 +26,6 @@ TEAL = "2B7C7C"
 PALE = "F4F6F9"
 PALE_BLUE = "EAF2F8"
 PALE_GOLD = "FAF5E6"
-PALE_GREEN = "EDF6EF"
 WHITE = "FFFFFF"
 RED = "A33E35"
 GREEN = "3B7D55"
@@ -766,46 +765,43 @@ def build():
         ("One-Handed + Totem Focus", "Broń i totemiczny focus; szybsze rzucanie oraz kontrola."),
         ("Wolf Claws", "Walka szponami, szybkie combo i mobilny styl wręcz."),
     ], [2.0, 4.35])
-    p(doc, "Shaman używa Spirit do czarów, natomiast sprint i unik nadal korzystają z fizycznej staminy. Trafiony LMB daje 10 Spirit, a ładowany Totemic Burst na RMB wydaje 25–100. Spirit Shaman nie jest czystym tankiem ani biernym healerem — ma narzędzia do samodzielnej walki i agresywnych totemów.")
-    add_image(doc, SHOTS / "0.39" / "mythbounds_shaman_hud_039.png",
-              "Shaman Runtime 0.39 — osobny Spirit, cztery aktywne sloty oraz lekki świat voxelowy na rendererze Compatibility.")
+    p(doc, "Shaman używa Spirit do czarów, natomiast sprint i unik nadal korzystają z fizycznej staminy. Spirit Shaman nie jest czystym tankiem ani biernym healerem — ma narzędzia do samodzielnej walki i agresywnych totemów.")
     doc.add_heading("Reguły totemów", level=2)
     bullets(doc, [
-        "Pierwsze odblokowanie pozwala utrzymać 1 aktywny totem, w tym 1 danego typu.",
-        "Rozwinięcia zwiększają budżet do 2, a głębokie talenty docelowo do 3–4 aktywnych totemów.",
-        "Więcej identycznych totemów wymaga osobnego talentu; eksperymentalny build rojowy może powstać dopiero po benchmarkach hosta i Intel UHD 620.",
+        "Bazowo aktywne są maksymalnie 2 totemy, w tym 1 danego typu.",
+        "Totemic Multiplicity zwiększa limit rangami: 3/4/5 wszystkich oraz 2/3/4 tego samego typu.",
+        "Capstone Totem Swarm pozwala dojść do 10 totemów i usuwa limit typu.",
         "Każdy kolejny totem po bazowym czasie działa krócej, do minimum około 40% pierwotnej długości.",
         "Obrażenia totemów sumują się normalnie. Leczenie/regen tego samego typu działa tylko z najsilniejszego źródła.",
         "Tarcze sumują się w proporcji 100% + 50% + 25%, a kolejne odświeżają; łączny limit to około 2× bazowej tarczy.",
         "Host tworzy, aktualizuje i usuwa totemy, aby wszyscy gracze widzieli ten sam stan.",
     ])
-    doc.add_heading("Stałe akcje i loadout", level=2)
-    table(doc, ["Wejście", "Rola"], [
-        ("LMB — Spirit Strike", "Podstawowy atak broni; tylko potwierdzone trafienie generuje 10 Spirit."),
-        ("RMB — Totemic Burst", "Ładowana fala ducha zużywająca 25–100 Spirit."),
-        ("Sloty 1–4", "Specjalizacja zna sześć zdolności, z których gracz przypisuje cztery."),
-        ("Stamina ruchu", "Sprint, skok, unik i wspinanie pozostają niezależne od Spirit."),
-    ], [1.85, 4.5])
+    doc.add_heading("Wspólne zdolności", level=2)
+    table(doc, ["Zdolność", "Rola"], [
+        ("Spirit Bolt", "Podstawowy pocisk ducha."),
+        ("Spirit Walk", "Krótka mobilność i przejście przez zagrożenie."),
+        ("Purifying Wave", "Usuwa wybrane osłabienia i zadaje lekkie obrażenia wrogom."),
+        ("Totemic Recall", "Przywołuje istniejące totemy do nowej pozycji lub odzyskuje część Spirit."),
+    ], [1.75, 4.6])
     doc.add_heading("Spirit Shaman", level=2)
     table(doc, ["Zdolność", "Koncept"], [
-        ("Spirit Bolt", "Pocisk ducha kosztujący 20 Spirit; trafienie zwraca 10."),
-        ("Renewal Totem", "Po 3 s wykonuje duży pierwszy heal, potem słabsze pulsy. Duży heal może podnieść Downed."),
-        ("Ancestral Wave", "Stożek raniący wrogów i lekko leczący sojuszników."),
-        ("Wolf Claws", "Czasowo przyspiesza i wzmacnia Spirit Strike."),
-        ("Spirit Link", "Łączy z jednym sojusznikiem i przekazuje mu część leczenia, bez dzielenia obrażeń."),
-        ("Ancestor Stampede", "Ultimate: trzy widmowe fale biegną w linii i ranią cele."),
+        ("Healing Stream Totem", "Pierwsza duża fala po 3 s, około 3× zwykłego pulsu. Totem trwa po powaleniu właściciela i duża fala może podnieść Downed."),
+        ("Stone Ward Totem", "Okresowo przyznaje kumulującą się według reguł tarczę."),
+        ("Spirit Fang Totem", "Ofensywny totem atakujący pobliski cel."),
+        ("Chain Spirit", "Rzucony na sojusznika leczy łańcuchowo; na wroga zadaje obrażenia i kolejnym skokiem leczy."),
+        ("Ancestral Echo", "Powtarza część ostatniego dużego leczenia lub ofensywnego impulsu."),
+        ("Spirit Link", "Łączy grupę, rozkładając część obrażeń i wzmacniając aktywną grę."),
     ], [1.75, 4.6], 8.5)
     doc.add_heading("Elementalist", level=2)
     table(doc, ["Zdolność", "Koncept"], [
-        ("Fire Totem", "Okresowo strzela do najbliższego celu i nakłada lekki Burning."),
-        ("Chain Lightning", "Błyskawica przeskakuje przez maksymalnie cztery cele; Wet zwiększa obrażenia ×1,25."),
-        ("Tidal Wave", "Szeroka fala w linii, obrażenia, odepchnięcie lekkich celów i Wet."),
-        ("Stone Spikes", "Linia kolców po czytelnym telegraphie, obrażenia i stagger."),
-        ("Storm Step", "Krótki doskok o 4 metry zostawiający jedno wyładowanie."),
-        ("Elemental Convergence", "Ultimate: kolejne impulsy ognia, wody i błyskawicy uruchamiają reakcje."),
+        ("Ember Spear", "Ognisty pocisk nakładający Burning."),
+        ("Tidal Burst", "Fala wody, obrażenia i Wet."),
+        ("Chain Lightning", "Błyskawica przeskakująca między celami; silniejsza na Wet."),
+        ("Earth Spike", "Krótki wybuch ziemi, stagger i kontrola przestrzeni."),
+        ("Storm Totem", "Okresowe błyskawice i presja obszarowa."),
+        ("Elemental Convergence", "Finał łączący aktywne żywioły i reakcje bez wymogu jednej sztywnej kolejności."),
     ], [1.75, 4.6])
     callout(doc, "Wskrzeszenie", "Talent Ancestral Recall pozwala Shamanowi wskrzesić Dead po 8-sekundowej, przerywalnej inkantacji z wysokim kosztem i długim cooldownem. Zwykłe większe leczenie może podnieść Downed bez tego talentu.", PALE_BLUE, BLUE)
-    callout(doc, "Stan runtime 0.39", "Obie specjalizacje, 12 zdolności, cztery aktywne sloty, ładowany RMB, totemy i reakcja Wet + Lightning działają w pionowym wycinku. Pełna regresja przechodzi 66/66, a kontroler Shamana 59/59.", PALE_GREEN, GREEN)
 
     section_title(doc, "13", "Acolyte — Priest i Cult Priest", "Światło buduje ratunek i barierę; kult zamienia zdrowie, klątwy i macki w ryzykowną ofensywę.")
     doc.add_heading("Broń i zasoby", level=2)
@@ -875,7 +871,7 @@ def build():
         ("4 sloty", "Gracz wybiera 4 z 6 zdolności specjalizacji; LMB i RMB nie zajmują slotu."),
         ("Ruch", "Shift: sprint, Space: skok, MMB: unik/fikołek, Ctrl: wspinanie; osobna fizyczna stamina."),
     ], [1.35, 5.0])
-    callout(doc, "Stan implementacji", "Warrior/Weapon Master oraz obie specjalizacje Shamana mają kanoniczny runtime LMB–zasób–RMB i cztery aktywne sloty. Wszystkie 12 specjalizacji jest zdefiniowanych w danych i GDD, lecz pozostałych nie wolno przedstawiać jako grywalnych przed wdrożeniem, VFX, AI i testami co-op.", PALE_GOLD, GOLD)
+    callout(doc, "Stan implementacji", "Warrior/Weapon Master ma kanoniczny runtime LMB–Rage–RMB i cztery aktywne sloty. Shaman zachowuje starszy kontroler prototypowy. Wszystkie 12 specjalizacji jest zdefiniowanych w danych i GDD, lecz pozostałych nie wolno przedstawiać jako grywalnych przed wdrożeniem, VFX, AI i testami co-op.", PALE_GOLD, GOLD)
 
     canonical_families = [
         ("12", "Warrior", "Rage", "Dual wield, 1H + shield albo broń dwuręczna.", [
@@ -909,10 +905,7 @@ def build():
         if family == "Warrior":
             p(doc, "Berserker może płacić zdrowiem, ale żadna własna zdolność nie obniża HP poniżej 1. Trafienia odnawiają około 1% maksymalnego HP z limitem częstotliwości.")
         elif family == "Shaman":
-            p(doc, "W runtime 0.39 trafiony LMB daje 10 Spirit, ładowany Totemic Burst na RMB wydaje 25–100, a każda specjalizacja zna sześć zdolności i wystawia cztery. Totemy używają twardego limitu instancji. Renewal Totem ma duży pierwszy puls po 3 sekundach, który może podnieść Downed. Wet zwiększa obrażenia Lightning ×1,25. Resurrection Dead wymaga talentu Ancestral Recall.")
-            add_image(doc, SHOTS / "0.39" / "mythbounds_shaman_hud_039.png",
-                      "Shaman Runtime 0.39 — osobny Spirit, cztery aktywne sloty i lekki HUD pionowego wycinka.")
-            callout(doc, "Stan runtime 0.39", "Obie specjalizacje i 12 zdolności działają. Kontroler Shamana przechodzi 59/59, integracja klas 45/45, a pełna regresja 66/66.", PALE_GREEN, GREEN)
+            p(doc, "Totemy używają ładunków i twardego limitu instancji. Renewal Totem ma duży pierwszy puls po 3 sekundach, który może podnieść Downed. Resurrection Dead wymaga talentu Ancestral Recall.")
         elif family == "Priest":
             p(doc, "Fountain of Dawn magazynuje przez 7 sekund leczenie skierowane w fontannę, po czym leczy obszarowo i zamienia nadleczenie w zanikającą tarczę. Macki Cult Priesta skalują się przez wzmacnianie istniejących instancji po osiągnięciu limitu renderu.")
         elif family == "Mage":
@@ -1119,7 +1112,7 @@ def build():
         ("Postać i ruch", "WDROŻONE", "Ruch, sprint, skok, automatyczny krok, unik i kamera trzecioosobowa."),
         ("Main Menu", "WDROŻONE", "0.38: Continue/New Journey/Co-op/Testing Grounds/Playground/Settings/Quit oraz trwałe ustawienia audio i obrazu."),
         ("Warrior / Weapon Master", "WDROŻONE", "Trafiony LMB buduje Rage, RMB wydaje 25–100, cztery aktywne sloty i osobna stamina ruchu; pełne drzewko pozostaje do wdrożenia."),
-        ("Shaman", "WDROŻONE", "0.39: trafiony LMB buduje Spirit, RMB wydaje 25–100, obie specjalizacje mają po 6 grywalnych zdolności, 4 aktywne sloty, ograniczone totemy i reakcje żywiołów."),
+        ("Shaman", "PROTOTYP", "Starszy kontroler Spirit, HUD i podstawowe VFX; migracja do wspólnego kontraktu jest następnym etapem klas."),
         ("Acolyte", "ZATWIERDZONE", "Pełny koncept Priest/Cult Priest w tym Fountain of Dawn i macki."),
         ("Wioska i usługi", "PROTOTYP", "First Hearth, merchant, recipe merchant, blacksmith i NPC questowi."),
         ("Quest chain", "PROTOTYP", "Łańcuch First Hearth i narzędzie do łączenia questów/NPC."),

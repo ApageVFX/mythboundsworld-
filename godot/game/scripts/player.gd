@@ -1,9 +1,10 @@
 extends CharacterBody3D
 
+const PressureComboScript = preload("res://scripts/combat/pressure_combo.gd")
 const PurrianBuilder = preload("res://scripts/purrian_avatar_builder.gd")
 const WarriorAbilities = preload("res://scripts/warrior_abilities.gd")
 const ShamanAbilities = preload("res://scripts/shaman_abilities.gd")
-const ProjectileVFX = preload("res://scripts/visuals/projectile_vfx.gd")
+const VulpinAbilities = preload("res://scripts/vulpin_abilities.gd")
 
 const JUMP_VELOCITY := 5.4
 const JUMP_BUFFER_SECONDS := 0.14
@@ -27,6 +28,7 @@ signal abilities_changed(snapshot: Dictionary)
 signal died
 
 var move_speed := 5.6
+var pressure_combo: Node
 var max_health := 120.0
 var health := 120.0
 var max_stamina := 100.0
@@ -60,6 +62,9 @@ var _gravity := 9.8
 
 func _ready() -> void:
 	add_to_group("player")
+	pressure_combo = PressureComboScript.new()
+	pressure_combo.name = "PressureCombo"
+	add_child(pressure_combo)
 	collision_layer = 2
 	collision_mask = 1 | 4
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
@@ -130,6 +135,8 @@ func _physics_process(delta: float) -> void:
 		invulnerable_time = 0.38
 		_sprinting = false
 		_animate_dodge_roll()
+		if is_instance_valid(pressure_combo):
+			pressure_combo.register_sustain()
 		GameState.message_requested.emit("Dodge roll")
 	if _climbing:
 		stamina = maxf(0.0, stamina - CLIMB_STAMINA_PER_SECOND * delta)
@@ -275,6 +282,9 @@ func attack() -> void:
 	if weapon_skill == "kostury":
 		_shaman_basic_attack()
 		return
+	if weapon_skill == "luki":
+		_vulpin_basic_attack()
+		return
 	attack_cooldown = 0.48
 	var hit := false
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -289,7 +299,7 @@ func attack() -> void:
 		var multiplier := 1.0
 		if is_instance_valid(ability_controller) and ability_controller.has_method("get_outgoing_damage_multiplier"):
 			multiplier = float(ability_controller.call("get_outgoing_damage_multiplier"))
-		enemy.take_damage((damage + GameState.level * 1.5) * _weapon_skill_damage_multiplier() * multiplier, global_position)
+		deal_damage_to(enemy, (damage + GameState.level * 1.5) * _weapon_skill_damage_multiplier() * multiplier, global_position)
 		hit = true
 	if hit:
 		GameState.record_weapon_use(weapon_skill, 1)
@@ -338,8 +348,16 @@ func _setup_abilities() -> void:
 			remove_child(ability_controller)
 		ability_controller.queue_free()
 		ability_controller = null
-	ability_controller = ShamanAbilities.new() if GameState.player_class == "shaman" else WarriorAbilities.new()
-	ability_controller.name = "ShamanAbilities" if GameState.player_class == "shaman" else "WarriorAbilities"
+	match GameState.player_class:
+		"shaman":
+			ability_controller = ShamanAbilities.new()
+			ability_controller.name = "ShamanAbilities"
+		"vulpin":
+			ability_controller = VulpinAbilities.new()
+			ability_controller.name = "VulpinAbilities"
+		_:
+			ability_controller = WarriorAbilities.new()
+			ability_controller.name = "WarriorAbilities"
 	add_child(ability_controller)
 	ability_controller.set_specialization(GameState.specialization)
 	if ability_controller.has_method("set_resource_regen_bonus"):
@@ -348,8 +366,6 @@ func _setup_abilities() -> void:
 	ability_controller.cooldowns_changed.connect(func(_cooldowns: Dictionary): _emit_ability_state())
 	if ability_controller.has_signal("buff_changed"):
 		ability_controller.buff_changed.connect(func(_id: String, _remaining: float, _active: bool): _emit_ability_state())
-	if ability_controller.has_signal("totem_pulsed"):
-		ability_controller.totem_pulsed.connect(_on_shaman_totem_pulsed)
 	ability_controller.ability_failed.connect(_on_ability_failed)
 	_update_class_visual()
 	call_deferred("_emit_ability_state")
@@ -416,38 +432,26 @@ func _use_class_power_action() -> void:
 	var held := _class_power_charge_time
 	_class_power_charging = false
 	_class_power_charge_time = 0.0
-	if not is_instance_valid(ability_controller):
+	if GameState.player_class != "warrior" or not is_instance_valid(ability_controller) or not ability_controller.has_method("try_use_finisher"):
 		return
 	var game_root := get_parent()
 	if game_root != null and game_root.has_method("is_remote_client_world_locked") and bool(game_root.call("is_remote_client_world_locked")):
 		GameState.message_requested.emit("Co-op Alpha: shared combat is not enabled yet.")
 		return
 	var charge_ratio := clampf(held / CLASS_POWER_MAX_CHARGE_SECONDS, 0.0, 1.0)
+	var requested_spend := lerpf(WarriorAbilities.FINISHER_MIN_COST, WarriorAbilities.FINISHER_MAX_COST, charge_ratio)
 	var facing := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
-	var context := {
+	var result: Dictionary = ability_controller.call("try_use_finisher", {
 		"source": self,
 		"damage": damage * _weapon_skill_damage_multiplier(),
 		"facing": facing,
-	}
-	var result: Dictionary
-	if GameState.player_class == "warrior" and ability_controller.has_method("try_use_finisher"):
-		var requested_spend := lerpf(WarriorAbilities.FINISHER_MIN_COST, WarriorAbilities.FINISHER_MAX_COST, charge_ratio)
-		result = ability_controller.call("try_use_finisher", context, requested_spend)
-	elif GameState.player_class == "shaman" and ability_controller.has_method("try_use_burst"):
-		var requested_spend := lerpf(ShamanAbilities.BURST_MIN_COST, ShamanAbilities.BURST_MAX_COST, charge_ratio)
-		result = ability_controller.call("try_use_burst", context, requested_spend)
-	else:
-		return
+	}, requested_spend)
 	if not bool(result.get("success", false)):
 		return
 	var weapon_skill := _current_weapon_skill()
 	if int(result.get("targets_hit", 0)) > 0 and not weapon_skill.is_empty():
 		GameState.record_weapon_use(weapon_skill, int(result.targets_hit))
-	if GameState.player_class == "shaman":
-		GameState.message_requested.emit("Totemic Burst: %.0f Spirit, %d hits" % [float(result.get("resource_cost", 0.0)), int(result.get("targets_hit", 0))])
-		_spawn_ancestral_wave(float(result.get("charge_ratio", 0.0)))
-	else:
-		GameState.message_requested.emit("Weapon Finisher: %.0f Rage, %d hits" % [float(result.get("resource_cost", 0.0)), int(result.get("targets_hit", 0))])
+	GameState.message_requested.emit("Weapon Finisher: %.0f Rage, %d hits" % [float(result.get("resource_cost", 0.0)), int(result.get("targets_hit", 0))])
 	_animate_current_weapon()
 	_emit_ability_state()
 
@@ -467,16 +471,13 @@ func _emit_ability_state() -> void:
 	abilities_changed.emit(get_ability_snapshot())
 
 func _shaman_basic_attack() -> void:
-	attack_cooldown = float(ability_controller.call("get_basic_attack_interval")) if is_instance_valid(ability_controller) and ability_controller.has_method("get_basic_attack_interval") else 0.62
+	attack_cooldown = 0.62
 	var target := _nearest_enemy_in_front(8.5)
 	if is_instance_valid(target):
-		var multiplier := float(ability_controller.call("get_outgoing_damage_multiplier")) if is_instance_valid(ability_controller) and ability_controller.has_method("get_outgoing_damage_multiplier") else 1.0
-		target.take_damage((damage * 1.1 + GameState.level * 1.2) * _weapon_skill_damage_multiplier() * multiplier, global_position)
+		deal_damage_to(target, (damage * 1.1 + GameState.level * 1.2) * _weapon_skill_damage_multiplier(), global_position)
 		GameState.record_weapon_use(_current_weapon_skill(), 1)
-		if is_instance_valid(ability_controller) and ability_controller.has_method("record_basic_hit"):
-			ability_controller.call("record_basic_hit", 1)
-		GameState.message_requested.emit("Spirit Strike hits: +10 Spirit")
-		_spawn_spirit_bolt(target.global_position + Vector3.UP * 0.65, "spirit", 0.14)
+		GameState.message_requested.emit("Spirit Spark hits. Staff skill increased.")
+		_spawn_spirit_bolt(target.global_position + Vector3.UP * 0.65)
 	_animate_current_weapon()
 
 func _nearest_enemy_in_front(max_range: float) -> Node3D:
@@ -503,110 +504,28 @@ func _handle_shaman_ability_result(ability_id: String, result: Dictionary) -> vo
 			GameState.message_requested.emit("Spirit Bolt: %d hit" % int(result.get("targets_hit", 0)))
 			if points.size() > 0:
 				var first_point: Vector3 = points[0]
-				_spawn_spirit_bolt(first_point + Vector3.UP * 0.65, "spirit", 0.18)
+				_spawn_spirit_bolt(first_point)
 		ShamanAbilities.RENEWAL_TOTEM:
-			GameState.message_requested.emit("Renewal Totem placed: large heal in 3 seconds")
+			GameState.message_requested.emit("Renewal Totem: %d healed" % int(result.get("targets_healed", 0)))
 			_spawn_totem_pulse()
-		ShamanAbilities.ANCESTRAL_WAVE:
-			GameState.message_requested.emit("Ancestral Wave: %d hit, %d healed" % [int(result.get("targets_hit", 0)), int(result.get("targets_healed", 0))])
-			_spawn_ancestral_wave(0.5)
-		ShamanAbilities.WOLF_CLAWS:
-			GameState.message_requested.emit("Wolf Claws active")
-			_spawn_echo_pulse([global_position])
-		ShamanAbilities.SPIRIT_LINK:
-			GameState.message_requested.emit("Spirit Link: %s" % str(result.get("linked_target", "ally")))
-			ProjectileVFX.spawn_ring(_effect_parent(), global_position + Vector3.UP * 0.2, "healing", {"scale": 2.4, "duration": 0.28})
-		ShamanAbilities.ANCESTOR_STAMPEDE:
-			GameState.message_requested.emit("Ancestor Stampede")
-			_spawn_ancestral_wave(1.0)
-		ShamanAbilities.FIRE_TOTEM:
-			GameState.message_requested.emit("Fire Totem placed")
-			_spawn_fire_totem_effect()
-		ShamanAbilities.CHAIN_LIGHTNING:
+		ShamanAbilities.ECHO_ANCESTORS:
+			GameState.message_requested.emit("Ancestral Echo: %d healed" % int(result.get("targets_healed", 0)))
+			_spawn_echo_pulse(points)
+		ShamanAbilities.STORM_CHAIN:
 			GameState.message_requested.emit("Chain Lightning: %d targets" % int(result.get("targets_hit", 0)))
-			_spawn_chain_effect(points, "lightning")
-		ShamanAbilities.TIDAL_WAVE:
-			GameState.message_requested.emit("Tidal Wave: %d Wet" % int(result.get("wet_targets", 0)))
-			_spawn_ancestral_wave(0.55, Color("#52bfe8"))
-			_spawn_tidal_splashes(points)
-		ShamanAbilities.STONE_SPIKES:
-			GameState.message_requested.emit("Stone Spikes: %d staggered" % int(result.get("staggered_targets", 0)))
-			_spawn_stone_spikes(points)
-		ShamanAbilities.STORM_STEP:
-			GameState.message_requested.emit("Storm Step")
-			var facing := Vector3(sin(rotation.y), 0.0, cos(rotation.y)).normalized()
-			move_and_collide(facing * float(result.get("travel_distance", 0.0)))
-			_spawn_chain_effect(points, "lightning")
-		ShamanAbilities.ELEMENTAL_CONVERGENCE:
-			GameState.message_requested.emit("Elemental Convergence: %d targets" % int(result.get("targets_hit", 0)))
-			_spawn_elemental_convergence(points)
+			_spawn_chain_effect(points)
 	_animate_current_weapon()
 
-
-func _on_shaman_totem_pulsed(totem_id: String, result: Dictionary) -> void:
-	if totem_id == ShamanAbilities.RENEWAL_TOTEM:
-		_spawn_echo_pulse(result.get("target_positions", []))
-		GameState.message_requested.emit("Renewal Totem pulse: %d healed" % int(result.get("targets_healed", 0)))
-	elif totem_id == ShamanAbilities.FIRE_TOTEM:
-		_spawn_chain_effect(result.get("target_positions", []), "fire")
-
-
-func _spawn_ancestral_wave(power: float, color := Color("#79f2df")) -> void:
-	var wave := _effect_mesh(TorusMesh.new(), color)
-	(wave.mesh as TorusMesh).inner_radius = 0.5
-	(wave.mesh as TorusMesh).outer_radius = 0.6
-	wave.rotation.x = PI * 0.5
-	get_tree().current_scene.add_child(wave)
-	wave.global_position = global_position + Vector3.UP * 0.3
-	var scale_target := 4.0 + clampf(power, 0.0, 1.0) * 5.0
-	var tween := wave.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(wave, "scale", Vector3(scale_target, scale_target, scale_target), 0.38)
-	tween.tween_property(wave, "transparency", 1.0, 0.38)
-	tween.chain().tween_callback(wave.queue_free)
-
-
-func _spawn_fire_totem_effect() -> void:
-	var root := Node3D.new()
-	root.name = "ShamanFireTotemEffect"
-	get_tree().current_scene.add_child(root)
-	root.global_position = global_position + Vector3(0.8, 0.18, 0.4)
-	for index in range(3):
-		var cube := _effect_box(Vector3(0.24, 0.24, 0.24), Color("#f07b38"))
-		cube.position.y = index * 0.22
-		root.add_child(cube)
-	var flame := _effect_mesh(SphereMesh.new(), Color("#ffbd4a"))
-	(flame.mesh as SphereMesh).radius = 0.18
-	(flame.mesh as SphereMesh).height = 0.36
-	flame.position.y = 0.82
-	root.add_child(flame)
-	var tween := root.create_tween()
-	tween.tween_interval(1.2)
-	tween.tween_property(root, "scale", Vector3.ZERO, 0.2)
-	tween.tween_callback(root.queue_free)
-
-
-func _spawn_stone_spikes(points: Variant) -> void:
-	for point_value in points:
-		var point: Vector3 = point_value
-		var spike := _effect_box(Vector3(0.45, 1.4, 0.45), Color("#a19a78"))
-		get_tree().current_scene.add_child(spike)
-		spike.global_position = point + Vector3.DOWN * 0.4
-		spike.rotation_degrees = Vector3(0.0, 45.0, 0.0)
-		var tween := spike.create_tween()
-		tween.tween_property(spike, "global_position:y", point.y + 0.55, 0.16)
-		tween.tween_interval(0.25)
-		tween.tween_property(spike, "scale", Vector3.ZERO, 0.18)
-		tween.tween_callback(spike.queue_free)
-
-func _spawn_spirit_bolt(target_position: Vector3, style := "spirit", bolt_size := 0.18) -> void:
-	var parent := _effect_parent()
-	var projectile := ProjectileVFX.spawn(parent, _muzzle_position(), target_position, style, {
-		"duration": 0.22,
-		"arc_height": 0.08,
-		"size": bolt_size,
-	})
-	projectile.finished.connect(func(): ProjectileVFX.spawn_impact(parent, target_position, style, {"radius": 0.28, "size": bolt_size * 0.5}))
+func _spawn_spirit_bolt(target_position: Vector3) -> void:
+	var orb := _effect_mesh(SphereMesh.new(), Color("#79f2df"))
+	(orb.mesh as SphereMesh).radius = 0.13
+	(orb.mesh as SphereMesh).height = 0.26
+	get_tree().current_scene.add_child(orb)
+	orb.global_position = global_position + Vector3(0.32, 1.2, 0.0)
+	var tween := orb.create_tween()
+	tween.tween_property(orb, "global_position", target_position, 0.18)
+	tween.tween_property(orb, "scale", Vector3.ZERO, 0.09)
+	tween.tween_callback(orb.queue_free)
 
 func _spawn_totem_pulse() -> void:
 	var root := Node3D.new()
@@ -640,41 +559,21 @@ func _spawn_echo_pulse(points: Variant) -> void:
 		tween.tween_property(spark, "transparency", 1.0, 0.18)
 		tween.tween_callback(spark.queue_free)
 
-func _spawn_chain_effect(points: Variant, style := "lightning") -> void:
-	var previous := _muzzle_position()
-	if style == "fire":
-		previous = global_position + Vector3(0.8, 0.9, 0.4)
+func _spawn_chain_effect(points: Variant) -> void:
+	var previous := global_position + Vector3.UP * 1.15
 	for point_value in points:
 		var target_point: Vector3 = point_value
 		var point := target_point + Vector3.UP * 0.65
-		if style == "fire":
-			ProjectileVFX.spawn(_effect_parent(), previous, point, "fire", {"duration": 0.28, "arc_height": 0.22, "size": 0.16})
-		else:
-			ProjectileVFX.spawn_beam(_effect_parent(), previous, point, style, {"duration": 0.16, "segments": 4, "thickness": 0.065})
-		ProjectileVFX.spawn_impact(_effect_parent(), point, style, {"radius": 0.24, "size": 0.075})
+		var delta := point - previous
+		var beam := _effect_box(Vector3(0.07, 0.07, maxf(0.05, delta.length())), Color("#8edcff"))
+		get_tree().current_scene.add_child(beam)
+		beam.global_position = previous + delta * 0.5
+		beam.look_at(point, Vector3.UP)
+		var tween := beam.create_tween()
+		tween.tween_interval(0.14)
+		tween.tween_property(beam, "transparency", 1.0, 0.16)
+		tween.tween_callback(beam.queue_free)
 		previous = point
-
-func _spawn_tidal_splashes(points: Variant) -> void:
-	for point_value in points:
-		var point: Vector3 = point_value
-		ProjectileVFX.spawn_ring(_effect_parent(), point + Vector3.UP * 0.16, "water", {"scale": 1.8, "duration": 0.24})
-
-func _spawn_elemental_convergence(points: Variant) -> void:
-	var parent := _effect_parent()
-	ProjectileVFX.spawn_ring(parent, global_position + Vector3.UP * 0.2, "fire", {"scale": 2.2, "duration": 0.22})
-	ProjectileVFX.spawn_ring(parent, global_position + Vector3.UP * 0.24, "water", {"scale": 2.8, "duration": 0.28})
-	ProjectileVFX.spawn_ring(parent, global_position + Vector3.UP * 0.28, "lightning", {"scale": 3.4, "duration": 0.34})
-	_spawn_chain_effect(points, "lightning")
-
-func _muzzle_position() -> Vector3:
-	var side := Basis(Vector3.UP, rotation.y) * Vector3(0.34, 0.0, -0.18)
-	return global_position + side + Vector3.UP * 1.2
-
-func _effect_parent() -> Node:
-	if get_tree() != null and is_instance_valid(get_tree().current_scene):
-		return get_tree().current_scene
-	var parent := get_parent()
-	return parent if is_instance_valid(parent) else self
 
 func _effect_box(size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
@@ -705,6 +604,8 @@ func take_damage(amount: float) -> void:
 	var reduced := incoming * (100.0 / (100.0 + maxf(0.0, armor))) * (1.0 - clampf(versatility * 0.5, 0.0, 0.35))
 	reduced = maxf(1.0, reduced) if incoming > 0.0 else 0.0
 	health = maxf(0.0, health - reduced)
+	if is_instance_valid(pressure_combo):
+		pressure_combo.on_player_damaged(reduced, max_health)
 	invulnerable_time = 0.22
 	_animate_hurt()
 	GameState.message_requested.emit("Received %.0f damage" % reduced)
@@ -976,7 +877,7 @@ func _build_camera() -> void:
 	var camera := Camera3D.new()
 	camera.current = true
 	camera.fov = 65.0
-	camera.far = 90.0
+	camera.far = 170.0
 	arm.add_child(camera)
 
 func _animate_sword() -> void:
@@ -1064,3 +965,36 @@ func _animate_movement(delta: float) -> void:
 		if right_leg: right_leg.rotation.x = -swing
 		if left_arm: left_arm.rotation.x = -swing * 0.72
 		if right_arm: right_arm.rotation.x = swing * 0.72
+
+
+func deal_damage_to(target: Node3D, amount: float, origin: Vector3) -> float:
+	if not is_instance_valid(target) or not target.has_method("take_damage"):
+		return 0.0
+	var scaled: float = maxf(0.0, amount) * MythboundsCombatBalance.effective_damage_multiplier(threat_color_for(target), pressure_combo.points if is_instance_valid(pressure_combo) else 0)
+	target.call("take_damage", scaled, origin)
+	if is_instance_valid(pressure_combo):
+		pressure_combo.register_hit()
+	return scaled
+
+
+func threat_color_for(target: Node3D) -> String:
+	var raw: Variant = target.get("enemy_level")
+	var level := int(raw) if raw != null else GameState.level
+	return MythboundsCombatBalance.threat_color(GameState.level, level)
+
+
+func _vulpin_basic_attack() -> void:
+	attack_cooldown = 0.55
+	var target := _nearest_enemy_in_front(14.0)
+	if is_instance_valid(target):
+		var distance := global_position.distance_to(target.global_position)
+		var multiplier := 1.0
+		if is_instance_valid(ability_controller) and ability_controller.has_method("get_outgoing_damage_multiplier"):
+			multiplier = float(ability_controller.call("get_outgoing_damage_multiplier"))
+		deal_damage_to(target, (damage + GameState.level * 1.2) * _weapon_skill_damage_multiplier() * multiplier, global_position)
+		GameState.record_weapon_use(_current_weapon_skill(), 1)
+		if is_instance_valid(ability_controller) and ability_controller.has_method("record_basic_hit"):
+			ability_controller.call("record_basic_hit", distance)
+		if has_method("_spawn_spirit_bolt"):
+			_spawn_spirit_bolt(target.global_position + Vector3.UP * 0.65)
+	_animate_current_weapon()

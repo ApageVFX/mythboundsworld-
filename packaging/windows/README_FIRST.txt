@@ -1,4 +1,4 @@
-MYTHBOUNDS TESTER 0.39
+MYTHBOUNDS TESTER 0.38
 ======================
 
 The easiest start:
@@ -23,8 +23,6 @@ Controls: WASD move, mouse camera, Space jump, Shift sprint, MMB dodge/roll,
 Ctrl + movement toward a wall climb, E interact, I equipment, P adventure menu.
 Warrior: LMB builds Rage on a confirmed hit, hold/release RMB for a 25-100
 Rage Weapon Finisher, and keys 1-4 use the four active Weapon Master abilities.
-Shaman: LMB builds Spirit on a confirmed hit, hold/release RMB for a 25-100
-Spirit Totemic Burst, and keys 1-4 use the four assigned specialization abilities.
 
 If the connection fails, first test both copies on the same Wi-Fi/LAN.
 Full Polish instructions are in Documentation/README_WYSYLKA_I_POLACZENIE.md.

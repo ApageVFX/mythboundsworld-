@@ -7,13 +7,9 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $ProjectPath = Join-Path $RepoRoot 'godot\game'
 $TestsPath = Join-Path $ProjectPath 'tests'
-$SandboxAppData = Join-Path $RepoRoot 'work-game\sandbox\AppData'
-$env:APPDATA = Join-Path $SandboxAppData 'Roaming'
-$env:LOCALAPPDATA = Join-Path $SandboxAppData 'Local'
-New-Item -ItemType Directory -Force -Path $env:APPDATA, $env:LOCALAPPDATA | Out-Null
 $GodotCandidates = @(
     (Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64_console.exe'),
-    (Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_NARZEDZIA\Godot\Godot_v4.7-stable_win64_console.exe')
+    (Join-Path $env:USERPROFILE 'Desktop\CubeForge\01_Tools\Godot\Godot_v4.7-stable_win64_console.exe')
 )
 $Godot = $GodotCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 
@@ -61,10 +57,10 @@ function Invoke-TestSet([string]$SelectedMode) {
         $previousErrorActionPreference = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
         if ($SelectedMode -eq 'Visual') {
-            $output = @(& $Godot --disable-crash-handler --path $ProjectPath --script $test.FullName 2>&1)
+            $output = @(& $Godot --path $ProjectPath --script $test.FullName 2>&1)
         }
         else {
-            $output = @(& $Godot --disable-crash-handler --headless --path $ProjectPath --script $test.FullName 2>&1)
+            $output = @(& $Godot --headless --path $ProjectPath --script $test.FullName 2>&1)
         }
         $exitCode = $LASTEXITCODE
         $ErrorActionPreference = $previousErrorActionPreference

@@ -1,6 +1,7 @@
 param(
     [string]$GodotDirectory = "C:\Users\Lenovo\Desktop\CubeForge\01_Tools\Godot",
-    [string]$OutputDirectory = ""
+    [string]$OutputDirectory = "",
+    [string]$Version = "0.38"
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,11 +10,13 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $repoRoot "work-game\dist"
 }
 $outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
-$packageRoot = Join-Path $outputRoot "Mythbounds_Tester_0.39"
+$packageRoot = Join-Path $outputRoot ("Mythbounds_Tester_" + $Version)
 $repoPrefix = $repoRoot.TrimEnd('\') + '\'
 $packagePrefix = [System.IO.Path]::GetFullPath($packageRoot)
-if (-not $packagePrefix.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "Package output must remain inside the repository: $packagePrefix"
+$allowedBuilds = [System.IO.Path]::GetFullPath((Join-Path $repoRoot "..\..\02_Game_Builds"))
+if (-not ($packagePrefix.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $packagePrefix.StartsWith($allowedBuilds, [System.StringComparison]::OrdinalIgnoreCase))) {
+    throw "Package output must stay inside the repository or 02_Game_Builds: $packagePrefix"
 }
 
 $godotExe = Join-Path $GodotDirectory "Godot_v4.7-stable_win64.exe"
@@ -41,11 +44,7 @@ foreach ($directory in @("addons", "data", "scenes", "scripts")) {
 # A source-style Godot package needs its global class registry on the first
 # launch. Generate it inside the clean package instead of copying the editor's
 # complete .godot cache or relying on state from the developer machine.
-$sandboxAppData = Join-Path $repoRoot 'work-game\sandbox\PackageAppData'
-$env:APPDATA = Join-Path $sandboxAppData 'Roaming'
-$env:LOCALAPPDATA = Join-Path $sandboxAppData 'Local'
-New-Item -ItemType Directory -Force -Path $env:APPDATA, $env:LOCALAPPDATA | Out-Null
-& $godotConsole --disable-crash-handler --headless --path $packageRoot --editor --quit
+& $godotConsole --headless --path $packageRoot --editor --quit
 if ($LASTEXITCODE -ne 0) {
     throw "Godot could not prepare the clean portable project (exit $LASTEXITCODE)."
 }
@@ -58,7 +57,7 @@ Get-ChildItem -LiteralPath $godotCache -Force | Where-Object { $_.Name -ne "glob
 
 Copy-Item -Path (Join-Path $repoRoot "packaging\windows\*.cmd") -Destination $packageRoot
 Copy-Item -LiteralPath (Join-Path $repoRoot "packaging\windows\README_FIRST.txt") -Destination $packageRoot
-foreach ($document in @("COOP_ALPHA_036.md", "NETWORK_ARCHITECTURE.md", "README_WYSYLKA_I_POLACZENIE.md", "AI_HANDOFF_036.md", "CLASS_COMBAT_DESIGN.md", "WARRIOR_RUNTIME_038.md", "SHAMAN_RUNTIME_039.md", "MAIN_MENU_038.md", "BUILDING_EDITOR.md")) {
+foreach ($document in @("COOP_ALPHA_036.md", "NETWORK_ARCHITECTURE.md", "README_WYSYLKA_I_POLACZENIE.md", "AI_HANDOFF_036.md", "CLASS_COMBAT_DESIGN.md", "WARRIOR_RUNTIME_038.md", "MAIN_MENU_038.md", "BUILDING_EDITOR.md")) {
     $source = Join-Path $repoRoot "docs\$document"
     if (Test-Path -LiteralPath $source) {
         Copy-Item -LiteralPath $source -Destination (Join-Path $packageRoot "Documentation\$document")
@@ -66,7 +65,7 @@ foreach ($document in @("COOP_ALPHA_036.md", "NETWORK_ARCHITECTURE.md", "README_
 }
 
 $manifest = @(
-    "Mythbounds Tester 0.39.0",
+    "Mythbounds Tester $Version",
     "Built: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')",
     "Protocol: mythbounds-coop-1",
     "Players in current alpha runtime: 2 (host + one guest)",
@@ -75,7 +74,7 @@ $manifest = @(
 ) -join [Environment]::NewLine
 Set-Content -LiteralPath (Join-Path $packageRoot "BUILD_INFO.txt") -Value $manifest -Encoding UTF8
 
-$zipPath = Join-Path $outputRoot "Mythbounds_Tester_0.39_Windows.zip"
+$zipPath = Join-Path $outputRoot ("Mythbounds_Tester_" + $Version + "_Windows.zip")
 if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }

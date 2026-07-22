@@ -36,19 +36,12 @@ func _run() -> void:
 		hud.call("_refresh_abilities")
 		_check(hud.class_resource_bar.visible, "Spirit resource bar is visible")
 		_check("Shaman" in hud.level_label.text, "HUD names the active class")
-		var ability_lines: PackedStringArray = hud.abilities_label.text.split("\n", false)
-		_check(ability_lines.size() == 5, "HUD shows specialization plus four active Shaman slots")
-		_check("RMB power" in hud.controls.text and "1–4" in hud.controls.text, "HUD control hint exposes charged RMB and four slots")
-	await process_frame
-	var gameplay_image := root.get_texture().get_image()
-	var gameplay_path := "user://mythbounds_shaman_hud_039.png"
-	_check(gameplay_image.save_png(gameplay_path) == OK, "Shaman gameplay evidence saves as PNG")
 	if is_instance_valid(game):
 		_check(game.call("_open_class_menu"), "class menu opens over the Shaman HUD")
 	await process_frame
 	await process_frame
 	var image := root.get_texture().get_image()
-	var path := "user://mythbounds_shaman_class_menu_039.png"
+	var path := "user://cubeforge_shaman_class_menu_019.png"
 	var save_error := image.save_png(path)
 	_check(save_error == OK, "visual evidence saves as PNG")
 	if failures.is_empty():

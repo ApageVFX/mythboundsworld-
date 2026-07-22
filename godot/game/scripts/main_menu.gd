@@ -188,7 +188,7 @@ func _build_interface() -> void:
 	_build_settings_content()
 
 	var build_label := Label.new()
-	build_label.text = "ALPHA 0.39  -  LOCAL DEVELOPMENT BUILD"
+	build_label.text = "ALPHA 0.38  -  LOCAL DEVELOPMENT BUILD"
 	build_label.position = Vector2(78, 676)
 	build_label.add_theme_font_size_override("font_size", 12)
 	build_label.add_theme_color_override("font_color", Color("#afc7c5"))

@@ -37,9 +37,14 @@ const PatrolTacticsScript = preload("res://scripts/encounters/patrol_tactics_con
 const ZapomnianyGajBuilder = preload("res://scripts/world/zapomniany_gaj_builder.gd")
 const AncientGuardianScript = preload("res://scripts/ancient_guardian.gd")
 const Text = preload("res://scripts/localization/game_text.gd")
+const PlaygroundActionsScript = preload("res://scripts/debug/playground_actions.gd")
+const RestControllerScript = preload("res://scripts/camping/rest_controller.gd")
+const MenuManagerScript = preload("res://scripts/ui/menu_manager.gd")
+const ServiceContractBuilder = preload("res://scripts/npcs/service_contract_builder.gd")
 const CoopSessionScript = preload("res://scripts/network/coop_session.gd")
 const CoopLobbyScript = preload("res://scripts/network/coop_lobby.gd")
 
+const GAME_VERSION := "0.40"
 const WORLD_SEED := 70421
 const SHRINE_ID := "stare_sanktuarium"
 const DUNGEON_ID := "zapomniany_gaj"
@@ -78,6 +83,9 @@ var sun_light: DirectionalLight3D
 var _atmosphere_snapshot: Dictionary = {}
 var _atmosphere_dungeon_blend := 0.0
 var playground_panel: CanvasLayer
+var _playground_actions: RefCounted
+var _world_epoch := 0
+var menus: RefCounted
 var _is_playground_build := false
 var _is_test_build := false
 var _playground_invincible := false
@@ -89,10 +97,16 @@ var dungeon_root: Node3D
 var dungeon_boss: CharacterBody3D
 var _active_harvest: Node3D
 var _active_service_contract: Dictionary = {}
-var _resting := false
-var _rest_camp_type := ""
-var _rest_elapsed_seconds := 0.0
-var _rest_next_check_total_minute := 0.0
+var rest_controller: Node
+var _resting: bool:
+	get:
+		return is_instance_valid(rest_controller) and rest_controller.is_resting
+var _rest_elapsed_seconds: float:
+	get:
+		return rest_controller._rest_elapsed_seconds if is_instance_valid(rest_controller) else 0.0
+	set(value):
+		if is_instance_valid(rest_controller):
+			rest_controller._rest_elapsed_seconds = value
 var spawn_point := Vector3(0, 0.25, 5)
 var _slime_spawns := [Vector3(-6, 0.25, -3), Vector3(5, 0.25, -5), Vector3(7, 0.25, 4)]
 var _beetle_spawns := [Vector3(11, 0.25, -6), Vector3(21, 0.25, 4)]
@@ -101,6 +115,7 @@ var coop_lobby: CanvasLayer
 
 
 func _ready() -> void:
+	menus = MenuManagerScript.new(self)
 	_configure_build_mode()
 	_build_environment()
 	GameState.initialize(KostkaDB)
@@ -148,7 +163,7 @@ func _configure_build_mode() -> void:
 
 func _setup_build_tools() -> void:
 	if _is_test_build:
-		_build_test_badge("MYTHBOUNDS PLAYGROUND 0.35" if _is_playground_build else "MYTHBOUNDS TEST BUILD 0.35")
+		_build_test_badge("MYTHBOUNDS PLAYGROUND %s" % GAME_VERSION if _is_playground_build else "MYTHBOUNDS TEST BUILD %s" % GAME_VERSION)
 	if not _is_playground_build:
 		return
 	playground_panel = PlaygroundPanelScript.new()
@@ -193,163 +208,9 @@ func _build_test_badge(text: String) -> void:
 func playground_action(action_id: String) -> String:
 	if not is_instance_valid(player):
 		return "Player is not ready."
-	match action_id:
-		"teleport_trailhead":
-			return _playground_teleport(spawn_point, "Trailhead")
-		"teleport_village":
-			return _playground_teleport(_playground_village_position(), "First Hearth")
-		"teleport_dungeon":
-			var entrance := DUNGEON_ORIGIN + Vector3(0.0, 0.0, 14.0)
-			if is_instance_valid(dungeon_root):
-				var marker := dungeon_root.get_node_or_null("EntranceMarker") as Marker3D
-				if is_instance_valid(marker):
-					entrance = marker.global_position + Vector3(0.0, 0.0, 2.5)
-			return _playground_teleport(entrance, "Forgotten Grove")
-		"teleport_camp":
-			return _playground_teleport(Vector3(-14.0, 0.0, -14.0), "Camp test spot")
-		"time_dawn":
-			return _playground_time(360.0, "Dawn 06:00")
-		"time_day":
-			return _playground_time(720.0, "Day 12:00")
-		"time_dusk":
-			return _playground_time(1140.0, "Dusk 19:00")
-		"time_night":
-			return _playground_time(1380.0, "Night 23:00")
-		"toggle_fog":
-			if not is_instance_valid(world_environment) or world_environment.environment == null:
-				return "Environment is not ready."
-			var enabled := not world_environment.environment.fog_enabled
-			world_environment.environment.fog_enabled = enabled
-			_playground_fog_override = 1 if enabled else 0
-			return "Distance fog: %s" % ("ON" if enabled else "OFF")
-		"class_warrior":
-			return _playground_set_class("warrior", "warrior_blademaster")
-		"class_shaman":
-			return _playground_set_class("shaman", "shaman_spirit_caller")
-		"full_heal":
-			player.respawn(player.global_position)
-			return "Health and stamina restored."
-		"starter_kit":
-			_playground_add_starter_kit()
-			return "Starter test kit added (+250 gold)."
-		"spawn_slime":
-			var slime := _spawn_slime(_playground_spawn_position(Vector3(-2.0, 0.0, -5.0)), false)
-			slime.set_meta("playground_spawn", true)
-			return "Forest Slime spawned."
-		"spawn_beetle":
-			var beetle := _spawn_stone_beetle(_playground_spawn_position(Vector3(2.0, 0.0, -5.0)), false)
-			beetle.set_meta("playground_spawn", true)
-			return "Stone Beetle spawned."
-		"spawn_patrol":
-			return _playground_spawn_patrol()
-		"clear_test_enemies":
-			return "Removed %d playground enemies." % _playground_clear_test_enemies()
-		"toggle_invincibility":
-			_playground_invincible = not _playground_invincible
-			player.set_meta("playground_invincible", _playground_invincible)
-			return "Invincibility: %s" % ("ON" if _playground_invincible else "OFF")
-		"capture_screenshot":
-			return _playground_capture_screenshot()
-		"save_playground":
-			_sync_runtime_state(false)
-			GameState.save_game(player.global_position)
-			return "Playground save written."
-	return "Unknown playground action: %s" % action_id
-
-
-func _playground_teleport(target: Vector3, label: String) -> String:
-	if _resting:
-		_end_rest("", false)
-	var grounded := _grounded_position(target)
-	grounded.y += 0.45
-	player.respawn(grounded)
-	GameState.player_position = grounded
-	if is_instance_valid(chunk_world) and chunk_world.has_method("process_pending"):
-		chunk_world.process_pending(12)
-	return "Teleported to %s." % label
-
-
-func _playground_village_position() -> Vector3:
-	var encoded: Array = settlement_instance_data.get("world_position", settlement_instance_data.get("position", [8.0, 0.0, 8.0]))
-	if encoded.size() < 3:
-		return Vector3(8.0, 0.0, 8.0)
-	return Vector3(float(encoded[0]), float(encoded[1]), float(encoded[2]))
-
-
-func _playground_time(minute: float, label: String) -> String:
-	if not is_instance_valid(world_clock):
-		return "World clock is not ready."
-	world_clock.import_data({"version": 1, "day": world_clock.day, "minute_of_day": minute})
-	return "World time: %s." % label
-
-
-func _playground_set_class(class_id: String, specialization_id: String) -> String:
-	if not GameState.set_player_class(class_id, specialization_id):
-		return "Could not set class."
-	if player.has_method("reconfigure_class"):
-		player.reconfigure_class()
-	return "Class set to %s." % class_id.capitalize()
-
-
-func _playground_add_starter_kit() -> void:
-	var kit := {
-		"campfire_kit": 3,
-		"travel_bedroll": 2,
-		"trail_tent": 2,
-		"firewood": 30,
-		"loose_stone": 30,
-		"material_lniany": 30,
-		"ruda_zlota": 15,
-		"mikstura_leczenia": 10,
-		"bandaz_lniany": 10,
-		"fiolka_wody": 10,
-	}
-	for item_id in kit:
-		GameState.inventory[item_id] = int(GameState.inventory.get(item_id, 0)) + int(kit[item_id])
-	GameState.gold += 250
-	GameState.state_changed.emit()
-	GameState.autosave()
-
-
-func _playground_spawn_position(offset: Vector3) -> Vector3:
-	var basis_offset := player.global_transform.basis * offset
-	var result := _grounded_position(player.global_position + Vector3(basis_offset.x, 0.0, basis_offset.z))
-	result.y += 0.25
-	return result
-
-
-func _playground_spawn_patrol() -> String:
-	var existing: Dictionary = {}
-	for value in get_tree().get_nodes_in_group("class_patrol_enemy"):
-		existing[value.get_instance_id()] = true
-	var definition := _rest_encounter_definition("patrol", "purrian_meadow")
-	if definition.is_empty():
-		return "No class patrol definition is available."
-	_spawn_rest_encounter({"outcome": "patrol", "encounter_seed": Time.get_ticks_msec()}, definition)
-	var added := 0
-	for value in get_tree().get_nodes_in_group("class_patrol_enemy"):
-		if not existing.has(value.get_instance_id()):
-			value.set_meta("playground_spawn", true)
-			added += 1
-	return "Spawned a %d-member class patrol." % added
-
-
-func _playground_clear_test_enemies() -> int:
-	var removed := 0
-	for value in get_tree().get_nodes_in_group("enemies"):
-		if is_instance_valid(value) and bool(value.get_meta("playground_spawn", false)):
-			value.queue_free()
-			removed += 1
-	return removed
-
-
-func _playground_capture_screenshot() -> String:
-	var timestamp := Time.get_datetime_string_from_system().replace(":", "-")
-	var path := "user://mythbounds_playground_%s.png" % timestamp
-	var error := get_viewport().get_texture().get_image().save_png(path)
-	if error != OK:
-		return "Screenshot failed (error %d)." % error
-	return "Screenshot saved: %s" % ProjectSettings.globalize_path(path)
+	if _playground_actions == null:
+		_playground_actions = PlaygroundActionsScript.new(self)
+	return _playground_actions.execute(action_id)
 
 
 func _process(_delta: float) -> void:
@@ -357,8 +218,6 @@ func _process(_delta: float) -> void:
 	_update_danger_region_notice()
 	if is_camp_preview_active():
 		_update_camp_preview()
-	if _resting:
-		_update_resting(_delta)
 	# Class and specialization changes are gameplay services now. The direct
 	# class menu API remains available to automated tests and future debug tools.
 	if Input.is_action_just_pressed("equip_accessory"):
@@ -367,37 +226,42 @@ func _process(_delta: float) -> void:
 		_sync_runtime_state(false)
 		GameState.save_game(player.global_position)
 	if Input.is_action_just_pressed("quick_load") and not is_remote_client_world_locked():
-		if _resting:
-			_end_rest("", false)
-		if GameState.load_game() and is_instance_valid(player):
-			if player.has_method("reconfigure_class"):
-				player.reconfigure_class()
-			_refresh_enemy_scaling()
-			player.global_position = GameState.player_position
-			player.respawn(GameState.player_position)
-			quest_manager.import_state(GameState.quest_state)
-			_reconcile_current_quest_from_state()
-			profession_system.import_state(GameState.profession_state)
-			_import_gathering_state()
-			if is_instance_valid(streamed_loose_resources):
-				streamed_loose_resources.import_state(GameState.world_state.get("loose_resources", {}))
-			if is_instance_valid(streamed_world_resources):
-				streamed_world_resources.import_state(GameState.world_state.get("regional_resources", {}))
-			if is_instance_valid(world_clock):
-				world_clock.import_data(GameState.world_state.get("world_time", {}))
-			if is_instance_valid(camp_placement_system):
-				camp_placement_system.import_state(GameState.world_state.get("placed_camps", {}))
-			if is_instance_valid(rest_encounter_system):
-				rest_encounter_system.import_state(GameState.world_state.get("rest_encounters", {}))
-			_sync_profession_state(false)
-			if is_instance_valid(crafting_menu):
-				crafting_menu.bind(profession_system, GameState.inventory)
-			_update_quest_marker()
-			if is_instance_valid(chunk_world):
-				chunk_world.update_streaming(player.global_position, true)
-			_reconcile_dungeon_from_state(true)
+		_load_full_state()
 	if is_instance_valid(player) and player.global_position.y < -6.0:
 		player.respawn(spawn_point)
+
+
+func _load_full_state() -> void:
+	_world_epoch += 1
+	if _resting:
+		_end_rest("", false)
+	if GameState.load_game() and is_instance_valid(player):
+		if player.has_method("reconfigure_class"):
+			player.reconfigure_class()
+		_refresh_enemy_scaling()
+		player.global_position = GameState.player_position
+		player.respawn(GameState.player_position)
+		quest_manager.import_state(GameState.quest_state)
+		_reconcile_current_quest_from_state()
+		profession_system.import_state(GameState.profession_state)
+		_import_gathering_state()
+		if is_instance_valid(streamed_loose_resources):
+			streamed_loose_resources.import_state(GameState.world_state.get("loose_resources", {}))
+		if is_instance_valid(streamed_world_resources):
+			streamed_world_resources.import_state(GameState.world_state.get("regional_resources", {}))
+		if is_instance_valid(world_clock):
+			world_clock.import_data(GameState.world_state.get("world_time", {}))
+		if is_instance_valid(camp_placement_system):
+			camp_placement_system.import_state(GameState.world_state.get("placed_camps", {}))
+		if is_instance_valid(rest_encounter_system):
+			rest_encounter_system.import_state(GameState.world_state.get("rest_encounters", {}))
+		_sync_profession_state(false)
+		if is_instance_valid(crafting_menu):
+			crafting_menu.bind(profession_system, GameState.inventory)
+		_update_quest_marker()
+		if is_instance_valid(chunk_world):
+			chunk_world.update_streaming(player.global_position, true)
+		_reconcile_dungeon_from_state(true)
 
 
 func _refresh_enemy_scaling() -> void:
@@ -539,7 +403,7 @@ func _nearest_camp_object(actor_position: Vector3) -> Node3D:
 func _interact_camp_object(object: Node3D) -> bool:
 	var camp_type := str(object.get("camp_type"))
 	if camp_type == "campfire":
-		if get_tree().paused or _is_camp_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open():
+		if not menus.can_open():
 			return false
 		crafting_menu.bind(profession_system, GameState.inventory)
 		crafting_menu.open_for_station({
@@ -548,8 +412,7 @@ func _interact_camp_object(object: Node3D) -> bool:
 			"supported_professions": ["blacksmithing"],
 			"recipe_station_ids": ["campfire", "workbench"],
 		})
-		get_tree().paused = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		menus.mark_opened()
 		GameState.message_requested.emit("Opened: Campfire Workbench")
 		return true
 	if camp_type in ["bedroll", "tent"]:
@@ -558,239 +421,27 @@ func _interact_camp_object(object: Node3D) -> bool:
 
 
 func _begin_rest(camp_type: String) -> bool:
-	if _resting or not is_instance_valid(world_clock):
-		return false
-	var minute := float(world_clock.minute_of_day)
-	if minute >= 6.0 * 60.0 and minute < 18.0 * 60.0:
-		GameState.message_requested.emit("Rest is available after dusk")
-		return true
-	_resting = true
-	_rest_camp_type = camp_type
-	_rest_elapsed_seconds = 0.0
-	var total_minute := _absolute_world_minute()
-	_rest_next_check_total_minute = floor(total_minute / 90.0 + 1.0) * 90.0
-	world_clock.set_resting(true, 5.0)
-	player.velocity = Vector3.ZERO
-	player.set_physics_process(false)
-	GameState.message_requested.emit("Resting in %s — time passes ×5. Press E or Esc to wake." % ("the tent" if camp_type == "tent" else "the bedroll"))
-	return true
+	return rest_controller.begin_rest(camp_type)
 
 
 func _update_resting(delta: float) -> void:
-	if not _resting or not is_instance_valid(player) or not is_instance_valid(world_clock):
-		return
-	_rest_elapsed_seconds += maxf(0.0, delta)
-	player.heal(delta * (3.0 if _rest_camp_type == "tent" else 1.5))
-	var total_minute := _absolute_world_minute()
-	while _resting and total_minute >= _rest_next_check_total_minute:
-		var sleep_check_index := int(floor(_rest_next_check_total_minute / 90.0))
-		_rest_next_check_total_minute += 90.0
-		if _resolve_rest_encounter_check(sleep_check_index):
-			return
-	var minute := float(world_clock.minute_of_day)
-	if minute >= 6.0 * 60.0 and minute < 8.0 * 60.0:
-		_end_rest("You wake at dawn")
+	rest_controller.advance(delta)
 
 
 func _end_rest(message: String, sync_state: bool = true) -> void:
-	if not _resting:
-		return
-	_resting = false
-	_rest_camp_type = ""
-	_rest_elapsed_seconds = 0.0
-	_rest_next_check_total_minute = 0.0
-	if is_instance_valid(world_clock):
-		world_clock.set_resting(false)
-	if is_instance_valid(player):
-		player.set_physics_process(true)
-	if not message.is_empty():
-		GameState.message_requested.emit(message)
-	if sync_state:
-		_sync_runtime_state(true)
-
-
-func _absolute_world_minute() -> float:
-	if not is_instance_valid(world_clock):
-		return 0.0
-	return float(maxi(1, int(world_clock.day)) - 1) * 1440.0 + float(world_clock.minute_of_day)
-
-
-func _resolve_rest_encounter_check(sleep_check_index: int) -> bool:
-	if not is_instance_valid(rest_encounter_system):
-		return false
-	var seed_value := int(GameState.world_state.get("seed", WORLD_SEED))
-	var biome_id := _current_rest_biome_id()
-	# The final First Hearth lesson is intentionally reliable: the first sleep
-	# check after accepting it always creates the patrol the quest describes.
-	if _has_active_quest("hearth_hold_the_night") and get_tree().get_nodes_in_group("patrol_tactics_controller").is_empty():
-		var patrol_definition := _rest_encounter_definition("patrol", biome_id)
-		var forced_result := {
-			"success": true,
-			"reason": "quest_encounter",
-			"outcome": "patrol",
-			"interrupted": true,
-			"encounter_seed": absi(hash("first_hearth_watch:%d:%d" % [seed_value, sleep_check_index])),
-		}
-		if _handle_rest_encounter_result(forced_result, patrol_definition):
-			return true
-	if rest_encounter_system.has_resolved_check(seed_value, biome_id, 1.0, _rest_camp_type, sleep_check_index):
-		return false
-	var result: Dictionary = rest_encounter_system.resolve_sleep_check(seed_value, biome_id, 1.0, _rest_camp_type, sleep_check_index)
-	GameState.world_state["rest_encounters"] = rest_encounter_system.export_state()
-	if not bool(result.get("success", false)) or not bool(result.get("interrupted", false)):
-		return false
-	var definition := _rest_encounter_definition(str(result.get("outcome", "")), biome_id)
-	return _handle_rest_encounter_result(result, definition)
-
-
-func _handle_rest_encounter_result(result: Dictionary, definition: Dictionary) -> bool:
-	if definition.is_empty() or not bool(result.get("interrupted", false)) or _rest_elapsed_seconds < float(definition.get("minimum_rest_seconds", 0.0)):
-		return false
-	_end_rest("You are awakened by danger!", false)
-	_spawn_rest_encounter(result, definition)
-	GameState.world_state["rest_encounters"] = rest_encounter_system.export_state()
-	_sync_runtime_state(true)
-	return true
-
-
-func _current_rest_biome_id() -> String:
-	# The current vertical slice is the Purrian Meadow. Keeping this as a stable
-	# data ID makes the resolver ready for a future chunk-to-biome lookup.
-	return "purrian_meadow"
+	rest_controller.end_rest(message, sync_state)
 
 
 func _rest_encounter_definition(outcome: String, biome_id: String) -> Dictionary:
-	var expected_type := "class_patrol" if outcome == "patrol" else "biome_animal" if outcome == "animal" else ""
-	if expected_type.is_empty():
-		return {}
-	for value in KostkaDB.get_all("rest_encounters"):
-		if not value is Dictionary:
-			continue
-		var entry: Dictionary = value
-		if str(entry.get("enabled", "yes")) == "no" or str(entry.get("outcome_type", "")) != expected_type:
-			continue
-		var biomes := _parse_csv_ids(str(entry.get("biomes", "")))
-		if biome_id in biomes:
-			return entry.duplicate(true)
-	return {}
+	return rest_controller.rest_encounter_definition(outcome, biome_id)
 
 
 func _spawn_rest_encounter(result: Dictionary, definition: Dictionary) -> void:
-	var outcome := str(result.get("outcome", ""))
-	if outcome == "animal":
-		_spawn_rest_animal_encounter(result, definition)
-	elif outcome == "patrol":
-		_spawn_rest_class_patrol(result, definition)
+	rest_controller.spawn_rest_encounter(result, definition)
 
 
-func _spawn_rest_animal_encounter(result: Dictionary, definition: Dictionary) -> void:
-	var party_size := clampi(int(definition.get("party_size", 1)), 1, 4)
-	var radius := maxf(5.0, float(definition.get("spawn_radius", 12.0)))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(result.get("encounter_seed", 1))
-	var creature_id := _first_weighted_id(str(definition.get("creature_pool", "")), "kamienny_zuk")
-	for index in range(party_size):
-		var angle := rng.randf_range(0.0, TAU) + float(index) * TAU / float(party_size)
-		var position := _grounded_position(player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * radius)
-		position.y += 0.25
-		if creature_id == "kamienny_zuk":
-			_spawn_stone_beetle(position, false)
-		else:
-			_spawn_slime(position, false)
-	GameState.message_requested.emit("Wild creatures disturbed your camp!")
-
-
-func _spawn_rest_class_patrol(result: Dictionary, definition: Dictionary) -> void:
-	var party_size := clampi(int(definition.get("party_size", 3)), 1, 3)
-	var radius := maxf(7.0, float(definition.get("spawn_radius", 16.0)))
-	var classes := _weighted_ids(str(definition.get("class_pool", "")))
-	if classes.is_empty():
-		classes = ["warrior", "hunter", "mage"]
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(result.get("encounter_seed", 1))
-	var angle := rng.randf_range(0.0, TAU)
-	var anchor := _grounded_position(player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * radius)
-	var formation := [Vector3(0, 0, 0), Vector3(-1.4, 0, 1.0), Vector3(1.4, 0, 1.0)]
-	var group_id := "rest_patrol_%d" % int(result.get("encounter_seed", 0))
-	var loadouts := _parse_patrol_loadouts(str(definition.get("patrol_loadouts", "")))
-	var controller: Node = PatrolTacticsScript.new()
-	controller.name = "PatrolTactics_%s" % group_id
-	controller.configure({
-		"group_id": group_id,
-		"tactic_profile": str(definition.get("tactic_profile", "coordinated_patrol")),
-		"retreat_health_ratio": float(definition.get("retreat_health_ratio", 0.28)),
-		"retreat_member_count": int(definition.get("retreat_member_count", 1)),
-		"retreat_timeout_seconds": float(definition.get("retreat_timeout_seconds", 8.0)),
-		"focus_range": float(definition.get("focus_range", 18.0)),
-	})
-	add_child(controller)
-	controller.retreat_started.connect(_on_patrol_retreat_started)
-	controller.encounter_resolved.connect(_on_patrol_encounter_resolved)
-	for index in range(party_size):
-		var class_id := str(classes[index % classes.size()])
-		var loadout: Dictionary = loadouts.get(class_id, {})
-		var member: CharacterBody3D = PatrolEnemyScript.new()
-		member.configure({
-			"stable_id": "%s_%d" % [group_id, index],
-			"class_id": class_id,
-			"role": "leader" if index == 0 else "ranged" if class_id == "hunter" else "caster",
-			"tactical_role": str(loadout.get("role", "")),
-			"ability_loadout": loadout.get("abilities", PackedStringArray()),
-			"group_id": group_id,
-			"member_index": index,
-			"formation_offset": formation[index],
-		})
-		member.set_encounter_anchor(anchor)
-		add_child(member)
-		member.global_position = _grounded_position(anchor + formation[index]) + Vector3(0, 0.25, 0)
-		member.set_meta("creature_id", "wandering_class_patrol")
-		member.refresh_scaled_stats(_danger_level_for(member.global_position))
-		member.defeated.connect(_on_rest_patrol_member_defeated)
-		controller.register_member(member)
-	controller.activate(player, anchor)
-	GameState.message_requested.emit("A wandering class patrol found your camp!")
-
-
-func _parse_csv_ids(raw: String) -> PackedStringArray:
-	var result := PackedStringArray()
-	for token in raw.replace("\n", ",").split(",", false):
-		var value := token.strip_edges()
-		if not value.is_empty() and value not in result:
-			result.append(value)
-	return result
-
-
-func _weighted_ids(raw: String) -> PackedStringArray:
-	var result := PackedStringArray()
-	for line in raw.replace(";", "\n").split("\n", false):
-		var parts := line.split(",", false)
-		var id := str(parts[0]).strip_edges() if not parts.is_empty() else ""
-		if not id.is_empty() and id not in result:
-			result.append(id)
-	return result
-
-
-func _parse_patrol_loadouts(raw: String) -> Dictionary:
-	var result := {}
-	for line in raw.replace(";", "\n").split("\n", false):
-		var parts := line.split(",", false, 2)
-		if parts.size() < 3:
-			continue
-		var class_id := str(parts[0]).strip_edges().to_lower()
-		var role := str(parts[1]).strip_edges().to_lower()
-		var abilities := PackedStringArray()
-		for token in str(parts[2]).replace(",", "|").split("|", false):
-			var ability_id := str(token).strip_edges().to_lower()
-			if not ability_id.is_empty() and ability_id not in abilities:
-				abilities.append(ability_id)
-		if not class_id.is_empty() and not role.is_empty() and not abilities.is_empty():
-			result[class_id] = {"role": role, "abilities": abilities}
-	return result
-
-
-func _first_weighted_id(raw: String, fallback: String) -> String:
-	var values := _weighted_ids(raw)
-	return str(values[0]) if not values.is_empty() else fallback
+func _handle_rest_encounter_result(result: Dictionary, definition: Dictionary) -> bool:
+	return rest_controller._handle_rest_encounter_result(result, definition)
 
 
 func _nearest_service_npc(actor_position: Vector3) -> Area3D:
@@ -809,9 +460,7 @@ func _nearest_service_npc(actor_position: Vector3) -> Area3D:
 
 
 func _open_village_service(actor: Node3D, provider: Area3D) -> bool:
-	if get_tree().paused or not _ensure_village_service_menu():
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not _ensure_village_service_menu() or not menus.can_open():
 		return false
 	var interaction: Dictionary = provider.request_interaction(actor.global_position)
 	if not bool(interaction.get("ok", false)):
@@ -822,8 +471,7 @@ func _open_village_service(actor: Node3D, provider: Area3D) -> bool:
 	_active_service_contract = _build_service_contract(provider)
 	if _active_service_contract.is_empty() or not village_service_menu.open_for_provider(_active_service_contract):
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -852,92 +500,11 @@ func _interact_with_quest_npc(npc_id: String, continue_service_on_progress: bool
 
 
 func _build_service_contract(provider: Area3D) -> Dictionary:
-	var summary: Dictionary = provider.get_summary()
-	var record: Dictionary = provider.get_meta("settlement_record", {})
-	var role_id := str(summary.get("role_id", "general_merchant"))
-	var service_ids: Array[String] = []
-	var offers: Array[Dictionary] = []
-	match role_id:
-		"trainer":
-			service_ids.append(VillageServiceSystemScript.SPECIALIZATION_RETRAINING)
-			var class_specializations: Array = GameState.CLASS_SPECIALIZATIONS.get(GameState.player_class, [])
-			for specialization_id_value in class_specializations:
-				var specialization_id := str(specialization_id_value)
-				offers.append({
-					"id": "retrain_%s" % specialization_id,
-					"service_id": VillageServiceSystemScript.SPECIALIZATION_RETRAINING,
-					"name": "Retrain: %s" % _specialization_display_name(specialization_id),
-					"class_id": GameState.player_class,
-					"specialization_id": specialization_id,
-					"price": maxi(0, int(record.get("respec_cost", 10))),
-				})
-		"recipe_merchant":
-			service_ids.append(VillageServiceSystemScript.RECIPE_MERCHANT)
-			for recipe_id in _csv_ids(record.get("offer_recipes", "")):
-				var profession_id := _profession_for_recipe(recipe_id)
-				if profession_id.is_empty():
-					continue
-				var recipe: Dictionary = (profession_system.get_definition(profession_id).get("recipes", {}) as Dictionary).get(recipe_id, {})
-				offers.append({
-					"id": "learn_%s" % recipe_id,
-					"service_id": VillageServiceSystemScript.RECIPE_MERCHANT,
-					"name": "Learn: %s" % str(recipe.get("name", recipe_id.replace("_", " ").capitalize())),
-					"profession_id": profession_id,
-					"recipe_id": recipe_id,
-					"price": maxi(0, int(recipe.get("vendor_price", 10))),
-				})
-		"blacksmith":
-			service_ids.append(VillageServiceSystemScript.BLACKSMITH_LINK)
-		"general_merchant":
-			service_ids.append(VillageServiceSystemScript.GENERAL_MERCHANT)
-			var multiplier := maxf(0.1, float(record.get("price_multiplier", 1.0)))
-			for item_id in _csv_ids(record.get("offer_items", "")):
-				var item: Dictionary = KostkaDB.get_entry("items", item_id)
-				if item.is_empty():
-					continue
-				offers.append({
-					"id": "buy_%s" % item_id,
-					"service_id": VillageServiceSystemScript.GENERAL_MERCHANT,
-					"name": "Buy: %s" % str(item.get("name", item_id.replace("_", " ").capitalize())),
-					"item_id": item_id,
-					"count": 1,
-					"price": maxi(1, roundi(float(item.get("value", 1)) * multiplier)),
-				})
-	return {
-		"stable_id": str(summary.get("stable_id", "")),
-		"role_id": role_id,
-		"display_name": str(summary.get("display_name", "Village Service")),
-		"linked_station_id": str(summary.get("linked_station_id", "")),
-		"enabled": true,
-		"service_ids": service_ids,
-		"offers": offers,
-	}
-
-
-func _profession_for_recipe(recipe_id: String) -> String:
-	for profession_id in profession_system.get_profession_ids():
-		var recipes: Dictionary = profession_system.get_definition(profession_id).get("recipes", {})
-		if recipes.has(recipe_id):
-			return str(profession_id)
-	return ""
-
-
-func _csv_ids(value: Variant) -> Array[String]:
-	var result: Array[String] = []
-	for part in str(value).replace("\n", ",").split(",", false):
-		var clean := part.strip_edges()
-		if not clean.is_empty() and clean not in result:
-			result.append(clean)
-	return result
+	return ServiceContractBuilder.build(provider, profession_system)
 
 
 func _specialization_display_name(specialization_id: String) -> String:
-	match specialization_id:
-		"warrior_guardian": return "Berserker"
-		"warrior_blademaster": return "Weapon Master"
-		"shaman_spirit_caller": return "Spirit Shaman"
-		"shaman_storm_weaver": return "Elementalist"
-	return specialization_id.replace("_", " ").capitalize()
+	return ServiceContractBuilder.specialization_display_name(specialization_id)
 
 
 func _spawn_player() -> void:
@@ -970,12 +537,21 @@ func _setup_chunk_world() -> void:
 	var village_footprint := SettlementCatalog.footprint(settlement_instance_data)
 	chunk_world = ChunkWorld.attach(self, player, seed_value, {
 		"chunk_size": 16,
-		"view_radius_chunks": 5,
+		"view_radius_chunks": 8,
 		"detail_radius_chunks": 2,
 		"decorations_per_chunk": 30,
 		"tree_model_ref": "cubeforge://models/drzewo_bazowe",
-		"tree_scale_min": 1.35,
-		"tree_scale_max": 1.70,
+		"tree_model_refs": [
+			"cubeforge://models/drzewo_bazowe",
+			"cubeforge://models/tree_verdant_01",
+			"cubeforge://models/tree_verdant_02",
+			"cubeforge://models/tree_verdant_03",
+			"cubeforge://models/tree_verdant_04",
+			"cubeforge://models/tree_verdant_05",
+			"cubeforge://models/tree_verdant_06",
+		],
+		"tree_scale_min": 2.7,
+		"tree_scale_max": 3.4,
 		"build_budget": 4,
 		"decoration_exclusions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
 		"terrain_flatten_regions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
@@ -1026,6 +602,7 @@ func _ensure_village_service_menu() -> bool:
 	village_service_menu.name = "VillageServiceMenu"
 	add_child(village_service_menu)
 	village_service_menu.bind(village_service_system, GameState)
+	menus.register("village_service", village_service_menu)
 	village_service_menu.service_action_requested.connect(_on_village_service_action_requested)
 	village_service_menu.forge_requested.connect(_on_village_forge_requested)
 	village_service_menu.closed.connect(_on_village_service_menu_closed)
@@ -1055,6 +632,7 @@ func _build_first_settlement_poi(poi_definition: Dictionary) -> Node3D:
 		var provider: Area3D = NpcServiceProvider.create(provider_definition)
 		provider.set_meta("settlement_record", record.duplicate(true))
 		marker.add_child(provider)
+		provider.scale = Vector3.ONE / PurrianVillageBuilder.BUILD_SCALE
 		_ensure_service_quest_marker(provider)
 		_set_service_quest_marker(provider, quest_manager.get_marker_state(str(record.get("id", ""))))
 
@@ -1063,6 +641,8 @@ func _build_first_settlement_poi(poi_definition: Dictionary) -> Node3D:
 		var village_anvil: Node3D = CraftingStation.create_from_preset("anvil_forge", "hearthglow_anvil")
 		village_anvil.add_to_group("crafting_stations")
 		anvil_marker.add_child(village_anvil)
+		# Wioska jest budowana w BUILD_SCALE, wiec zasieg uslugi kowadla rosnie razem z nia.
+		village_anvil.interaction_radius = float(village_anvil.interaction_radius) * PurrianVillageBuilder.BUILD_SCALE
 		crafting_stations.append(village_anvil)
 	var discovery := village_root.get_node_or_null("DiscoveryArea") as Area3D
 	if discovery != null:
@@ -1195,7 +775,7 @@ func _nearest_crafting_station(actor_position: Vector3) -> Node3D:
 
 
 func _open_crafting_station(actor: Node3D, station: Node3D) -> bool:
-	if get_tree().paused or _is_equipment_menu_open() or _is_class_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not menus.can_open():
 		return false
 	var interaction: Dictionary = station.request_interaction(actor.global_position)
 	if not bool(interaction.get("ok", false)):
@@ -1205,8 +785,7 @@ func _open_crafting_station(actor: Node3D, station: Node3D) -> bool:
 	crafting_menu.bind(profession_system, GameState.inventory)
 	crafting_menu.open_for_station(station.get_summary())
 	crafting_menu.process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	GameState.message_requested.emit("Opened: %s" % str(station.display_name))
 	return true
 
@@ -1241,8 +820,11 @@ func _begin_gathering(actor: Node3D, resource: Node3D) -> bool:
 		return true
 	_active_harvest = resource
 	GameState.message_requested.emit("Gathering: %s (%.1f s)" % [str(resource.display_name), float(resource.harvest_time)])
-	var timer := get_tree().create_timer(float(resource.harvest_time))
-	timer.timeout.connect(func(): _complete_gathering(actor, resource))
+	var timer := get_tree().create_timer(float(resource.harvest_time), false)
+	var epoch := _world_epoch
+	timer.timeout.connect(func():
+		if epoch == _world_epoch:
+			_complete_gathering(actor, resource))
 	return true
 
 
@@ -1348,6 +930,10 @@ func _setup_rest_encounters() -> void:
 	rest_encounter_system.name = "RestEncounterSystem"
 	add_child(rest_encounter_system)
 	rest_encounter_system.import_state(GameState.world_state.get("rest_encounters", {}))
+	rest_controller = RestControllerScript.new()
+	rest_controller.name = "RestController"
+	add_child(rest_controller)
+	rest_controller.configure(self)
 
 
 func _on_world_time_changed(snapshot: Dictionary) -> void:
@@ -1355,7 +941,7 @@ func _on_world_time_changed(snapshot: Dictionary) -> void:
 		return
 	var minute := float(snapshot.get("minute_of_day", 480.0))
 	var daylight := clampf(sin((minute - 360.0) / 720.0 * PI), 0.0, 1.0)
-	sun_light.light_energy = lerpf(0.08, 0.9, daylight)
+	sun_light.light_energy = lerpf(0.1, 1.05, daylight)
 	sun_light.rotation_degrees.x = lerpf(-8.0, -58.0, daylight)
 	_atmosphere_snapshot = snapshot.duplicate(true)
 	AtmosphereScript.apply_time(world_environment.environment, _atmosphere_snapshot, _atmosphere_dungeon_blend)
@@ -1513,6 +1099,7 @@ func _setup_crafting_menu() -> void:
 	crafting_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(crafting_menu)
 	crafting_menu.bind(profession_system, GameState.inventory)
+	menus.register("crafting", crafting_menu)
 	crafting_menu.craft_requested.connect(_on_craft_requested)
 	crafting_menu.closed.connect(_on_crafting_menu_closed)
 
@@ -1524,6 +1111,7 @@ func _setup_class_menu() -> void:
 	add_child(class_menu)
 	class_menu.layer = 50
 	class_menu.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	menus.register("class", class_menu)
 	class_menu.selection_requested.connect(_on_class_selection_requested)
 	class_menu.closed.connect(_on_class_menu_closed)
 
@@ -1535,6 +1123,7 @@ func _setup_equipment_menu() -> void:
 	equipment_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(equipment_menu)
 	equipment_menu.bind_player(player)
+	menus.register("equipment", equipment_menu)
 	equipment_menu.equip_requested.connect(_on_equipment_equip_requested)
 	equipment_menu.unequip_requested.connect(_on_equipment_unequip_requested)
 	equipment_menu.closed.connect(_on_equipment_menu_closed)
@@ -1547,6 +1136,7 @@ func _setup_adventure_menu() -> void:
 	adventure_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(adventure_menu)
 	adventure_menu.bind(profession_system, player)
+	menus.register("adventure", adventure_menu)
 	adventure_menu.equipment_requested.connect(_on_adventure_equipment_requested)
 	adventure_menu.closed.connect(_on_adventure_menu_closed)
 
@@ -1560,6 +1150,7 @@ func _setup_camping() -> void:
 	camp_menu.name = "CampMenu"
 	add_child(camp_menu)
 	camp_menu.bind(camp_placement_system, GameState.inventory)
+	menus.register("camp", camp_menu)
 	camp_menu.preview_requested.connect(_on_camp_preview_requested)
 	camp_menu.preview_cancel_requested.connect(_on_camp_preview_cancel_requested)
 	camp_menu.placement_requested.connect(_on_camp_placement_requested)
@@ -1598,16 +1189,11 @@ func _camp_definitions_from_database() -> Dictionary:
 
 
 func _open_class_menu() -> bool:
-	if get_tree().paused or not is_instance_valid(class_menu):
-		return false
-	if _is_crafting_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
-		return false
-	if class_menu.has_method("is_open") and class_menu.is_open():
+	if not is_instance_valid(class_menu) or not menus.can_open():
 		return false
 	if not class_menu.open_menu(GameState.player_class, GameState.specialization):
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1616,7 +1202,11 @@ func _on_class_selection_requested(class_id: String, specialization_id: String) 
 		GameState.message_requested.emit("This class path cannot be selected")
 		_resume_after_class_menu()
 		return
-	var preferred_weapon := "kostur_poczatkujacego" if class_id == "shaman" else "drewniany_miecz"
+	var preferred_weapon := "drewniany_miecz"
+	if class_id == "shaman":
+		preferred_weapon = "kostur_poczatkujacego"
+	elif class_id == "vulpin":
+		preferred_weapon = "luk_poczatkujacego"
 	if int(GameState.inventory.get(preferred_weapon, 0)) > 0:
 		GameState.equip_item(preferred_weapon, false)
 	if is_instance_valid(player) and player.has_method("reconfigure_class"):
@@ -1630,19 +1220,15 @@ func _on_class_menu_closed() -> void:
 
 
 func _resume_after_class_menu() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _open_equipment_menu() -> bool:
-	if get_tree().paused or not is_instance_valid(equipment_menu):
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not is_instance_valid(equipment_menu) or not menus.can_open():
 		return false
 	if not equipment_menu.open_menu():
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1655,19 +1241,15 @@ func _on_equipment_unequip_requested(slot_id: String) -> void:
 
 
 func _on_equipment_menu_closed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _open_adventure_menu(initial_tab: String = "professions") -> bool:
-	if get_tree().paused or not is_instance_valid(adventure_menu):
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open():
+	if not is_instance_valid(adventure_menu) or not menus.can_open():
 		return false
 	if not adventure_menu.open_menu(initial_tab):
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1679,20 +1261,16 @@ func _on_adventure_equipment_requested() -> void:
 
 
 func _on_adventure_menu_closed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _open_camp_menu() -> bool:
-	if get_tree().paused or _resting or not is_instance_valid(camp_menu):
-		return false
-	if _is_crafting_menu_open() or _is_class_menu_open() or _is_equipment_menu_open() or _is_adventure_menu_open() or _is_village_service_menu_open() or _is_camp_menu_open():
+	if _resting or not is_instance_valid(camp_menu) or not menus.can_open():
 		return false
 	camp_menu.bind(camp_placement_system, GameState.inventory)
 	if not camp_menu.open_menu():
 		return false
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menus.mark_opened()
 	return true
 
 
@@ -1703,8 +1281,7 @@ func _on_camp_preview_requested(camp_type: String) -> void:
 		camp_menu.finish_placement(false)
 		return
 	camp_menu.enter_world_preview()
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 	GameState.message_requested.emit("Aim with movement, then press E or LMB to place. Esc cancels.")
 
 
@@ -1712,8 +1289,7 @@ func _on_camp_preview_cancel_requested() -> void:
 	if is_instance_valid(camp_placement_system):
 		camp_placement_system.cancel_preview()
 	if is_instance_valid(camp_menu) and camp_menu.return_from_world_preview():
-		get_tree().paused = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		menus.mark_opened()
 
 
 func _on_camp_placement_requested(_camp_type: String) -> void:
@@ -1744,32 +1320,31 @@ func _confirm_camp_preview() -> void:
 func _on_camp_menu_closed() -> void:
 	if is_instance_valid(camp_placement_system) and camp_placement_system.is_preview_active():
 		camp_placement_system.cancel_preview()
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _is_crafting_menu_open() -> bool:
-	return is_instance_valid(crafting_menu) and crafting_menu.has_method("is_open") and crafting_menu.is_open()
+	return menus.is_open("crafting")
 
 
 func _is_class_menu_open() -> bool:
-	return is_instance_valid(class_menu) and class_menu.has_method("is_open") and class_menu.is_open()
+	return menus.is_open("class")
 
 
 func _is_equipment_menu_open() -> bool:
-	return is_instance_valid(equipment_menu) and equipment_menu.has_method("is_open") and equipment_menu.is_open()
+	return menus.is_open("equipment")
 
 
 func _is_adventure_menu_open() -> bool:
-	return is_instance_valid(adventure_menu) and adventure_menu.has_method("is_open") and adventure_menu.is_open()
+	return menus.is_open("adventure")
 
 
 func _is_village_service_menu_open() -> bool:
-	return is_instance_valid(village_service_menu) and village_service_menu.has_method("is_open") and village_service_menu.is_open()
+	return menus.is_open("village_service")
 
 
 func _is_camp_menu_open() -> bool:
-	return is_instance_valid(camp_menu) and camp_menu.has_method("is_open") and camp_menu.is_open()
+	return menus.is_open("camp")
 
 
 func _on_village_service_action_requested(_npc_id: String, service_id: String, offer_id: String) -> void:
@@ -1810,8 +1385,7 @@ func _on_village_forge_requested(linked_station_id: String) -> void:
 
 func _on_village_service_menu_closed() -> void:
 	_active_service_contract.clear()
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _on_craft_requested(profession_id: String, recipe_id: String, quantity: int) -> void:
@@ -1835,8 +1409,7 @@ func _on_craft_requested(profession_id: String, recipe_id: String, quantity: int
 
 
 func _on_crafting_menu_closed() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	menus.mark_closed()
 
 
 func _item_name(item_id: String) -> String:
@@ -1889,7 +1462,7 @@ func _set_service_quest_marker(provider: Area3D, marker_state: String) -> void:
 
 func _setup_quest_chain() -> void:
 	quest_manager = QuestJournalScript.new()
-	quest_manager.name = "PurrianScoutQuestChain"
+	quest_manager.name = "QuestJournal"
 	add_child(quest_manager)
 	quest_manager.configure(KostkaDB.get_all("quests"), _quest_npc_names())
 	if not GameState.quest_state.is_empty():
@@ -2012,13 +1585,19 @@ func _update_quest_marker() -> void:
 func _on_slime_defeated(position: Vector3, loot_table: String, xp_reward: int) -> void:
 	_handle_enemy_defeated("lesny_slime", position, loot_table, xp_reward, [{"item_id": "galaz", "count": 1}])
 	var timer := get_tree().create_timer(6.0)
-	timer.timeout.connect(func(): _spawn_slime(_slime_spawns[randi() % _slime_spawns.size()]))
+	var epoch := _world_epoch
+	timer.timeout.connect(func():
+		if epoch == _world_epoch:
+			_spawn_slime(_slime_spawns[randi() % _slime_spawns.size()]))
 
 
 func _on_beetle_defeated(position: Vector3, loot_table: String, xp_reward: int) -> void:
 	_handle_enemy_defeated("kamienny_zuk", position, loot_table, xp_reward, [{"item_id": "ruda_zlota", "count": 1}])
 	var timer := get_tree().create_timer(9.0)
-	timer.timeout.connect(func(): _spawn_stone_beetle(_beetle_spawns[randi() % _beetle_spawns.size()]))
+	var epoch := _world_epoch
+	timer.timeout.connect(func():
+		if epoch == _world_epoch:
+			_spawn_stone_beetle(_beetle_spawns[randi() % _beetle_spawns.size()]))
 
 
 func _on_rest_slime_defeated(position: Vector3, loot_table: String, xp_reward: int) -> void:
@@ -2083,7 +1662,7 @@ func _build_environment() -> void:
 	add_child(world_environment)
 	sun_light = DirectionalLight3D.new()
 	sun_light.rotation_degrees = Vector3(-48, -32, 0)
-	sun_light.light_energy = 0.88
+	sun_light.light_energy = 1.02
 	sun_light.shadow_enabled = true
 	add_child(sun_light)
 

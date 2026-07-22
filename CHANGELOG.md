@@ -1,13 +1,46 @@
 # Changelog
 
-## Unreleased — Shaman Canonical Combat 0.39
+## Unreleased — Content Pass 0.40b
 
-- Przeniesiono Shamana na wspólną pętlę `LMB → Spirit → ładowany RMB`: trafienie podstawowe daje 10 Spirit, Totemic Burst zużywa 25–100, a stamina ruchu pozostaje osobna.
-- Spirit Shaman i Elementalist mają po 6 grywalnych zdolności, z których 4 są aktywne na pasku. Wdrożono totemy z twardym limitem, reakcję Wet + Lightning ×1,25 i lekkie voxelowe VFX.
-- Pełna regresja Godota przechodzi 66/66, test kontrolera Shamana 59/59, integracja gracza 45/45 i test wizualny na Intel UHD 620.
-- Runner QA używa izolowanego AppData oraz `--disable-crash-handler`, dzięki czemu automatyczne testy nie wyświetlają systemowych okien awarii.
+- 18 autorskich drzew voxelowych (po 6 sylwetek na biom: Verdant/Gloamwood/Ashen) z pionowymi gradientami kolorów; generator `scripts/generate_tree_models.py`, assety w `04_Assets/trees` i w danych gry.
+- `chunk_world` obsługuje warianty drzew (`tree_model_refs`): Purriańska Łąka losuje deterministycznie spośród 7 modeli; kolizje pni działają dla wszystkich wariantów.
+- `AI_COLLABORATION.md`: obowiązkowe zasady pracy sesji AI (git jako źródło prawdy, zakaz kopiowania drzew plików, pliki krytyczne, parytet loaderów).
+- D-053: zagadki świata — kryształy otwierające skarbce, przedmioty do mechanizmów, sekrety środowiskowe, skrzynia na końcu każdego dungeonu.
+- D-054: szósta rodzina klas Vulpin (motyw lisa, walka dystansowa, zasób Cunning, spec Trickster/Longshot) — projekt zatwierdzony, wdrożenie po balansie Warrior/Shaman.
+- Macierz Full 67/67 GREEN.
 
-## Main Menu 0.38
+
+## Unreleased — Visual Pass 0.40
+
+- Cieniowanie ścianek voxeli wg kierunku (góra 100%, boki 86/78%, spód 55%) + podbite nasycenie — czytelne krawędzie i żywsze kolory bez kosztu wydajności.
+- Żywsza atmosfera: jaśniejsze niebo i słońce, zieleńsza paleta łąki, mgła odsunięta (gęstość dnia 0.012 → 0.006).
+- Horyzont 80 → 128 m: promień terenu 5 → 8 chunków (61 → 145), kamera far 90 → 170.
+- Drzewa ×2 (skala 2.7–3.4) z kolizjami pni przez PhysicsServer3D — zero dodatkowych węzłów sceny.
+- Wioska First Hearth ×2 (BUILD_SCALE), NPC w naturalnej skali, zasięg kowadła skalowany z wioską, podwojony footprint.
+- Losowa siła patroli: seedowana wariancja poziomu od -2 do +5, komunikowana kolorem zagrożenia.
+- Zaktualizowane kontrakty: horyzont 145 chunków/128 m, budżet idle 1450 węzłów (zmierzone 1293), footprint 48 m; macierz Full 67/67 GREEN.
+
+
+## Unreleased — Threat & Combo 0.39 (Faza B1+B2)
+
+- Kolory zagrożenia zamiast liczby poziomu: szary/zielony/żółty/pomarańczowy/czerwony nad każdym przeciwnikiem (`ThreatMarker`), klasyfikacja w `MythboundsCombatBalance.threat_color`.
+- Pressure combo: trafienia budują punkty, unik podtrzymuje, mocny otrzymany cios (≥18% HP) resetuje; okna 2,2/1,8/1,5 s zgodnie z wizją.
+- Kary trudnych celów: pomarańczowy zaczyna od 55% obrażeń i wraca do 100% przy combo 30; czerwony zaczyna od 10% i dochodzi do pułapu 75% przy combo 60. Zielone/żółte cele bez zmian — kontrakt TTK nienaruszony.
+- Cały tor obrażeń gracza (LMB, atak Shamana, zdolności obu klas) przechodzi przez `player.deal_damage_to`.
+- HUD pokazuje licznik combo (od x2; kolor zmienia się przy 20 i 50).
+- Nowy test `threat_combo_test.gd`: 41 kontroli klasyfikacji, kar, okien i modułu combo.
+
+
+## Unreleased — Przejęcie i konsolidacja
+
+- Przywrócono refaktor `game.gd` (moduły playground/rest/menu/service) na kodzie 0.38; plik ma 1707 linii i niezmienione API testów.
+- Wprowadzono wspólną stałą `GAME_VERSION` (badge nie pokazuje już 0.35 przy kodzie 0.38).
+- Ponownie przywrócono parytet obu kopii `kostka_database.gd` i nazwę węzła `QuestJournal`.
+- D-052: profesje otrzymują Znajomość biomu (0–50 per profesja × typ biomu) obok trwałego globalnego poziomu 1–300; reset per kraina odrzucony.
+- Zweryfikowano pełną macierz Full: 66/66 GREEN na Godot 4.7 headless (Linux).
+
+
+## Unreleased — Main Menu 0.38
 
 - Dodano angielskie menu główne Mythbounds z lekką sceną voxelową, osobnymi wejściami Continue, New Journey, Co-op, Testing Grounds, Playground, Settings i Quit.
 - Continue rozpoznaje zapis, Co-op otwiera istniejące lobby, a tryby testowe zachowują izolowane uruchamianie. Dotychczasowe argumenty host/join/test/playground nadal omijają menu.
@@ -22,7 +55,7 @@
 - Przepisano roster do 6 rodzin i 12 specjalizacji oraz zapisano pełne 72 zdolności w `docs/CLASS_COMBAT_DESIGN.md`, CubeForge i JSON-ie runtime.
 - Dodano kontrakt LMB–zasób–RMB, cztery aktywne sloty, poziomy odblokowań oraz pola kosztu, zysku zasobu i ładunków w schema/loaderach.
 - Przeniesiono unik/fikołek na `MMB`; `Ctrl` uruchamia wspinanie po pionowej ścianie i zużywa fizyczną staminę. Test ruchu przechodzi 25/25.
-- Warrior i Shaman mają kanoniczne kontrolery; pozostałe rodziny są zatwierdzonym projektem danych, nie gotową funkcją runtime.
+- Warrior ma kanoniczny kontroler, Shaman zachowuje starszy grywalny prototyp; pozostałe rodziny są zatwierdzonym projektem danych, nie gotową funkcją runtime.
 - Modeler otrzymał edytor assetów budynkowych: profil 64×64×96, presety domu, ściany, dachu, drzwi, okna i lampy oraz publikację do `building_assets`.
 
 ## Unreleased — Sponsor GDD

@@ -72,11 +72,10 @@ func _run() -> void:
 	var spirit_snapshot: Dictionary = player.get_ability_snapshot()
 	_check(_controller_count(player) == 1 and player.get_node_or_null("ShamanAbilities") != null, "class reconfiguration leaves exactly one Shaman controller")
 	_check(_ability_ids(spirit_snapshot) == PackedStringArray([
-		"shaman_spirit_bolt", "shaman_renewal_totem", "shaman_ancestral_wave", "shaman_wolf_claws"
-	]), "Spirit Shaman exposes four canonical active slots")
+		"pocisk_ducha", "totem_odnowy", "echo_przodkow"
+	]), "Spirit Caller exposes Bolt, Totem and Echo in three slots")
 	_check(str(spirit_snapshot.get("resource_name", "")) == "spirit", "Shaman snapshot exposes its separate Spirit resource")
-	var spirit_at_start := float(spirit_snapshot.get("resource_current", -1.0))
-	_check(float(spirit_snapshot.get("resource_max", 0.0)) > 0.0 and spirit_at_start >= 0.0 and spirit_at_start < 1.0 and int(spirit_snapshot.get("active_slot_count", 0)) == 4, "Shaman starts effectively empty and exposes four active slots")
+	_check(float(spirit_snapshot.get("resource_max", 0.0)) > 0.0 and float(spirit_snapshot.get("resource_current", -1.0)) >= 0.0, "Spirit snapshot exposes current and maximum values")
 	_check(is_equal_approx(float(player.stamina), physical_stamina), "switching to Shaman preserves physical stamina")
 	_check(not is_equal_approx(float(spirit_snapshot.get("resource_current", -1.0)), float(player.stamina)), "Spirit is independent from physical stamina")
 	var expected_shaman: Dictionary = database.build_character("purrianie", "male", "shaman", game_state.specialization, game_state.level)
@@ -95,10 +94,8 @@ func _run() -> void:
 	var staff_progress_before := _skill_progress(game_state.weapon_skills.get("kostury", {}))
 	var target_health_before := target.health
 	player.attack_cooldown = 0.0
-	var spirit_before_lmb := float(player.get_ability_snapshot().get("resource_current", 0.0))
 	player.attack()
 	_check(target.health < target_health_before, "Shaman basic staff attack damages a stable forward target")
-	_check(is_equal_approx(float(player.get_ability_snapshot().get("resource_current", 0.0)) - spirit_before_lmb, 10.0), "confirmed Shaman LMB hit generates ten Spirit")
 	var staff_progress_after_attack := _skill_progress(game_state.weapon_skills.get("kostury", {}))
 	_check(staff_progress_after_attack > staff_progress_before, "successful Shaman basic attack advances staff proficiency")
 	game_state.unequip_slot("weapon", false, false)
@@ -107,7 +104,6 @@ func _run() -> void:
 	player.attack()
 	_check(is_equal_approx(target.health, unarmed_health_before) and _skill_progress(game_state.weapon_skills.get("kostury", {})) == staff_progress_after_attack, "an empty weapon slot cannot deal basic-attack damage or farm proficiency")
 	game_state.equip_item_to_slot("kostur_poczatkujacego", "weapon", false, false)
-	player.ability_controller.call("set_resource", 40.0)
 
 	var stamina_before_spell := float(player.stamina)
 	var spirit_before_spell := float(player.get_ability_snapshot().get("resource_current", 0.0))
@@ -126,17 +122,10 @@ func _run() -> void:
 	var storm_snapshot: Dictionary = player.get_ability_snapshot()
 	_check(_controller_count(player) == 1, "specialization reconfiguration keeps one controller")
 	_check(_ability_ids(storm_snapshot) == PackedStringArray([
-		"shaman_fire_totem", "shaman_chain_lightning", "shaman_tidal_wave", "shaman_stone_spikes"
-	]), "Elementalist exposes four canonical active slots")
+		"pocisk_ducha", "totem_odnowy", "lancuch_blyskawic"
+	]), "Storm Weaver dynamically replaces Echo with Chain Lightning")
 	_check(str(storm_snapshot.get("specialization_id", "")) == "shaman_storm_weaver", "snapshot reports the active Shaman specialization")
 	_check(is_equal_approx(float(player.stamina), physical_stamina), "changing Shaman specialization preserves physical stamina")
-	player.ability_controller.call("set_resource", 100.0)
-	var shaman_health_before_burst := target.health
-	player._class_power_charge_time = player.CLASS_POWER_MAX_CHARGE_SECONDS
-	player._class_power_charging = true
-	player.call("_use_class_power_action")
-	_check(target.health < shaman_health_before_burst and is_zero_approx(float(player.get_ability_snapshot().get("resource_current", -1.0))), "fully charged Shaman RMB spends 100 Spirit and damages the target")
-	_check(is_equal_approx(float(player.stamina), physical_stamina), "Shaman RMB remains independent from movement stamina")
 
 	_check(game_state.set_player_class("warrior", "warrior_blademaster"), "GameState can return to Warrior")
 	_check(str(game_state.equipped.get("weapon", "")).is_empty(), "returning to Warrior safely unequips the Shaman-only staff")
@@ -220,7 +209,7 @@ func _check(condition: bool, label: String) -> void:
 
 func _finish() -> void:
 	if failures.is_empty():
-		print("CUBEFORGE_PLAYER_CLASS_RUNTIME_OK checks=45")
+		print("CUBEFORGE_PLAYER_CLASS_RUNTIME_OK checks=42")
 		quit(0)
 	else:
 		print("CUBEFORGE_PLAYER_CLASS_RUNTIME_FAILED: ", failures)
