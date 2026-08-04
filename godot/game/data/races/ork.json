@@ -7,12 +7,12 @@
   "landmarks_vu": {
     "ground": 0,
     "knee": 3.0,
-    "hip": 6.0,
-    "chest": 10.5,
-    "neck": 12.0,
-    "eye_line": 16.5,
-    "body_top": 21.0,
-    "ear_top": 23.5
+    "hip": 5.0,
+    "chest": 9.5,
+    "neck": 11.0,
+    "eye_line": 15.5,
+    "body_top": 20.0,
+    "ear_top": 22.5
   },
   "silhouette_note": "Mocna, szeroka sylwetka, zielona skora i male kly.",
   "bones": [
@@ -35,7 +35,7 @@
       "parent": "Root",
       "offset_vu": [
         0.0,
-        6.0,
+        5.0,
         0.0
       ],
       "rotation_deg": [
@@ -245,7 +245,7 @@
       "parent": "ThighL",
       "offset_vu": [
         0.0,
-        -2.5,
+        -1.5,
         0.0
       ],
       "rotation_deg": [
@@ -259,7 +259,7 @@
       "parent": "ThighR",
       "offset_vu": [
         0.0,
-        -2.5,
+        -1.5,
         0.0
       ],
       "rotation_deg": [
@@ -273,7 +273,7 @@
       "parent": "ShinL",
       "offset_vu": [
         0.0,
-        -2.0,
+        -1.5,
         0.0
       ],
       "rotation_deg": [
@@ -287,7 +287,7 @@
       "parent": "ShinR",
       "offset_vu": [
         0.0,
-        -2.0,
+        -1.5,
         0.0
       ],
       "rotation_deg": [
@@ -412,7 +412,7 @@
       "bone": "HandL",
       "offset_vu": [
         0.0,
-        -1.0,
+        -1.5,
         0.0
       ]
     },
@@ -421,7 +421,7 @@
       "bone": "HandR",
       "offset_vu": [
         0.0,
-        -1.0,
+        -1.5,
         0.0
       ]
     },
@@ -430,8 +430,8 @@
       "bone": "HandL",
       "offset_vu": [
         0.0,
-        -2.0,
-        1.0
+        -2.5,
+        1.5
       ]
     },
     {
@@ -439,8 +439,8 @@
       "bone": "HandR",
       "offset_vu": [
         0.0,
-        -2.0,
-        1.0
+        -2.5,
+        1.5
       ]
     },
     {
@@ -448,8 +448,8 @@
       "bone": "HandL",
       "offset_vu": [
         0.0,
-        -1.0,
-        0.5
+        -1.5,
+        1.0
       ]
     },
     {
@@ -457,8 +457,8 @@
       "bone": "HandR",
       "offset_vu": [
         0.0,
-        -1.0,
-        0.5
+        -1.5,
+        1.0
       ]
     },
     {
@@ -466,7 +466,7 @@
       "bone": "ThighL",
       "offset_vu": [
         0.0,
-        -1.5,
+        -1.0,
         0.0
       ]
     },
@@ -475,7 +475,7 @@
       "bone": "ThighR",
       "offset_vu": [
         0.0,
-        -1.5,
+        -1.0,
         0.0
       ]
     },
@@ -502,7 +502,7 @@
       "bone": "FootL",
       "offset_vu": [
         0.0,
-        -0.5,
+        -1.0,
         0.0
       ]
     },
@@ -511,7 +511,7 @@
       "bone": "FootR",
       "offset_vu": [
         0.0,
-        -0.5,
+        -1.0,
         0.0
       ]
     }
@@ -687,14 +687,14 @@
       "socket": "SOCKET_HandL",
       "kind": "armor",
       "fit_min": [
-        -1.0,
-        -1.0,
-        -1.0
+        -1.5,
+        -1.5,
+        -1.5
       ],
       "fit_size": [
-        2.0,
-        2.0,
-        2.0
+        3.0,
+        3.0,
+        3.0
       ],
       "shell": 0.0,
       "hides": [
@@ -707,14 +707,14 @@
       "socket": "SOCKET_HandR",
       "kind": "armor",
       "fit_min": [
-        -1.0,
-        -1.0,
-        -1.0
+        -1.5,
+        -1.5,
+        -1.5
       ],
       "fit_size": [
-        2.0,
-        2.0,
-        2.0
+        3.0,
+        3.0,
+        3.0
       ],
       "shell": 0.0,
       "hides": [
@@ -761,14 +761,14 @@
       "socket": "SOCKET_ThighL",
       "kind": "armor",
       "fit_min": [
-        -1.0,
         -1.5,
-        -1.0
+        -1.0,
+        -1.5
       ],
       "fit_size": [
-        2.0,
         2.5,
-        2.0
+        1.5,
+        2.5
       ],
       "shell": 0.0,
       "hides": []
@@ -777,14 +777,14 @@
       "socket": "SOCKET_ThighR",
       "kind": "armor",
       "fit_min": [
-        -1.0,
         -1.5,
-        -1.0
+        -1.0,
+        -1.5
       ],
       "fit_size": [
-        2.0,
         2.5,
-        2.0
+        1.5,
+        2.5
       ],
       "shell": 0.0,
       "hides": [],
@@ -794,12 +794,12 @@
       "socket": "SOCKET_ShinL",
       "kind": "armor",
       "fit_min": [
-        -1.0,
-        -2.0,
+        -1.5,
+        -2.5,
         -1.5
       ],
       "fit_size": [
-        2.0,
+        2.5,
         3.0,
         4.0
       ],
@@ -814,12 +814,12 @@
       "socket": "SOCKET_ShinR",
       "kind": "armor",
       "fit_min": [
-        -1.0,
-        -2.0,
+        -1.5,
+        -2.5,
         -1.5
       ],
       "fit_size": [
-        2.0,
+        2.5,
         3.0,
         4.0
       ],
@@ -1376,14 +1376,14 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        -0.5,
-        -2.0,
-        -1.0
+        -1.0,
+        -3.0,
+        -1.5
       ],
       "size": [
-        1.0,
         2.0,
-        2.0
+        3.0,
+        3.0
       ],
       "color": "skin_light"
     },
@@ -1392,14 +1392,14 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        -1.0,
-        -2.0,
-        -0.5
+        -1.5,
+        -3.0,
+        -1.0
       ],
       "size": [
         0.5,
-        2.0,
-        1.0
+        3.0,
+        2.0
       ],
       "color": "skin_light"
     },
@@ -1408,14 +1408,14 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        0.5,
-        -2.0,
-        -0.5
+        1.0,
+        -3.0,
+        -1.0
       ],
       "size": [
         0.5,
-        2.0,
-        1.0
+        3.0,
+        2.0
       ],
       "color": "skin_light"
     },
@@ -1424,13 +1424,13 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        -1.0,
         -1.5,
-        -1.0
+        -2.5,
+        -1.5
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1440,13 +1440,13 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        0.5,
-        -1.5,
-        -1.0
+        1.0,
+        -2.5,
+        -1.5
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1456,13 +1456,13 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        -1.0,
         -1.5,
-        0.5
+        -2.5,
+        1.0
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1472,13 +1472,13 @@
       "bone": "HandL",
       "group": "HandL",
       "min": [
-        0.5,
-        -1.5,
-        0.5
+        1.0,
+        -2.5,
+        1.0
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1520,14 +1520,14 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        -0.5,
-        -2.0,
-        -1.0
+        -1.0,
+        -3.0,
+        -1.5
       ],
       "size": [
-        1.0,
         2.0,
-        2.0
+        3.0,
+        3.0
       ],
       "color": "skin_light"
     },
@@ -1536,14 +1536,14 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        -1.0,
-        -2.0,
-        -0.5
+        -1.5,
+        -3.0,
+        -1.0
       ],
       "size": [
         0.5,
-        2.0,
-        1.0
+        3.0,
+        2.0
       ],
       "color": "skin_light"
     },
@@ -1552,14 +1552,14 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        0.5,
-        -2.0,
-        -0.5
+        1.0,
+        -3.0,
+        -1.0
       ],
       "size": [
         0.5,
-        2.0,
-        1.0
+        3.0,
+        2.0
       ],
       "color": "skin_light"
     },
@@ -1568,13 +1568,13 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        -1.0,
         -1.5,
-        -1.0
+        -2.5,
+        -1.5
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1584,13 +1584,13 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        0.5,
-        -1.5,
-        -1.0
+        1.0,
+        -2.5,
+        -1.5
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1600,13 +1600,13 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        -1.0,
         -1.5,
-        0.5
+        -2.5,
+        1.0
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1616,13 +1616,13 @@
       "bone": "HandR",
       "group": "HandR",
       "min": [
-        0.5,
-        -1.5,
-        0.5
+        1.0,
+        -2.5,
+        1.0
       ],
       "size": [
         0.5,
-        1.0,
+        2.0,
         0.5
       ],
       "color": "skin_light"
@@ -1632,14 +1632,14 @@
       "bone": "ThighL",
       "group": "ThighL",
       "min": [
-        -1.0,
-        -2.5,
-        -1.0
+        -1.5,
+        -1.5,
+        -1.5
       ],
       "size": [
-        2.0,
         2.5,
-        2.0
+        1.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1648,14 +1648,14 @@
       "bone": "ShinL",
       "group": "ShinL",
       "min": [
-        -1.0,
-        -2.0,
-        -1.0
+        -1.5,
+        -1.5,
+        -1.5
       ],
       "size": [
-        2.0,
-        2.0,
-        2.0
+        2.5,
+        1.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1664,13 +1664,13 @@
       "bone": "FootL",
       "group": "FootL",
       "min": [
-        -0.5,
         -1.0,
-        -1.0
+        -1.5,
+        -1.5
       ],
       "size": [
-        1.0,
-        1.0,
+        1.5,
+        1.5,
         4.0
       ],
       "color": "skin_light"
@@ -1680,13 +1680,13 @@
       "bone": "FootL",
       "group": "FootL",
       "min": [
-        -1.0,
-        -1.0,
-        -0.5
+        -1.5,
+        -1.5,
+        -1.0
       ],
       "size": [
         0.5,
-        1.0,
+        1.5,
         3.0
       ],
       "color": "skin_light"
@@ -1697,13 +1697,77 @@
       "group": "FootL",
       "min": [
         0.5,
-        -1.0,
-        -0.5
+        -1.5,
+        -1.0
       ],
       "size": [
         0.5,
-        1.0,
+        1.5,
         3.0
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL04",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -1.5,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL05",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        0.5,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL06",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -1.5,
+        -1.0,
+        2.0
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL07",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        0.5,
+        -1.0,
+        2.0
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
       ],
       "color": "skin_light"
     },
@@ -1712,14 +1776,14 @@
       "bone": "ThighR",
       "group": "ThighR",
       "min": [
-        -1.0,
-        -2.5,
-        -1.0
+        -1.5,
+        -1.5,
+        -1.5
       ],
       "size": [
-        2.0,
         2.5,
-        2.0
+        1.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1728,14 +1792,14 @@
       "bone": "ShinR",
       "group": "ShinR",
       "min": [
-        -1.0,
-        -2.0,
-        -1.0
+        -1.5,
+        -1.5,
+        -1.5
       ],
       "size": [
-        2.0,
-        2.0,
-        2.0
+        2.5,
+        1.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1744,13 +1808,13 @@
       "bone": "FootR",
       "group": "FootR",
       "min": [
-        -0.5,
         -1.0,
-        -1.0
+        -1.5,
+        -1.5
       ],
       "size": [
-        1.0,
-        1.0,
+        1.5,
+        1.5,
         4.0
       ],
       "color": "skin_light"
@@ -1760,13 +1824,13 @@
       "bone": "FootR",
       "group": "FootR",
       "min": [
-        -1.0,
-        -1.0,
-        -0.5
+        -1.5,
+        -1.5,
+        -1.0
       ],
       "size": [
         0.5,
-        1.0,
+        1.5,
         3.0
       ],
       "color": "skin_light"
@@ -1777,13 +1841,77 @@
       "group": "FootR",
       "min": [
         0.5,
-        -1.0,
-        -0.5
+        -1.5,
+        -1.0
       ],
       "size": [
         0.5,
-        1.0,
+        1.5,
         3.0
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR04",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -1.5,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR05",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        0.5,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR06",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -1.5,
+        -1.0,
+        2.0
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR07",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        0.5,
+        -1.0,
+        2.0
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
       ],
       "color": "skin_light"
     },
@@ -1937,12 +2065,12 @@
       "group": "Outfit",
       "min": [
         -4.5,
-        -1.0,
+        -0.5,
         -3.0
       ],
       "size": [
         9.0,
-        1.0,
+        0.5,
         6.0
       ],
       "color": "cloth"
@@ -1952,14 +2080,14 @@
       "bone": "ThighL",
       "group": "Outfit",
       "min": [
+        -2.0,
         -1.5,
-        -2.5,
-        -1.5
+        -2.0
       ],
       "size": [
-        3.0,
-        2.5,
-        3.0
+        3.5,
+        1.5,
+        3.5
       ],
       "color": "cloth_alt"
     },
@@ -1968,13 +2096,13 @@
       "bone": "FootL",
       "group": "Outfit",
       "min": [
-        -1.5,
-        -0.5,
-        -1.5
+        -2.0,
+        -1.0,
+        -2.0
       ],
       "size": [
-        3.0,
-        0.5,
+        3.5,
+        1.0,
         4.5
       ],
       "color": "cloth_alt"
@@ -1984,12 +2112,12 @@
       "bone": "FootL",
       "group": "Outfit",
       "min": [
+        -2.0,
         -1.5,
-        -1.0,
-        -1.5
+        -2.0
       ],
       "size": [
-        3.0,
+        3.5,
         0.5,
         4.5
       ],
@@ -2000,14 +2128,14 @@
       "bone": "ThighR",
       "group": "Outfit",
       "min": [
+        -2.0,
         -1.5,
-        -2.5,
-        -1.5
+        -2.0
       ],
       "size": [
-        3.0,
-        2.5,
-        3.0
+        3.5,
+        1.5,
+        3.5
       ],
       "color": "cloth_alt"
     },
@@ -2016,13 +2144,13 @@
       "bone": "FootR",
       "group": "Outfit",
       "min": [
-        -1.5,
-        -0.5,
-        -1.5
+        -2.0,
+        -1.0,
+        -2.0
       ],
       "size": [
-        3.0,
-        0.5,
+        3.5,
+        1.0,
         4.5
       ],
       "color": "cloth_alt"
@@ -2032,12 +2160,12 @@
       "bone": "FootR",
       "group": "Outfit",
       "min": [
+        -2.0,
         -1.5,
-        -1.0,
-        -1.5
+        -2.0
       ],
       "size": [
-        3.0,
+        3.5,
         0.5,
         4.5
       ],

@@ -215,14 +215,14 @@ def build_ears(r):
     if e is None:
         return []
     made = []
-    if e.kind == "point":                       # koci / lisi: dwa stopnie
-        # Cztery zwarte stopnie. Szesc bardzo cienkich warstw dawalo choinke,
-        # a trzy wysokie pudla - rog. Ten rytm zachowuje szeroka kocia baze.
-        widths = [1.0, 0.76, 0.46, 0.18]
-        heights = [0.34, 0.24, 0.22, 0.20]
-        depths = [1.0, 0.86, 0.68, 0.50]
+    if e.kind == "point":                       # koci / lisi: schodkowy trojkat
+        # Cztery zwarte stopnie. Cala baza zaczyna sie tuz nad czaszka, zeby
+        # ucho bylo osobna trojkatna sylwetka, a nie malym kolcem we wlosach.
+        widths = [1.0, 0.70, 0.40]
+        heights = [0.40, 0.35, 0.25]
+        depths = [1.0, 0.78, 0.56]
         y = 0.0
-        for i in range(4):
+        for i in range(3):
             width = e.width * widths[i]
             height = e.height * heights[i]
             depth = e.depth * depths[i]
@@ -230,6 +230,16 @@ def build_ears(r):
                              [-width / 2, y, -depth / 2],
                              [width, height, depth], "fur", "EarL"))
             y += height
+        # Dwa plaskie piksele wewnetrznej malzowiny. To jedyny detal ucha;
+        # pozostaje czytelny przy malej postaci i nie zmienia jej bryly.
+        made += [
+            part("EarInner01", "EarL",
+                 [-e.width * 0.25, e.height * 0.16, e.depth * 0.50],
+                 [e.width * 0.50, e.height * 0.22, 0.5], "fur_light", "EarL"),
+            part("EarInner02", "EarL",
+                 [-e.width * 0.13, e.height * 0.39, e.depth * 0.39],
+                 [e.width * 0.26, e.height * 0.18, 0.5], "fur_light", "EarL"),
+        ]
     elif e.kind == "long":                      # elfie / gnomie: schodkowy klin
         steps = 3
         for i in range(steps):
@@ -260,22 +270,24 @@ def build_muzzle(r):
     m = r.muzzle
     if m is None:
         return []
-    # Pyszczek jest pixel-artem na twarzy, nie osobna bryla.
+    # Pyszczek jest pixel-artem na twarzy, nie osobna bryla. Dwa jasne pola
+    # policzkow + maly nos i rozdzielone kaciki ust czytaja sie jak kot nawet
+    # z kamery gry. Zwarty czarny krzyzyk wygladal jak oczodoly czaszki.
     z = r.face_plane + 0.5
     pad_w = max(1.0, m.width)
     out = [
         part("MuzzlePadL", "Head", [-pad_w, m.cy - m.height, z],
-             [pad_w, m.height * 1.5, 0.5], "skin_light", "Head"),
+             [pad_w, m.height * 1.5, 0.5], "belly", "Head"),
         part("MuzzlePadR", "Head", [0, m.cy - m.height, z],
-             [pad_w, m.height * 1.5, 0.5], "skin_light", "Head"),
-        part("MuzzleNose", "Head", [-0.5, m.cy + m.height * 0.25, z + 0.5],
+             [pad_w, m.height * 1.5, 0.5], "belly", "Head"),
+        part("MuzzleNose", "Head", [-0.75, m.cy + m.height * 0.10, z + 0.5],
+             [1.5, 0.75, 0.5], "nose", "Head"),
+        part("MuzzleMouthStem", "Head", [-0.25, m.cy - m.height * 0.50, z + 0.5],
+             [0.5, 0.75, 0.5], "nose", "Head"),
+        part("MuzzleMouthL", "Head", [-1.25, m.cy - m.height * 0.70, z + 0.5],
              [1.0, 0.5, 0.5], "nose", "Head"),
-        part("MuzzleMouthL", "Head", [-1.0, m.cy - m.height * 0.45, z + 0.5],
-             [0.5, 0.5, 0.5], "eye_dark", "Head"),
-        part("MuzzleMouthCenter", "Head", [-0.5, m.cy - m.height * 0.70, z + 0.5],
-             [1.0, 0.5, 0.5], "eye_dark", "Head"),
-        part("MuzzleMouthR", "Head", [0.5, m.cy - m.height * 0.45, z + 0.5],
-             [0.5, 0.5, 0.5], "eye_dark", "Head"),
+        part("MuzzleMouthR", "Head", [0.25, m.cy - m.height * 0.70, z + 0.5],
+             [1.0, 0.5, 0.5], "nose", "Head"),
     ]
     return out
 
@@ -443,16 +455,17 @@ def build_body(r):
 # nadal czytaly sie z dystansu, ale rozstrzal jest duzo mniejszy niz wczesniej.
 # Baza jest juz w docelowej skali swiata: czlowiek (scale 1.04) wychodzi na
 # 1.75 m, czyli dokladnie tyle co dotychczas - kolizja i kamera zostaja.
-# 20 voxeli wzrostu: stopa 1 + lydka 2 + udo 3 + tors 6 + glowa 8.
-# Glowa = 40% wzrostu. Przy 45% (pierwsza proba) czytala sie jak balon,
-# a tors byl tak waski, ze rece ginely w sylwetce.
+# 20 voxeli wzrostu: nogi 4.5 + tors 5 + glowa 10.5. Glowa zajmuje nieco
+# ponad polowe postaci, jak w referencyjnej sylwetce starej voxelowej gry.
+# Dlonie sa celowo niemal tak duze jak cale przedramiona i koncza sie przy
+# biodrach. To proporcje czytelne z kamery izometrycznej, nie anatomia.
 CW_BASE = dict(
-    foot=1.0, shin=2.0, thigh=2.5, torso=5.5, neck=0.0, head=9.0,
-    torso_w=6.0, torso_d=3.5,
-    shoulder_x=3.0, shoulder_y=1.0, arm_out=1.0, arm_flare=0.0, arm_w=2.0,
-    upper_arm=2.5, forearm=2.0, hand=2.0,
-    leg_x=1.5, leg_w=2.0, foot_d=4.0,
-    head_rx=4.5, head_ry=4.5, head_rz_back=3.5, head_rz_front=3.5,
+    foot=1.5, shin=1.5, thigh=1.5, torso=5.0, neck=0.0, head=10.5,
+    torso_w=6.5, torso_d=4.0,
+    shoulder_x=3.25, shoulder_y=0.75, arm_out=1.0, arm_flare=0.0, arm_w=2.5,
+    upper_arm=1.5, forearm=0.5, hand=3.0,
+    leg_x=1.6, leg_w=2.5, foot_d=4.0,
+    head_rx=5.0, head_ry=5.0, head_rz_back=4.0, head_rz_front=4.0,
     head_n=2.8, head_m=3.6, jaw_taper=0.0, crown_taper=0.0, face_plane=3.5,
     eye_h=0.40, eye_w=2.0, eye_gap=2.0,
 )
@@ -500,12 +513,6 @@ def P(pid, name, **kw):
 #   < czlowiek 1.81 < nieumarly 1.88 < elf 1.95 < ogr 2.38
 # Strój w duchu Cube World: prosta ciemna koszula i spodnie, buty ledwo
 # zaznaczone. Kolor robi rasa, nie kroj.
-def CW_OUTFIT(**kw):
-    d = dict(top=0.86, sleeve=0.55, pants=1.0, boots=0.35, skirt=0.0, collar=False)
-    d.update(kw)
-    return Outfit(**d)
-
-
 def CW_OUTFIT(**kw):
     d = dict(top=0.88, sleeve=0.6, pants=1.0, boots=0.35, skirt=0.0, collar=False)
     d.update(kw)
@@ -621,14 +628,13 @@ ALL_RACES = [
 
     cw_race("purrianie", "Purrianie", "Plaski koci pyszczek, swietliste oczy, uszy i ogon.",
             scale=0.95, eye_style="round_glow", eye_w=3.5, eye_gap=2.25, eye_h=0.40,
-            head_corner=2.0, torso=5.5, torso_w=7.0, torso_d=4.0,
-            shoulder_x=3.5, shoulder_y=0.5, arm_out=0.75, arm_w=2.5,
-            upper_arm=2.5, forearm=2.0, hand=2.5,
-            foot=1.5, shin=2.0, thigh=2.5, leg_x=2.1, leg_w=3.0, foot_d=3.5,
-            ears=Ears(kind="point", x=3.1, y=8.25, height=3.5, width=6.0, depth=3.0,
-                      rot_l=(0, 0, 8)),
+            head_corner=2.0, torso_w=7.0, torso_d=4.0,
+            shoulder_x=3.5, arm_out=0.75, arm_w=2.5, hand=3.0,
+            leg_x=1.8, leg_w=3.0, foot_d=4.0,
+            ears=Ears(kind="point", x=3.0, y=10.3, height=4.0, width=4.0, depth=3.0,
+                      rot_l=(0, 0, 5)),
             tail=Tail(segments=5, size=2.0, back=2.0, step=2.0, taper=0.85),
-            muzzle=Muzzle(length=0.5, width=1.5, height=0.75, cy=2.8),
+            muzzle=Muzzle(length=0.5, width=1.75, height=1.0, cy=2.9),
             outfit=CW_OUTFIT(sleeve=0.7, skirt=0.25), extras="cheeks",
             palettes=[
                 P("ocean", "Oceaniczny", skin="#35606f", skin_light="#4b808c", skin_dark="#244752",
