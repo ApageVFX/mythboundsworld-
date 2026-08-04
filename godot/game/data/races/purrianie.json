@@ -6,13 +6,13 @@
   "grid_res": 1,
   "landmarks_vu": {
     "ground": 0,
-    "knee": 3.0,
-    "hip": 5.0,
-    "chest": 9.0,
-    "neck": 10.5,
-    "eye_line": 14.0,
-    "body_top": 19.0,
-    "ear_top": 23.5
+    "knee": 3.5,
+    "hip": 5.5,
+    "chest": 9.5,
+    "neck": 11.0,
+    "eye_line": 14.5,
+    "body_top": 19.5,
+    "ear_top": 23.0
   },
   "silhouette_note": "Plaski koci pyszczek, swietliste oczy, uszy i ogon.",
   "bones": [
@@ -35,7 +35,7 @@
       "parent": "Root",
       "offset_vu": [
         0.0,
-        5.0,
+        5.5,
         0.0
       ],
       "rotation_deg": [
@@ -104,8 +104,8 @@
       "id": "ShoulderL",
       "parent": "Chest",
       "offset_vu": [
-        -3.0,
-        1.0,
+        -3.5,
+        0.5,
         0.0
       ],
       "rotation_deg": [
@@ -118,8 +118,8 @@
       "id": "ShoulderR",
       "parent": "Chest",
       "offset_vu": [
-        3.0,
-        1.0,
+        3.5,
+        0.5,
         0.0
       ],
       "rotation_deg": [
@@ -132,7 +132,7 @@
       "id": "UpperArmL",
       "parent": "ShoulderL",
       "offset_vu": [
-        -1.0,
+        -0.5,
         0.0,
         0.0
       ],
@@ -146,7 +146,7 @@
       "id": "UpperArmR",
       "parent": "ShoulderR",
       "offset_vu": [
-        1.0,
+        0.5,
         0.0,
         0.0
       ],
@@ -216,7 +216,7 @@
       "id": "ThighL",
       "parent": "Hips",
       "offset_vu": [
-        -1.5,
+        -2.0,
         0.0,
         0.0
       ],
@@ -230,7 +230,7 @@
       "id": "ThighR",
       "parent": "Hips",
       "offset_vu": [
-        1.5,
+        2.0,
         0.0,
         0.0
       ],
@@ -301,13 +301,13 @@
       "parent": "Head",
       "offset_vu": [
         -3.0,
-        7.5,
+        8.0,
         -0.5
       ],
       "rotation_deg": [
         0,
         0,
-        12
+        8
       ]
     },
     {
@@ -315,13 +315,13 @@
       "parent": "Head",
       "offset_vu": [
         3.0,
-        7.5,
+        8.0,
         -0.5
       ],
       "rotation_deg": [
         0,
         0,
-        -12
+        -8
       ]
     },
     {
@@ -429,7 +429,7 @@
       "offset_vu": [
         0.0,
         0.0,
-        -1.5
+        -2.0
       ]
     },
     {
@@ -445,7 +445,7 @@
       "id": "SOCKET_ShoulderL",
       "bone": "ShoulderL",
       "offset_vu": [
-        -1.0,
+        -0.5,
         0.0,
         0.0
       ]
@@ -454,7 +454,7 @@
       "id": "SOCKET_ShoulderR",
       "bone": "ShoulderR",
       "offset_vu": [
-        1.0,
+        0.5,
         0.0,
         0.0
       ]
@@ -500,7 +500,7 @@
       "bone": "HandL",
       "offset_vu": [
         0.0,
-        -1.5,
+        -2.0,
         1.0
       ]
     },
@@ -509,7 +509,7 @@
       "bone": "HandR",
       "offset_vu": [
         0.0,
-        -1.5,
+        -2.0,
         1.0
       ]
     },
@@ -650,14 +650,14 @@
       "socket": "SOCKET_Chest",
       "kind": "armor",
       "fit_min": [
-        -3.0,
+        -3.5,
         -2.5,
-        -1.5
+        -2.0
       ],
       "fit_size": [
-        5.5,
+        6.5,
         5.0,
-        3.5
+        4.0
       ],
       "shell": 0.5,
       "hides": [
@@ -668,14 +668,14 @@
       "socket": "SOCKET_ShoulderL",
       "kind": "armor",
       "fit_min": [
-        -1.5,
+        -2.0,
         -1.0,
-        -1.5
+        -2.0
       ],
       "fit_size": [
-        3.5,
+        4.0,
         2.0,
-        3.5
+        4.0
       ],
       "shell": 0.0,
       "hides": []
@@ -684,14 +684,14 @@
       "socket": "SOCKET_ShoulderR",
       "kind": "armor",
       "fit_min": [
-        -1.5,
+        -2.0,
         -1.0,
-        -1.5
+        -2.0
       ],
       "fit_size": [
-        3.5,
+        4.0,
         2.0,
-        3.5
+        4.0
       ],
       "shell": 0.0,
       "hides": [],
@@ -701,12 +701,12 @@
       "socket": "SOCKET_Back",
       "kind": "armor",
       "fit_min": [
-        -3.5,
+        -4.0,
         -8.5,
         -0.5
       ],
       "fit_size": [
-        7.0,
+        8.0,
         9.0,
         0.5
       ],
@@ -717,14 +717,14 @@
       "socket": "SOCKET_Belt",
       "kind": "armor",
       "fit_min": [
-        -3.0,
+        -3.5,
         -1.0,
         -2.0
       ],
       "fit_size": [
-        6.0,
+        7.0,
         2.0,
-        4.0
+        4.5
       ],
       "shell": 0.0,
       "hides": []
@@ -738,9 +738,9 @@
         -1.0
       ],
       "fit_size": [
+        2.5,
         2.0,
-        2.0,
-        2.0
+        2.5
       ],
       "shell": 0.0,
       "hides": []
@@ -754,9 +754,9 @@
         -1.0
       ],
       "fit_size": [
+        2.5,
         2.0,
-        2.0,
-        2.0
+        2.5
       ],
       "shell": 0.0,
       "hides": [],
@@ -771,9 +771,9 @@
         -1.0
       ],
       "fit_size": [
-        2.0,
-        2.0,
-        2.0
+        2.5,
+        2.5,
+        2.5
       ],
       "shell": 0.0,
       "hides": [
@@ -791,9 +791,9 @@
         -1.0
       ],
       "fit_size": [
-        2.0,
-        2.0,
-        2.0
+        2.5,
+        2.5,
+        2.5
       ],
       "shell": 0.0,
       "hides": [
@@ -840,14 +840,14 @@
       "socket": "SOCKET_ThighL",
       "kind": "armor",
       "fit_min": [
+        -1.5,
         -1.0,
-        -1.0,
-        -1.0
+        -1.5
       ],
       "fit_size": [
-        2.0,
+        3.0,
         2.5,
-        2.0
+        3.0
       ],
       "shell": 0.0,
       "hides": []
@@ -856,14 +856,14 @@
       "socket": "SOCKET_ThighR",
       "kind": "armor",
       "fit_min": [
+        -1.5,
         -1.0,
-        -1.0,
-        -1.0
+        -1.5
       ],
       "fit_size": [
-        2.0,
+        3.0,
         2.5,
-        2.0
+        3.0
       ],
       "shell": 0.0,
       "hides": [],
@@ -873,14 +873,14 @@
       "socket": "SOCKET_ShinL",
       "kind": "armor",
       "fit_min": [
-        -1.0,
-        -2.0,
-        -1.0
+        -1.5,
+        -2.5,
+        -1.5
       ],
       "fit_size": [
-        2.0,
         3.0,
-        4.0
+        3.5,
+        3.5
       ],
       "shell": 0.0,
       "hides": [
@@ -893,14 +893,14 @@
       "socket": "SOCKET_ShinR",
       "kind": "armor",
       "fit_min": [
-        -1.0,
-        -2.0,
-        -1.0
+        -1.5,
+        -2.5,
+        -1.5
       ],
       "fit_size": [
-        2.0,
         3.0,
-        4.0
+        3.5,
+        3.5
       ],
       "shell": 0.0,
       "hides": [
@@ -1087,14 +1087,14 @@
       "bone": "Head",
       "group": "Head",
       "min": [
-        -3.5,
+        -2.5,
         0.0,
         -3.5
       ],
       "size": [
-        7.0,
-        9.0,
-        7.0
+        4.5,
+        8.5,
+        6.5
       ],
       "color": "skin"
     },
@@ -1105,12 +1105,12 @@
       "min": [
         -4.5,
         0.0,
-        -2.5
+        -1.5
       ],
       "size": [
-        1.0,
-        9.0,
-        5.0
+        2.0,
+        8.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1119,14 +1119,14 @@
       "bone": "Head",
       "group": "Head",
       "min": [
-        3.5,
+        2.0,
         0.0,
-        -2.5
+        -1.5
       ],
       "size": [
-        1.0,
-        9.0,
-        5.0
+        2.0,
+        8.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1136,13 +1136,13 @@
       "group": "Head",
       "min": [
         -4.5,
-        1.0,
+        2.0,
         -3.5
       ],
       "size": [
-        1.0,
-        7.0,
-        1.0
+        2.0,
+        4.5,
+        2.0
       ],
       "color": "skin"
     },
@@ -1151,14 +1151,14 @@
       "bone": "Head",
       "group": "Head",
       "min": [
-        3.5,
-        1.0,
+        2.0,
+        2.0,
         -3.5
       ],
       "size": [
-        1.0,
-        7.0,
-        1.0
+        2.0,
+        4.5,
+        2.0
       ],
       "color": "skin"
     },
@@ -1168,13 +1168,13 @@
       "group": "Head",
       "min": [
         -4.5,
-        1.0,
-        2.5
+        2.0,
+        1.0
       ],
       "size": [
-        1.0,
-        7.0,
-        1.0
+        2.0,
+        4.5,
+        2.0
       ],
       "color": "skin"
     },
@@ -1183,14 +1183,14 @@
       "bone": "Head",
       "group": "Head",
       "min": [
-        3.5,
-        1.0,
-        2.5
+        2.0,
+        2.0,
+        1.0
       ],
       "size": [
-        1.0,
-        7.0,
-        1.0
+        2.0,
+        4.5,
+        2.0
       ],
       "color": "skin"
     },
@@ -1199,13 +1199,13 @@
       "bone": "Head",
       "group": "Head",
       "min": [
-        -2.0,
+        -1.5,
         2.0,
         4.0
       ],
       "size": [
-        2.0,
         1.5,
+        1.0,
         0.5
       ],
       "color": "skin_light"
@@ -1220,8 +1220,8 @@
         4.0
       ],
       "size": [
-        2.0,
         1.5,
+        1.0,
         0.5
       ],
       "color": "skin_light"
@@ -1252,6 +1252,22 @@
         4.5
       ],
       "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "eye_dark"
+    },
+    {
+      "name": "MuzzleMouthCenter",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -0.5,
+        2.0,
+        4.5
+      ],
+      "size": [
         1.0,
         0.5,
         0.5
@@ -1263,12 +1279,12 @@
       "bone": "Head",
       "group": "Head",
       "min": [
-        0.0,
+        0.5,
         2.5,
         4.5
       ],
       "size": [
-        1.0,
+        0.5,
         0.5,
         0.5
       ],
@@ -1467,169 +1483,9 @@
       "color": "eye"
     },
     {
-      "name": "EarLow",
+      "name": "EarOuter00",
       "bone": "EarL",
       "group": "EarL",
-      "min": [
-        -2.5,
-        0.0,
-        -1.5
-      ],
-      "size": [
-        5.0,
-        2.0,
-        3.0
-      ],
-      "color": "fur"
-    },
-    {
-      "name": "EarLow",
-      "bone": "EarR",
-      "group": "EarR",
-      "min": [
-        -2.5,
-        0.0,
-        -1.5
-      ],
-      "size": [
-        5.0,
-        2.0,
-        3.0
-      ],
-      "color": "fur"
-    },
-    {
-      "name": "EarMid",
-      "bone": "EarL",
-      "group": "EarL",
-      "min": [
-        -1.0,
-        2.0,
-        -1.0
-      ],
-      "size": [
-        2.5,
-        1.5,
-        2.0
-      ],
-      "color": "fur"
-    },
-    {
-      "name": "EarMid",
-      "bone": "EarR",
-      "group": "EarR",
-      "min": [
-        -1.0,
-        2.0,
-        -1.0
-      ],
-      "size": [
-        2.5,
-        1.5,
-        2.0
-      ],
-      "color": "fur"
-    },
-    {
-      "name": "EarTip",
-      "bone": "EarL",
-      "group": "EarL",
-      "min": [
-        -0.5,
-        3.0,
-        -0.5
-      ],
-      "size": [
-        0.5,
-        1.0,
-        1.0
-      ],
-      "color": "fur"
-    },
-    {
-      "name": "EarTip",
-      "bone": "EarR",
-      "group": "EarR",
-      "min": [
-        -0.5,
-        3.0,
-        -0.5
-      ],
-      "size": [
-        0.5,
-        1.0,
-        1.0
-      ],
-      "color": "fur"
-    },
-    {
-      "name": "EarInnerLow",
-      "bone": "EarL",
-      "group": "EarL",
-      "min": [
-        -1.0,
-        0.5,
-        1.0
-      ],
-      "size": [
-        2.0,
-        1.5,
-        0.5
-      ],
-      "color": "ear_inner"
-    },
-    {
-      "name": "EarInnerLow",
-      "bone": "EarR",
-      "group": "EarR",
-      "min": [
-        -1.0,
-        0.5,
-        1.0
-      ],
-      "size": [
-        2.0,
-        1.5,
-        0.5
-      ],
-      "color": "ear_inner"
-    },
-    {
-      "name": "EarInnerTip",
-      "bone": "EarL",
-      "group": "EarL",
-      "min": [
-        -0.5,
-        2.0,
-        1.0
-      ],
-      "size": [
-        1.0,
-        1.0,
-        0.5
-      ],
-      "color": "ear_inner"
-    },
-    {
-      "name": "EarInnerTip",
-      "bone": "EarR",
-      "group": "EarR",
-      "min": [
-        -0.5,
-        2.0,
-        1.0
-      ],
-      "size": [
-        1.0,
-        1.0,
-        0.5
-      ],
-      "color": "ear_inner"
-    },
-    {
-      "name": "Torso",
-      "bone": "Spine",
-      "group": "Torso",
       "min": [
         -3.0,
         0.0,
@@ -1637,8 +1493,232 @@
       ],
       "size": [
         5.5,
+        1.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter00",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -3.0,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        5.5,
+        1.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter01",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -2.0,
+        1.0,
+        -1.0
+      ],
+      "size": [
+        4.5,
+        1.0,
+        2.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter01",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -2.0,
+        1.0,
+        -1.0
+      ],
+      "size": [
+        4.5,
+        1.0,
+        2.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter02",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -1.5,
+        2.0,
+        -1.0
+      ],
+      "size": [
+        2.5,
+        0.5,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter02",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -1.5,
+        2.0,
+        -1.0
+      ],
+      "size": [
+        2.5,
+        0.5,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter03",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -0.5,
+        2.5,
+        -0.5
+      ],
+      "size": [
+        1.0,
+        0.5,
+        1.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarOuter03",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -0.5,
+        2.5,
+        -0.5
+      ],
+      "size": [
+        1.0,
+        0.5,
+        1.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso01",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.0,
+        0.0,
+        -2.0
+      ],
+      "size": [
+        5.5,
         5.0,
-        3.5
+        4.0
+      ],
+      "color": "skin"
+    },
+    {
+      "name": "Torso02",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.5,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.0
+      ],
+      "color": "skin"
+    },
+    {
+      "name": "Torso03",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        2.5,
+        0.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.0
+      ],
+      "color": "skin"
+    },
+    {
+      "name": "Torso04",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.5,
+        0.5,
+        -2.0
+      ],
+      "size": [
+        0.5,
+        4.0,
+        0.5
+      ],
+      "color": "skin"
+    },
+    {
+      "name": "Torso05",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        2.5,
+        0.5,
+        -2.0
+      ],
+      "size": [
+        0.5,
+        4.0,
+        0.5
+      ],
+      "color": "skin"
+    },
+    {
+      "name": "Torso06",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.5,
+        0.5,
+        1.5
+      ],
+      "size": [
+        0.5,
+        4.0,
+        0.5
+      ],
+      "color": "skin"
+    },
+    {
+      "name": "Torso07",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        2.5,
+        0.5,
+        1.5
+      ],
+      "size": [
+        0.5,
+        4.0,
+        0.5
       ],
       "color": "skin"
     },
@@ -1652,9 +1732,9 @@
         -1.0
       ],
       "size": [
-        2.0,
         2.5,
-        2.0
+        2.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1668,14 +1748,62 @@
         -1.0
       ],
       "size": [
+        2.5,
         2.0,
-        2.0,
-        2.0
+        2.5
       ],
       "color": "skin"
     },
     {
-      "name": "HandL",
+      "name": "HandL01",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -0.5,
+        -2.5,
+        -1.0
+      ],
+      "size": [
+        1.5,
+        2.5,
+        2.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandL02",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -1.0,
+        -2.5,
+        -0.5
+      ],
+      "size": [
+        0.5,
+        2.5,
+        1.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandL03",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        1.0,
+        -2.5,
+        -0.5
+      ],
+      "size": [
+        0.5,
+        2.5,
+        1.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandL04",
       "bone": "HandL",
       "group": "HandL",
       "min": [
@@ -1684,9 +1812,57 @@
         -1.0
       ],
       "size": [
-        2.0,
-        2.0,
-        2.0
+        0.5,
+        1.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandL05",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        1.0,
+        -2.0,
+        -1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandL06",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -1.0,
+        -2.0,
+        1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandL07",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        1.0,
+        -2.0,
+        1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        0.5
       ],
       "color": "skin_light"
     },
@@ -1700,9 +1876,9 @@
         -1.0
       ],
       "size": [
-        2.0,
         2.5,
-        2.0
+        2.5,
+        2.5
       ],
       "color": "skin"
     },
@@ -1716,14 +1892,62 @@
         -1.0
       ],
       "size": [
+        2.5,
         2.0,
-        2.0,
-        2.0
+        2.5
       ],
       "color": "skin"
     },
     {
-      "name": "HandR",
+      "name": "HandR01",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -0.5,
+        -2.5,
+        -1.0
+      ],
+      "size": [
+        1.5,
+        2.5,
+        2.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandR02",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -1.0,
+        -2.5,
+        -0.5
+      ],
+      "size": [
+        0.5,
+        2.5,
+        1.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandR03",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        1.0,
+        -2.5,
+        -0.5
+      ],
+      "size": [
+        0.5,
+        2.5,
+        1.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandR04",
       "bone": "HandR",
       "group": "HandR",
       "min": [
@@ -1732,9 +1956,57 @@
         -1.0
       ],
       "size": [
-        2.0,
-        2.0,
-        2.0
+        0.5,
+        1.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandR05",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        1.0,
+        -2.0,
+        -1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandR06",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -1.0,
+        -2.0,
+        1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "HandR07",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        1.0,
+        -2.0,
+        1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        0.5
       ],
       "color": "skin_light"
     },
@@ -1743,14 +2015,14 @@
       "bone": "ThighL",
       "group": "ThighL",
       "min": [
-        -1.0,
+        -1.5,
         -2.5,
-        -1.0
+        -1.5
       ],
       "size": [
-        2.0,
+        3.0,
         2.5,
-        2.0
+        3.0
       ],
       "color": "skin"
     },
@@ -1759,30 +2031,126 @@
       "bone": "ShinL",
       "group": "ShinL",
       "min": [
-        -1.0,
+        -1.5,
         -2.0,
-        -1.0
+        -1.5
       ],
       "size": [
+        3.0,
         2.0,
-        2.0,
-        2.0
+        3.0
       ],
       "color": "skin"
     },
     {
-      "name": "FootL",
+      "name": "FootL01",
       "bone": "FootL",
       "group": "FootL",
       "min": [
         -1.0,
-        -1.0,
-        -1.0
+        -1.5,
+        -1.5
       ],
       "size": [
         2.0,
+        1.5,
+        3.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL02",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -1.5,
+        -1.5,
+        -1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        2.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL03",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
         1.0,
-        4.0
+        -1.5,
+        -1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        2.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL04",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -1.5,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL05",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        1.0,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL06",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -1.5,
+        -1.0,
+        1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootL07",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        1.0,
+        -1.0,
+        1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
       ],
       "color": "skin_light"
     },
@@ -1791,14 +2159,14 @@
       "bone": "ThighR",
       "group": "ThighR",
       "min": [
-        -1.0,
+        -1.5,
         -2.5,
-        -1.0
+        -1.5
       ],
       "size": [
-        2.0,
+        3.0,
         2.5,
-        2.0
+        3.0
       ],
       "color": "skin"
     },
@@ -1807,30 +2175,126 @@
       "bone": "ShinR",
       "group": "ShinR",
       "min": [
-        -1.0,
+        -1.5,
         -2.0,
-        -1.0
+        -1.5
       ],
       "size": [
+        3.0,
         2.0,
-        2.0,
-        2.0
+        3.0
       ],
       "color": "skin"
     },
     {
-      "name": "FootR",
+      "name": "FootR01",
       "bone": "FootR",
       "group": "FootR",
       "min": [
         -1.0,
-        -1.0,
-        -1.0
+        -1.5,
+        -1.5
       ],
       "size": [
         2.0,
+        1.5,
+        3.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR02",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -1.5,
+        -1.5,
+        -1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        2.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR03",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
         1.0,
-        4.0
+        -1.5,
+        -1.0
+      ],
+      "size": [
+        0.5,
+        1.5,
+        2.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR04",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -1.5,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR05",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        1.0,
+        -1.0,
+        -1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR06",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -1.5,
+        -1.0,
+        1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "color": "skin_light"
+    },
+    {
+      "name": "FootR07",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        1.0,
+        -1.0,
+        1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
       ],
       "color": "skin_light"
     },
@@ -1915,18 +2379,114 @@
       "color": "fur"
     },
     {
-      "name": "Tunic",
+      "name": "Tunic01",
       "bone": "Spine",
       "group": "Outfit",
       "min": [
         -3.5,
         0.0,
-        -2.0
+        -2.5
       ],
       "size": [
         6.5,
         4.5,
-        4.5
+        5.0
+      ],
+      "color": "cloth"
+    },
+    {
+      "name": "Tunic02",
+      "bone": "Spine",
+      "group": "Outfit",
+      "min": [
+        -4.0,
+        0.0,
+        -2.0
+      ],
+      "size": [
+        0.5,
+        4.5,
+        4.0
+      ],
+      "color": "cloth"
+    },
+    {
+      "name": "Tunic03",
+      "bone": "Spine",
+      "group": "Outfit",
+      "min": [
+        3.0,
+        0.0,
+        -2.0
+      ],
+      "size": [
+        0.5,
+        4.5,
+        4.0
+      ],
+      "color": "cloth"
+    },
+    {
+      "name": "Tunic04",
+      "bone": "Spine",
+      "group": "Outfit",
+      "min": [
+        -4.0,
+        0.5,
+        -2.5
+      ],
+      "size": [
+        0.5,
+        3.5,
+        0.5
+      ],
+      "color": "cloth"
+    },
+    {
+      "name": "Tunic05",
+      "bone": "Spine",
+      "group": "Outfit",
+      "min": [
+        3.0,
+        0.5,
+        -2.5
+      ],
+      "size": [
+        0.5,
+        3.5,
+        0.5
+      ],
+      "color": "cloth"
+    },
+    {
+      "name": "Tunic06",
+      "bone": "Spine",
+      "group": "Outfit",
+      "min": [
+        -4.0,
+        0.5,
+        2.0
+      ],
+      "size": [
+        0.5,
+        3.5,
+        0.5
+      ],
+      "color": "cloth"
+    },
+    {
+      "name": "Tunic07",
+      "bone": "Spine",
+      "group": "Outfit",
+      "min": [
+        3.0,
+        0.5,
+        2.0
+      ],
+      "size": [
+        0.5,
+        3.5,
+        0.5
       ],
       "color": "cloth"
     },
@@ -1935,14 +2495,14 @@
       "bone": "Spine",
       "group": "Outfit",
       "min": [
-        -3.5,
+        -4.0,
         0.5,
-        -2.0
+        -2.5
       ],
       "size": [
-        6.5,
+        7.5,
         1.0,
-        4.5
+        5.0
       ],
       "color": "leather"
     },
@@ -1953,7 +2513,7 @@
       "min": [
         -0.5,
         0.5,
-        2.0
+        2.5
       ],
       "size": [
         1.0,
@@ -1967,14 +2527,14 @@
       "bone": "Hips",
       "group": "Outfit",
       "min": [
-        -3.5,
+        -4.0,
         -0.5,
-        -2.0
+        -2.5
       ],
       "size": [
-        6.5,
+        7.5,
         0.5,
-        4.5
+        5.0
       ],
       "color": "cloth"
     },
@@ -1988,9 +2548,9 @@
         -1.5
       ],
       "size": [
-        3.0,
+        3.5,
         1.5,
-        3.0
+        3.5
       ],
       "color": "cloth"
     },
@@ -1999,30 +2559,46 @@
       "bone": "ThighL",
       "group": "Outfit",
       "min": [
-        -1.5,
+        -2.0,
         -2.5,
-        -1.5
+        -2.0
       ],
       "size": [
-        3.0,
+        4.0,
         2.5,
-        3.0
+        4.0
       ],
       "color": "cloth_alt"
     },
     {
-      "name": "BootL",
+      "name": "ShoeUpperL",
       "bone": "FootL",
       "group": "Outfit",
       "min": [
-        -1.5,
-        -1.5,
-        -1.5
+        -2.0,
+        -1.0,
+        -2.0
       ],
       "size": [
-        3.0,
-        1.5,
-        4.5
+        4.0,
+        1.0,
+        4.0
+      ],
+      "color": "cloth_alt"
+    },
+    {
+      "name": "ShoeSoleL",
+      "bone": "FootL",
+      "group": "Outfit",
+      "min": [
+        -2.0,
+        -1.5,
+        -2.0
+      ],
+      "size": [
+        4.0,
+        0.5,
+        4.0
       ],
       "color": "leather"
     },
@@ -2036,9 +2612,9 @@
         -1.5
       ],
       "size": [
-        3.0,
+        3.5,
         1.5,
-        3.0
+        3.5
       ],
       "color": "cloth"
     },
@@ -2047,64 +2623,80 @@
       "bone": "ThighR",
       "group": "Outfit",
       "min": [
-        -1.5,
+        -2.0,
         -2.5,
-        -1.5
+        -2.0
       ],
       "size": [
-        3.0,
+        4.0,
         2.5,
-        3.0
+        4.0
       ],
       "color": "cloth_alt"
     },
     {
-      "name": "BootR",
+      "name": "ShoeUpperR",
       "bone": "FootR",
       "group": "Outfit",
       "min": [
-        -1.5,
-        -1.5,
-        -1.5
+        -2.0,
+        -1.0,
+        -2.0
       ],
       "size": [
-        3.0,
-        1.5,
-        4.5
+        4.0,
+        1.0,
+        4.0
+      ],
+      "color": "cloth_alt"
+    },
+    {
+      "name": "ShoeSoleR",
+      "bone": "FootR",
+      "group": "Outfit",
+      "min": [
+        -2.0,
+        -1.5,
+        -2.0
+      ],
+      "size": [
+        4.0,
+        0.5,
+        4.0
       ],
       "color": "leather"
     },
     {
-      "name": "WhiskerL",
+      "name": "CheekTuftL",
       "bone": "Head",
       "group": "Head",
       "min": [
-        -3.5,
-        3.0,
-        4.0
+        -4.5,
+        2.0,
+        2.0
       ],
       "size": [
+        1.0,
         1.5,
-        0.5,
-        0.5
+        1.5
       ],
-      "color": "whisker"
+      "color": "fur_light"
     },
     {
-      "name": "WhiskerR",
+      "name": "CheekTuftR",
       "bone": "Head",
       "group": "Head",
       "min": [
+        3.5,
         2.0,
-        3.0,
-        4.0
+        2.0
       ],
       "size": [
+        1.0,
         1.5,
-        0.5,
-        0.5
+        1.5
       ],
-      "color": "whisker"
+      "color": "fur_light"
     }
   ]
 }

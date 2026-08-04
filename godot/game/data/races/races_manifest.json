@@ -6,8 +6,8 @@
       "id": "purrianie",
       "name": "Purrianie",
       "spec": "res://data/races/purrianie.json",
-      "height_m": 1.662,
-      "body_parts": 64,
+      "height_m": 1.706,
+      "body_parts": 101,
       "note": "Plaski koci pyszczek, swietliste oczy, uszy i ogon.",
       "palettes": [
         "ocean",
@@ -20,7 +20,7 @@
       "name": "Czlowiek",
       "spec": "res://data/races/czlowiek.json",
       "height_m": 1.75,
-      "body_parts": 44,
+      "body_parts": 74,
       "note": "Kanon Mythbounds: duza glowa, krotki tulow, plaska twarz.",
       "palettes": [
         "fair",
@@ -33,7 +33,7 @@
       "name": "Elf",
       "spec": "res://data/races/elf.json",
       "height_m": 1.837,
-      "body_parts": 49,
+      "body_parts": 79,
       "note": "Smuklejsza czaszka i dlugie, czytelne uszy.",
       "palettes": [
         "moonlit",
@@ -46,7 +46,7 @@
       "name": "Krasnolud",
       "spec": "res://data/races/krasnolud.json",
       "height_m": 1.444,
-      "body_parts": 47,
+      "body_parts": 77,
       "note": "Zwarta sylwetka, szeroki tulow i broda na pol twarzy.",
       "palettes": [
         "ruddy",
@@ -59,7 +59,7 @@
       "name": "Ork",
       "spec": "res://data/races/ork.json",
       "height_m": 1.837,
-      "body_parts": 45,
+      "body_parts": 75,
       "note": "Mocna, szeroka sylwetka, zielona skora i male kly.",
       "palettes": [
         "swamp",

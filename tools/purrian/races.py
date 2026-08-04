@@ -97,6 +97,7 @@ class Race:
     head_rz_front: float = 7.0
     head_n: float = 2.8
     head_m: float = 3.6
+    head_corner: float = 1.0
     jaw_taper: float = 0.34
     crown_taper: float = 0.10
     face_plane: float = 4.5
@@ -119,8 +120,23 @@ class Race:
 
 def build_head(r):
     hw, hd = r.head_rx * 2.0, r.head_rz_back + r.head_rz_front
-    out = boxel("Skull", "Head", [-hw / 2, 0, -r.head_rz_back], [hw, r.head, hd],
-                "skin", "Head", corner=1.0)
+    mn = [-hw / 2, 0, -r.head_rz_back]
+    if r.head_corner > 1.0:
+        x0, y0, z0 = mn
+        c = r.head_corner
+
+        def rounded_skull(x, y, z):
+            edge_x = x < x0 + c or x > x0 + hw - c
+            edge_y = y < y0 + c or y > y0 + r.head - c
+            edge_z = z < z0 + c or z > z0 + hd - c
+            return not (edge_x and edge_y and edge_z)
+
+        out = solid("Skull", "Head", rounded_skull,
+                    ((x0, x0 + hw), (y0, y0 + r.head), (z0, z0 + hd)),
+                    "skin", "Head", step=0.5)
+    else:
+        out = boxel("Skull", "Head", mn, [hw, r.head, hd],
+                    "skin", "Head", corner=r.head_corner)
     return out
 
 
@@ -200,16 +216,20 @@ def build_ears(r):
         return []
     made = []
     if e.kind == "point":                       # koci / lisi: dwa stopnie
-        made += boxel("EarLow", "EarL", [-e.width / 2, 0, -e.depth / 2],
-                      [e.width, e.height * 0.42, e.depth], "fur", "EarL")
-        made += boxel("EarMid", "EarL", [-e.width * 0.25, e.height * 0.42, -e.depth * 0.32],
-                      [e.width * 0.50, e.height * 0.34, e.depth * 0.64], "fur", "EarL")
-        made += boxel("EarTip", "EarL", [-e.width * 0.07, e.height * 0.76, -e.depth * 0.14],
-                      [e.width * 0.14, e.height * 0.24, e.depth * 0.28], "fur", "EarL")
-        made.append(part("EarInnerLow", "EarL", [-e.width * 0.20, e.height * 0.16, e.depth / 2 - 0.5],
-                         [e.width * 0.40, e.height * 0.30, 0.5], "ear_inner", "EarL"))
-        made.append(part("EarInnerTip", "EarL", [-e.width * 0.10, e.height * 0.46, e.depth * 0.30],
-                         [e.width * 0.20, e.height * 0.22, 0.5], "ear_inner", "EarL"))
+        # Cztery zwarte stopnie. Szesc bardzo cienkich warstw dawalo choinke,
+        # a trzy wysokie pudla - rog. Ten rytm zachowuje szeroka kocia baze.
+        widths = [1.0, 0.76, 0.46, 0.18]
+        heights = [0.34, 0.24, 0.22, 0.20]
+        depths = [1.0, 0.86, 0.68, 0.50]
+        y = 0.0
+        for i in range(4):
+            width = e.width * widths[i]
+            height = e.height * heights[i]
+            depth = e.depth * depths[i]
+            made.append(part("EarOuter%02d" % i, "EarL",
+                             [-width / 2, y, -depth / 2],
+                             [width, height, depth], "fur", "EarL"))
+            y += height
     elif e.kind == "long":                      # elfie / gnomie: schodkowy klin
         steps = 3
         for i in range(steps):
@@ -250,10 +270,12 @@ def build_muzzle(r):
              [pad_w, m.height * 1.5, 0.5], "skin_light", "Head"),
         part("MuzzleNose", "Head", [-0.5, m.cy + m.height * 0.25, z + 0.5],
              [1.0, 0.5, 0.5], "nose", "Head"),
-        part("MuzzleMouthL", "Head", [-1.0, m.cy - m.height * 0.5, z + 0.5],
+        part("MuzzleMouthL", "Head", [-1.0, m.cy - m.height * 0.45, z + 0.5],
+             [0.5, 0.5, 0.5], "eye_dark", "Head"),
+        part("MuzzleMouthCenter", "Head", [-0.5, m.cy - m.height * 0.70, z + 0.5],
              [1.0, 0.5, 0.5], "eye_dark", "Head"),
-        part("MuzzleMouthR", "Head", [0, m.cy - m.height * 0.5, z + 0.5],
-             [1.0, 0.5, 0.5], "eye_dark", "Head"),
+        part("MuzzleMouthR", "Head", [0.5, m.cy - m.height * 0.45, z + 0.5],
+             [0.5, 0.5, 0.5], "eye_dark", "Head"),
     ]
     return out
 
@@ -280,8 +302,9 @@ def build_outfit(r):
     g = o.grow
     out = []
     y0, y1 = r.torso * o.bottom, r.torso * o.top
-    out.append(part("Tunic", "Spine", [-r.torso_w / 2 - g, y0, -r.torso_d / 2 - g],
-                    [r.torso_w + 2 * g, y1 - y0, r.torso_d + 2 * g], "cloth", "Outfit"))
+    out += boxel("Tunic", "Spine", [-r.torso_w / 2 - g, y0, -r.torso_d / 2 - g],
+                  [r.torso_w + 2 * g, y1 - y0, r.torso_d + 2 * g],
+                  "cloth", "Outfit", corner=0.5)
     out.append(part("Belt", "Spine", [-r.torso_w / 2 - g, 0.5, -r.torso_d / 2 - g],
                     [r.torso_w + 2 * g, 1.0, r.torso_d + 2 * g], "leather", "Outfit"))
     out.append(part("Buckle", "Spine", [-0.5, 0.5, r.torso_d / 2 + g],
@@ -300,9 +323,16 @@ def build_outfit(r):
                             [-r.leg_w / 2 - g, -r.thigh * o.pants, -r.leg_w / 2 - g],
                             [r.leg_w + 2 * g, r.thigh * o.pants, r.leg_w + 2 * g],
                             "cloth_alt", "Outfit"))
-        out.append(part("Boot" + side, "Foot" + side,
-                        [-r.leg_w / 2 - g, -r.foot - g, -r.leg_w / 2 - g],
-                        [r.leg_w + 2 * g, r.foot + g, r.foot_d + g], "leather", "Outfit"))
+        # Podeszwa lezy NA ziemi, nie pol voxela pod nia. Stary pojedynczy box
+        # tworzyl brazowe podstawki pod stopami i wygladal jak blad modelu.
+        shoe_min = [-r.leg_w / 2 - g, -r.foot, -r.leg_w / 2 - g]
+        shoe_size = [r.leg_w + 2 * g, r.foot, r.foot_d + g]
+        out.append(part("ShoeUpper" + side, "Foot" + side,
+                        [shoe_min[0], shoe_min[1] + 0.5, shoe_min[2]],
+                        [shoe_size[0], max(0.5, shoe_size[1] - 0.5), shoe_size[2]],
+                        "cloth_alt", "Outfit"))
+        out.append(part("ShoeSole" + side, "Foot" + side,
+                        shoe_min, [shoe_size[0], 0.5, shoe_size[2]], "leather", "Outfit"))
     return out
 
 
@@ -354,6 +384,13 @@ def build_extras(r):
             out.append(part("Whisker" + side, "Head",
                             [min(x0, x0 - sx * 1.5), r.muzzle.cy, r.face_plane + 0.5],
                             [1.5, 0.5, 0.5], "whisker", "Head"))
+    if "cheeks" in r.extras:
+        # Dwa male stopnie rozszerzaja dol twarzy i lamia kwadrat czaszki.
+        for side, sx in (("L", -1.0), ("R", 1.0)):
+            out.append(part("CheekTuft" + side, "Head",
+                            [(-r.head_rx if sx < 0 else r.head_rx - 1.0),
+                             r.head * 0.25, r.face_plane - 1.5],
+                            [1.0, 1.5, 1.5], "fur_light", "Head"))
     return out
 
 
@@ -366,8 +403,8 @@ def build_body(r):
     parts += build_face(r)
     parts += build_ears(r)
 
-    parts.append(part("Torso", "Spine", [-r.torso_w / 2, 0, -r.torso_d / 2],
-                      [r.torso_w, r.torso, r.torso_d], "skin", "Torso"))
+    parts += boxel("Torso", "Spine", [-r.torso_w / 2, 0, -r.torso_d / 2],
+                    [r.torso_w, r.torso, r.torso_d], "skin", "Torso", corner=0.5)
 
     aw = r.arm_w
     for side in ("L", "R"):
@@ -377,15 +414,16 @@ def build_body(r):
                           [-aw / 2, -r.forearm, -aw / 2], [aw, r.forearm, aw], "skin"))
         parts += boxel("Hand" + side, "Hand" + side,
                        [-r.hand / 2, -r.hand, -r.hand / 2], [r.hand, r.hand, r.hand],
-                       "skin_light")
+                       "skin_light", corner=0.5)
     lw = r.leg_w
     for side in ("L", "R"):
         parts.append(part("Thigh" + side, "Thigh" + side,
                           [-lw / 2, -r.thigh, -lw / 2], [lw, r.thigh, lw], "skin"))
         parts.append(part("Shin" + side, "Shin" + side,
                           [-lw / 2, -r.shin, -lw / 2], [lw, r.shin, lw], "skin"))
-        parts.append(part("Foot" + side, "Foot" + side,
-                          [-lw / 2, -r.foot, -lw / 2], [lw, r.foot, r.foot_d], "skin_light"))
+        parts += boxel("Foot" + side, "Foot" + side,
+                       [-lw / 2, -r.foot, -lw / 2], [lw, r.foot, r.foot_d],
+                       "skin_light", corner=0.5)
 
     parts += build_tail(r)
     parts += build_outfit(r)
@@ -583,11 +621,15 @@ ALL_RACES = [
 
     cw_race("purrianie", "Purrianie", "Plaski koci pyszczek, swietliste oczy, uszy i ogon.",
             scale=0.95, eye_style="round_glow", eye_w=3.5, eye_gap=2.25, eye_h=0.40,
-            ears=Ears(kind="point", x=3.0, y=8.0, height=4.5, width=5.0, depth=3.0,
-                      rot_l=(0, 0, 12)),
+            head_corner=2.0, torso=5.5, torso_w=7.0, torso_d=4.0,
+            shoulder_x=3.5, shoulder_y=0.5, arm_out=0.75, arm_w=2.5,
+            upper_arm=2.5, forearm=2.0, hand=2.5,
+            foot=1.5, shin=2.0, thigh=2.5, leg_x=2.1, leg_w=3.0, foot_d=3.5,
+            ears=Ears(kind="point", x=3.1, y=8.25, height=3.5, width=6.0, depth=3.0,
+                      rot_l=(0, 0, 8)),
             tail=Tail(segments=5, size=2.0, back=2.0, step=2.0, taper=0.85),
-            muzzle=Muzzle(length=0.5, width=2.0, height=1.0, cy=3.0),
-            outfit=CW_OUTFIT(sleeve=0.6, skirt=0.3), extras="whiskers",
+            muzzle=Muzzle(length=0.5, width=1.5, height=0.75, cy=2.8),
+            outfit=CW_OUTFIT(sleeve=0.7, skirt=0.25), extras="cheeks",
             palettes=[
                 P("ocean", "Oceaniczny", skin="#35606f", skin_light="#4b808c", skin_dark="#244752",
                   belly="#74a6ad", fur="#35606f", fur_light="#4b808c", hair="#244752",

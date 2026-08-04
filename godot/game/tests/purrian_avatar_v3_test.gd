@@ -307,10 +307,11 @@ func _test_equipment() -> void:
 	# Ukrywanie kolidujacych czesci ciala.
 	var boot := Gear.equip(avatar, "boot_l", Library.guard_boot("l"))
 	_check(boot != null, "but daje sie zalozyc")
-	var foot := _find_mesh(avatar, "FootL")
-	_check(foot != null and not foot.visible, "but ukrywa stope pod spodem")
+	var foot_parts := _meshes_named(avatar, "FootL")
+	_check(not foot_parts.is_empty() and _all_meshes_have_visibility(foot_parts, false),
+		"but ukrywa wszystkie segmenty stopy pod spodem")
 	Gear.unequip(avatar, "boot_l")
-	_check(foot != null and foot.visible, "zdjecie buta przywraca stope")
+	_check(_all_meshes_have_visibility(foot_parts, true), "zdjecie buta przywraca cala stope")
 
 	# Caly komplet.
 	var count := Gear.equip_set(avatar, Library.guard_set())
@@ -335,8 +336,9 @@ func _test_equipment() -> void:
 
 	Gear.unequip_all(avatar)
 	_check(Gear.equipped_slots(avatar).is_empty(), "unequip_all czysci wszystkie sloty")
-	var foot2 := _find_mesh(avatar, "FootR")
-	_check(foot2 != null and foot2.visible, "po zdjeciu wszystkiego cialo jest znowu widoczne")
+	var foot2 := _meshes_named(avatar, "FootR")
+	_check(not foot2.is_empty() and _all_meshes_have_visibility(foot2, true),
+		"po zdjeciu wszystkiego cale cialo jest znowu widoczne")
 	avatar.queue_free()
 
 
@@ -411,6 +413,13 @@ func _find_mesh(node: Node, mesh_name: String) -> MeshInstance3D:
 		if str((m as Node).name) == mesh_name:
 			return m
 	return null
+
+
+func _all_meshes_have_visibility(meshes: Array, expected: bool) -> bool:
+	for mesh in meshes:
+		if (mesh as MeshInstance3D).visible != expected:
+			return false
+	return true
 
 
 func _position_below(node: Node3D, ancestor: Node3D) -> Vector3:
