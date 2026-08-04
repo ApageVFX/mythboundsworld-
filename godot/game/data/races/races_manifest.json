@@ -1,0 +1,123 @@
+{
+  "schema": "cubeforge.race-manifest.v1",
+  "default_race": "purrianie",
+  "races": [
+    {
+      "id": "ludzie",
+      "name": "Ludzie",
+      "spec": "res://data/races/ludzie.json",
+      "height_m": 1.75,
+      "body_parts": 44,
+      "note": "Kanon: glowa 9 voxeli, tors 5, nogi 6.",
+      "palettes": [
+        "fair",
+        "olive",
+        "dark"
+      ]
+    },
+    {
+      "id": "elfowie",
+      "name": "Elfowie",
+      "spec": "res://data/races/elfowie.json",
+      "height_m": 1.881,
+      "body_parts": 49,
+      "note": "Wezsza czaszka, dlugie spiczaste uszy.",
+      "palettes": [
+        "moonlit",
+        "sylvan",
+        "dusk"
+      ]
+    },
+    {
+      "id": "krasnoludy",
+      "name": "Krasnoludy",
+      "spec": "res://data/races/krasnoludy.json",
+      "height_m": 1.312,
+      "body_parts": 47,
+      "note": "Szerszy tors, broda na pol twarzy.",
+      "palettes": [
+        "ruddy",
+        "iron",
+        "ember"
+      ]
+    },
+    {
+      "id": "gnomy",
+      "name": "Gnomy",
+      "spec": "res://data/races/gnomy.json",
+      "height_m": 1.269,
+      "body_parts": 49,
+      "note": "Glowa jeszcze wieksza, dlugie uszy, wielki nos.",
+      "palettes": [
+        "clay",
+        "copper",
+        "frost"
+      ]
+    },
+    {
+      "id": "ogry",
+      "name": "Ogry",
+      "spec": "res://data/races/ogry.json",
+      "height_m": 2.275,
+      "body_parts": 38,
+      "note": "Beczkowaty tors, ciezka szczeka, kly.",
+      "palettes": [
+        "swamp",
+        "stone",
+        "moss"
+      ]
+    },
+    {
+      "id": "zaboludzie",
+      "name": "Zaboludzie",
+      "spec": "res://data/races/zaboludzie.json",
+      "height_m": 1.312,
+      "body_parts": 47,
+      "note": "Plaska szeroka czaszka, oczy na wierzchu.",
+      "palettes": [
+        "marsh",
+        "reed",
+        "azure"
+      ]
+    },
+    {
+      "id": "purrianie",
+      "name": "Purrianie",
+      "spec": "res://data/races/purrianie.json",
+      "height_m": 1.619,
+      "body_parts": 51,
+      "note": "Koci pysk, spiczaste uszy, ogon.",
+      "palettes": [
+        "ocean",
+        "ash",
+        "snow"
+      ]
+    },
+    {
+      "id": "lisoludzie",
+      "name": "Lisoludzie",
+      "spec": "res://data/races/lisoludzie.json",
+      "height_m": 1.619,
+      "body_parts": 51,
+      "note": "Dluzszy pysk, wieksze uszy, puszysty ogon.",
+      "palettes": [
+        "rust",
+        "arctic",
+        "night"
+      ]
+    },
+    {
+      "id": "nieumarli",
+      "name": "Nieumarli",
+      "spec": "res://data/races/nieumarli.json",
+      "height_m": 1.794,
+      "body_parts": 45,
+      "note": "Blada skora, swiecace oczodoly, kaptur.",
+      "palettes": [
+        "grave",
+        "bone",
+        "wraith"
+      ]
+    }
+  ]
+}

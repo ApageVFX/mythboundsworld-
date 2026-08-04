@@ -601,9 +601,11 @@ func take_damage(amount: float) -> void:
 	var incoming := maxf(0.0, amount)
 	if is_instance_valid(ability_controller) and ability_controller.has_method("get_incoming_damage_multiplier"):
 		incoming *= float(ability_controller.call("get_incoming_damage_multiplier"))
-	var reduced := incoming * (100.0 / (100.0 + maxf(0.0, armor))) * (1.0 - clampf(versatility * 0.5, 0.0, 0.35))
+	var defense_multiplier := 1.0 - clampf(GameState.defense_reduction_percent() / 100.0, 0.0, 0.25)
+	var reduced := incoming * (100.0 / (100.0 + maxf(0.0, armor))) * (1.0 - clampf(versatility * 0.5, 0.0, 0.35)) * defense_multiplier
 	reduced = maxf(1.0, reduced) if incoming > 0.0 else 0.0
 	health = maxf(0.0, health - reduced)
+	GameState.record_defense_use(incoming, reduced)
 	if is_instance_valid(pressure_combo):
 		pressure_combo.on_player_damaged(reduced, max_health)
 	invulnerable_time = 0.22
@@ -676,6 +678,7 @@ func _apply_database_stats() -> void:
 
 func get_runtime_stat_snapshot() -> Dictionary:
 	var weapon_skill := get_weapon_skill_combat_snapshot()
+	var defense_skill := GameState.get_defense_snapshot()
 	return {
 		"health": health,
 		"max_health": max_health,
@@ -691,6 +694,7 @@ func get_runtime_stat_snapshot() -> Dictionary:
 		"core": equipment_stats.get("core", {}).duplicate(true),
 		"ratings": equipment_stats.get("ratings", {}).duplicate(true),
 		"weapon_skill": weapon_skill,
+		"defense_skill": defense_skill,
 	}
 
 func _on_equipment_changed(_slot_id: String, _item_id: String) -> void:

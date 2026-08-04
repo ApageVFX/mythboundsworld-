@@ -1,0 +1,11 @@
+{
+  "interval_minutes": 15,
+  "claude_command": "claude",
+  "run_claude": false,
+  "allow_dirty": false,
+  "notes": [
+    "Skopiuj ten plik jako work-ai-bridge/config.local.json, jesli chcesz lokalne ustawienia.",
+    "config.local.json jest w runtime ignorowanym przez Git.",
+    "Jesli Claude Code nie jest w PATH, wpisz pelna sciezke do komendy w claude_command."
+  ]
+}

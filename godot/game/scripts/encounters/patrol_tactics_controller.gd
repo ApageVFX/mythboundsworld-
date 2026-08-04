@@ -155,9 +155,13 @@ func _average_health_ratio() -> float:
 	if _members.is_empty():
 		return 0.0
 	var total := 0.0
+	var counted := 0
 	for member in _members:
+		if not is_instance_valid(member) or member.is_queued_for_deletion():
+			continue
 		total += clampf(float(member.get("health")) / maxf(1.0, float(member.get("max_health"))), 0.0, 1.0)
-	return total / float(_members.size())
+		counted += 1
+	return total / float(maxi(1, counted))
 
 
 func _begin_retreat(reason: String) -> void:
@@ -218,9 +222,11 @@ func _set_mode(next_mode: String, reason: String) -> void:
 
 
 func _prune_members() -> void:
-	_members = _members.filter(func(member: Node) -> bool:
-		return is_instance_valid(member) and not member.is_queued_for_deletion() and float(member.get("health")) > 0.0
-	)
+	var active_members: Array[Node] = []
+	for member in _members:
+		if is_instance_valid(member) and not member.is_queued_for_deletion() and float(member.get("health")) > 0.0:
+			active_members.append(member)
+	_members = active_members
 
 
 func _on_member_ability_used(member_id: String, _class_id: String, ability_id: String, target_position: Vector3) -> void:

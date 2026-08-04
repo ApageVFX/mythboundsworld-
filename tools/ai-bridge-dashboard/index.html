@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mythbounds AI Matrix</title>
+  <style>
+    :root {
+      --bg: #020805;
+      --panel: rgba(0, 20, 12, .9);
+      --panel2: rgba(4, 38, 24, .78);
+      --line: rgba(82, 255, 159, .22);
+      --text: #e4ffed;
+      --muted: #8fcaa8;
+      --green: #45ff9b;
+      --cyan: #70e8ff;
+      --amber: #ffd166;
+      --red: #ff6680;
+      --shadow: 0 0 34px rgba(0, 255, 130, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 5%, rgba(69,255,155,.12), transparent 28%),
+        radial-gradient(circle at 88% 10%, rgba(112,232,255,.10), transparent 25%),
+        linear-gradient(180deg, #010403, #03150d 55%, #020805);
+      font: 14px/1.45 Consolas, "Cascadia Mono", monospace;
+    }
+    canvas#rain { position: fixed; inset: 0; z-index: -1; opacity: .22; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 18px 24px;
+      background: rgba(1, 10, 6, .86);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    h1 { margin: 0; color: var(--green); letter-spacing: .08em; text-shadow: 0 0 16px rgba(69,255,155,.5); }
+    h2 { margin: 0 0 12px; color: var(--green); font-size: 14px; letter-spacing: .05em; text-transform: uppercase; }
+    .sub { margin-top: 4px; color: var(--muted); }
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
+      max-width: 1800px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+    aside.stack { position: sticky; top: 92px; }
+    .card {
+      background: linear-gradient(180deg, var(--panel), rgba(0, 9, 5, .94));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .metric { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); }
+    .metric b { display:block; font-size: 24px; color: var(--green); }
+    .metric span { color: var(--muted); font-size: 12px; }
+    label { display:block; margin: 10px 0 5px; color: var(--muted); font-size: 12px; }
+    input, textarea, select, button {
+      width: 100%;
+      border: 1px solid rgba(69,255,155,.3);
+      border-radius: 10px;
+      background: #03160d;
+      color: var(--text);
+      padding: 10px;
+      font: inherit;
+      outline: none;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    button {
+      cursor: pointer;
+      color: #00170b;
+      background: linear-gradient(90deg, var(--green), #b8ffd9);
+      font-weight: 800;
+    }
+    button.secondary { color: var(--text); background: #062819; }
+    button.danger { color: white; background: #5b1624; }
+    button:hover { filter: brightness(1.08); }
+    .row2 { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tabs { display:flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tabs button { width:auto; padding: 7px 10px; }
+    .hidden { display:none; }
+    pre {
+      margin: 0;
+      max-height: 330px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #d9ffe6;
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(69,255,155,.14);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    #terminal {
+      max-height: 210px;
+      border-color: rgba(112,232,255,.22);
+      box-shadow: inset 0 0 18px rgba(69,255,155,.06);
+    }
+    .notice {
+      border: 1px solid rgba(255,209,102,.26);
+      background: rgba(255,209,102,.07);
+      color: #ffe8a8;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .tab-panel {
+      max-height: calc(100vh - 330px);
+      min-height: 280px;
+      overflow: auto;
+      padding-right: 4px;
+      overscroll-behavior: contain;
+    }
+    table { width:100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 8px; border-bottom: 1px solid rgba(69,255,155,.13); vertical-align: top; word-wrap: break-word; }
+    th { color: var(--green); text-align: left; }
+    .pill { display:inline-block; padding:2px 7px; border:1px solid var(--line); border-radius:999px; color:var(--green); font-size: 12px; }
+    .small { color: var(--muted); font-size: 12px; }
+    .dirty { color: var(--amber); }
+    .ok { color: var(--green); }
+    .bad { color: var(--red); }
+    .chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .msg {
+      border: 1px solid rgba(69,255,155,.15);
+      background: rgba(0,0,0,.24);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .msg.user { border-color: rgba(112,232,255,.35); }
+    .msg.system { border-color: rgba(255,209,102,.28); }
+    .msg .meta { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .rolebox {
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .rolebox div { border:1px solid var(--line); border-radius: 12px; padding: 10px; background: rgba(0,0,0,.18); }
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; }
+      aside.stack { position: static; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .rolebox { grid-template-columns: 1fr; }
+      .tab-panel { max-height: 58vh; }
+    }
+    @media (max-width: 650px) {
+      .row2, .row3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<header>
+  <h1>MYTHBOUNDS :: AI MATRIX</h1>
+  <div class="sub">Twoje centrum rozmowy, taskow i pracy Codex + Claude + Qwen dla CubeForge / Mythbounds.</div>
+</header>
+<main>
+  <aside class="stack">
+    <section class="card">
+      <h2>Rozmowa z AI</h2>
+      <label>Do kogo kierowac?</label>
+      <select id="chatAgent">
+        <option value="auto">Auto router</option>
+        <option value="codex">Codex</option>
+        <option value="claude">Claude</option>
+        <option value="qwen">Qwen</option>
+        <option value="both">Claude + Qwen</option>
+      </select>
+      <label>Wiadomosc</label>
+      <textarea id="chatText" placeholder="Napisz, co chcesz dalej zrobic w CubeForge/Mythbounds..."></textarea>
+      <label><input id="autoDispatch" type="checkbox" checked style="width:auto"> automatycznie przekaz dalej po wyslaniu</label>
+      <button onclick="sendChat()">WYSLIJ DO MATRIXA</button>
+      <div class="notice small" style="margin-top:10px">
+        Codex w tej aplikacji nie startuje sam z tokenow tej rozmowy. Wiadomosci do Codexa trafiaja do Inboxa; kliknij COPY PROMPT i wklej go tutaj w Codex, zeby uzyc obecnej sesji bez dodatkowego API.
+      </div>
+      <p class="small">Auto router dzieli prace: Codex = pliki/system/git/kod, Claude = design/UI/propozycje, Qwen = nocne i masowe zadania.</p>
+    </section>
+
+    <section class="card">
+      <h2>Szybki task</h2>
+      <label>Tytul</label>
+      <input id="title" value="Design pass CubeForge UI" />
+      <label>Agent</label>
+      <select id="agent">
+        <option value="claude">Claude</option>
+        <option value="qwen">Qwen</option>
+        <option value="both">Claude + Qwen</option>
+        <option value="codex">Codex</option>
+        <option value="auto">Auto</option>
+      </select>
+      <label>Opis</label>
+      <textarea id="body">Przejrzyj AI_SPRINT_BOARD i screeny CubeForge. Zaproponuj konkretny nastepny krok bez ruszania danych gry.</textarea>
+      <div class="row2">
+        <button onclick="createTask()">DODAJ TASK</button>
+        <button class="secondary" onclick="startAction('prompt_once')">PROMPT</button>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <button class="secondary" onclick="queueBoard()">QUEUE BOARD</button>
+        <input id="boardId" value="S-003" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Sterowanie</h2>
+      <div class="row2">
+        <button onclick="startAction('run_once_agent')">RUN ONCE</button>
+        <button class="secondary" onclick="startAction('timed_session')">SESJA</button>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <button class="secondary" onclick="startAction('night_qwen')">NOC QWEN</button>
+        <button class="secondary" onclick="refresh()">REFRESH</button>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <input id="duration" value="120" title="minuty sesji" />
+        <input id="interval" value="15" title="interwal minut" />
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <label><input id="commitFinish" type="checkbox" style="width:auto"> commit</label>
+        <label><input id="pushFinish" type="checkbox" style="width:auto"> push</label>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <button class="secondary" onclick="bridgeCommand('UnblockDue')">UNBLOCK</button>
+        <button class="secondary" onclick="bridgeCommand('TokenStatus')">TOKENS</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Role agentow</h2>
+      <div class="rolebox">
+        <div><span class="pill">Codex</span><br><span class="small">pliki, system, instalacje, Git, implementacja, testy, review</span></div>
+        <div><span class="pill">Claude</span><br><span class="small">UI/UX, design, opisy, koncepcje, teksty, propozycje zmian</span></div>
+        <div><span class="pill">Qwen</span><br><span class="small">nocne sesje, masowe dane, placeholdery, dluzsze batch taski</span></div>
+      </div>
+    </section>
+  </aside>
+
+  <section class="stack">
+    <section class="card">
+      <h2>Terminal</h2>
+      <pre id="terminal">matrix bridge booting...</pre>
+    </section>
+
+    <div class="metrics" id="metrics"></div>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="secondary" onclick="showTab('chat')">ROZMOWA</button>
+        <button class="secondary" onclick="showTab('codex')">CODEX INBOX</button>
+        <button class="secondary" onclick="showTab('verified')">ZWERYFIKOWANE</button>
+        <button class="secondary" onclick="showTab('board')">SPRINT BOARD</button>
+        <button class="secondary" onclick="showTab('tasks')">TASKI</button>
+        <button class="secondary" onclick="showTab('outbox')">OUTBOX / LOGI</button>
+        <button class="secondary" onclick="showTab('system')">SYSTEM</button>
+      </div>
+      <div id="tab-chat" class="tab-panel"></div>
+      <div id="tab-codex" class="tab-panel hidden"></div>
+      <div id="tab-verified" class="tab-panel hidden"></div>
+      <div id="tab-board" class="tab-panel hidden"></div>
+      <div id="tab-tasks" class="tab-panel hidden"></div>
+      <div id="tab-outbox" class="tab-panel hidden"></div>
+      <div id="tab-system" class="tab-panel hidden"></div>
+    </section>
+  </section>
+</main>
+
+<script>
+let statusData = null;
+let activeTab = 'chat';
+const scrollMemory = {};
+let pageScrollY = 0;
+const term = document.getElementById('terminal');
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function log(x){ term.textContent = `[${new Date().toLocaleTimeString()}] ${x}\n\n` + term.textContent; }
+async function api(path, opts={}) {
+  const res = await fetch(path, { headers: {'Content-Type':'application/json'}, ...opts });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+async function refresh(){
+  rememberScroll();
+  statusData = await api('/api/status');
+  render();
+  restoreScroll();
+}
+function rememberScroll(){
+  pageScrollY = window.scrollY;
+  for(const t of ['chat','codex','verified','board','tasks','outbox','system']){
+    const el = document.getElementById('tab-'+t);
+    if(!el) continue;
+    const scroller = el.classList.contains('tab-panel') ? el : (el.querySelector('.chat') || el.querySelector('pre') || el);
+    scrollMemory[t] = {
+      top: scroller.scrollTop,
+      nearBottom: (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop) < 40
+    };
+  }
+}
+function restoreScroll(){
+  for(const t of ['chat','codex','verified','board','tasks','outbox','system']){
+    const el = document.getElementById('tab-'+t);
+    if(!el) continue;
+    const scroller = el.classList.contains('tab-panel') ? el : (el.querySelector('.chat') || el.querySelector('pre') || el);
+    const mem = scrollMemory[t];
+    if(!mem) continue;
+    if(t === 'chat' && mem.nearBottom) scroller.scrollTop = scroller.scrollHeight;
+    else scroller.scrollTop = mem.top;
+  }
+  requestAnimationFrame(() => window.scrollTo(0, pageScrollY));
+}
+function render(){
+  const c = statusData.counts;
+  const live = (statusData.processes || []).filter(p => p.running).length;
+  metrics.innerHTML = ['pending','running','blocked','done'].map(k => `<div class="metric"><b>${c[k]}</b><span>${k}</span></div>`).join('') + `<div class="metric"><b>${live}</b><span>live workers</span></div>`;
+  renderChat(); renderCodexInbox(); renderVerified(); renderBoard(); renderTasks(); renderOutbox(); renderSystem();
+}
+function renderChat(){
+  const msgs = statusData.chat || [];
+  const html = `<div class="chat">${msgs.map(m => `<div class="msg ${esc(m.role)}"><div class="meta">${esc(m.created_at || '')} :: ${esc(m.role)} ${m.agent ? '-> '+esc(m.agent) : ''}</div><div>${esc(m.text)}</div>${(m.files||[]).length ? `<pre>${esc((m.files||[]).join('\\n'))}</pre>` : ''}</div>`).join('') || '<div class="small">Brak rozmow. Napisz po lewej pierwsza wiadomosc.</div>'}</div>`;
+  document.getElementById('tab-chat').innerHTML = html;
+}
+function renderVerified(){
+  const rows = (statusData.verified || []).map(t => `<tr><td><b>${esc(t.id)}</b><br><span class="pill">${esc(t.status)}</span></td><td>${esc(t.owner)}</td><td>${esc(t.area)}</td><td>${esc(t.goal)}</td><td>${esc(t.dod)}</td></tr>`).join('');
+  document.getElementById('tab-verified').innerHTML = `<table><thead><tr><th>ID</th><th>Owner</th><th>Area</th><th>Cel</th><th>Wynik / DoD</th></tr></thead><tbody>${rows || '<tr><td class="small">Brak zweryfikowanych zadan.</td></tr>'}</tbody></table>`;
+}
+function renderCodexInbox(){
+  const inbox = statusData.codex_inbox || [];
+  const rows = inbox.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.title)}</td><td>${esc(t.status)}</td><td><button class="secondary" onclick="completeTask('${esc(t.id)}')">DONE</button></td></tr>`).join('');
+  document.getElementById('tab-codex').innerHTML = `<h2>Codex Inbox</h2><div class="notice small">To nie uruchamia osobnego API. To jest kolejka dla obecnej rozmowy: kopiujesz prompt i wysylasz go tutaj w Codex, a ja wykonuje zadanie w tej sesji.</div><button onclick="copyCodexPrompt()">COPY PROMPT FOR CODEX</button><pre style="margin-top:10px">${esc(statusData.codex_prompt || '')}</pre><h2>Pending dla Codexa</h2><table><tbody>${rows || '<tr><td class="small">Brak taskow dla Codexa.</td></tr>'}</tbody></table>`;
+}
+function renderBoard(){
+  const rows = (statusData.board || []).map(t => `<tr><td><b>${esc(t.id)}</b><br><span class="pill">${esc(t.priority)}</span></td><td>${esc(t.status)}</td><td>${esc(t.owner)}</td><td>${esc(t.area)}</td><td>${esc(t.goal)}</td><td><button class="secondary" onclick="queueBoardId('${esc(t.id)}')">QUEUE</button></td></tr>`).join('');
+  document.getElementById('tab-board').innerHTML = `<table><thead><tr><th>ID</th><th>Status</th><th>Owner</th><th>Area</th><th>Cel</th><th>Akcja</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderTasks(){
+  let html = '';
+  for(const k of ['pending','running','blocked','done']){
+    html += `<h2>${k}</h2>`;
+    const rows = (statusData.tasks[k] || []).map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.title)}</td><td>${esc(t.requested_agent || t.agent || '')}</td><td>${esc(t.status)}</td><td>${k !== 'done' ? `<button class="secondary" onclick="completeTask('${esc(t.id)}')">DONE</button>` : ''}</td></tr>`).join('');
+    html += `<table><tbody>${rows || '<tr><td class="small">empty</td></tr>'}</tbody></table>`;
+  }
+  document.getElementById('tab-tasks').innerHTML = html;
+}
+function renderOutbox(){
+  document.getElementById('tab-outbox').innerHTML = (statusData.recent || []).map(f => `<h2>${esc(f.name)}</h2><div class="small">${esc(f.path)} · ${esc(f.mtime)}</div><pre>${esc(f.preview)}</pre>`).join('') || '<div class="small">Brak logow.</div>';
+}
+function renderSystem(){
+  const git = statusData.git || {};
+  const proc = (statusData.processes || []).map(p => `<div class="small"><span class="pill">${p.running ? 'RUN' : 'STOP'}</span> pid=${esc(p.pid)} ${esc(p.action)} ${esc(p.agent)}<br>${esc(p.log)}<br><button class="danger" onclick="stopWorker(${Number(p.pid)})">STOP</button></div>`).join('<hr style="border-color:rgba(69,255,155,.14)">') || '<div class="small">Brak procesow workerow.</div>';
+  const screens = (statusData.screenshots || []).map(s => `<div class="small"><span class="pill">${esc(s.name)}</span> ${(s.size/1024).toFixed(0)} KB</div>`).join('');
+  document.getElementById('tab-system').innerHTML = `<h2>Git</h2><pre class="${git.dirty ? 'dirty' : 'ok'}">${esc(git.status || 'clean')}${git.index_lock ? '\\n\\nLOCK: '+esc(git.index_lock) : ''}\\n\\n${esc(git.log || '')}</pre><h2>Workerzy</h2>${proc}<h2>Screeny designu</h2>${screens || '<div class="small">Brak screenshotow.</div>'}`;
+}
+function showTab(name){
+  rememberScroll();
+  activeTab = name;
+  for(const t of ['chat','codex','verified','board','tasks','outbox','system']) document.getElementById('tab-'+t).classList.toggle('hidden', t !== name);
+  restoreScroll();
+}
+async function copyCodexPrompt(){
+  const text = statusData.codex_prompt || 'Wez najnowszy task z Matrix Dashboard i wykonaj go.';
+  try {
+    await navigator.clipboard.writeText(text);
+    log('Skopiowano prompt dla Codexa. Wklej go tutaj w rozmowie Codexa.');
+  } catch(e) {
+    log('Nie udalo sie automatycznie skopiowac. Zaznacz tekst w CODEX INBOX recznie.');
+  }
+}
+async function sendChat(){
+  const text = chatText.value.trim();
+  if(!text) return;
+  const data = await api('/api/chat-message', { method:'POST', body: JSON.stringify({ text, agent: chatAgent.value, autoDispatch: autoDispatch.checked }) });
+  chatText.value = '';
+  log(data.message + '\n' + (data.files || []).join('\n') + formatProcesses(data.processes));
+  scrollMemory.chat = { top: 0, nearBottom: true };
+  await refresh();
+  showTab('chat');
+}
+async function createTask(){
+  const data = await api('/api/task', { method:'POST', body: JSON.stringify({ title: title.value, body: body.value, agent: agent.value, autoDispatch: autoDispatch.checked }) });
+  log(data.message + '\n' + data.files.join('\n') + formatProcesses(data.processes));
+  await refresh();
+}
+async function queueBoard(){ await queueBoardId(boardId.value); }
+async function queueBoardId(id){
+  const data = await api('/api/queue-board', { method:'POST', body: JSON.stringify({ id, agent: agent.value, autoDispatch: autoDispatch.checked }) });
+  log(data.message + '\n' + data.files.join('\n') + formatProcesses(data.processes));
+  await refresh();
+}
+function formatProcesses(processes){
+  if(!processes || !processes.length) return '';
+  return '\n\nAUTO-DISPATCH:\n' + processes.map(p => `PID ${p.pid} :: ${p.action} :: ${p.agent}\n${p.log}`).join('\n');
+}
+async function startAction(action){
+  if((action === 'timed_session' || action === 'night_qwen') && !confirm('Uruchomic proces w tle: '+action+'?')) return;
+  const data = await api('/api/start-worker', { method:'POST', body: JSON.stringify({
+    action,
+    agent: agent.value === 'both' ? 'claude' : agent.value,
+    duration: Number(duration.value || 120),
+    interval: Number(interval.value || 15),
+    commit: commitFinish.checked,
+    push: pushFinish.checked
+  })});
+  log(data.message + '\nPID: ' + data.process.pid + '\nLOG: ' + data.process.log);
+  await refresh();
+}
+async function stopWorker(pid){
+  const data = await api('/api/stop-worker', { method:'POST', body: JSON.stringify({ pid }) });
+  log(data.message);
+  await refresh();
+}
+async function bridgeCommand(mode){
+  const data = await api('/api/bridge-command', { method:'POST', body: JSON.stringify({ mode }) });
+  log(data.output || 'done');
+  await refresh();
+}
+async function completeTask(id){
+  const msg = prompt('Podsumowanie zamkniecia taska:', 'Closed from Matrix Dashboard.');
+  if(msg === null) return;
+  const data = await api('/api/complete-task', { method:'POST', body: JSON.stringify({ id, message: msg }) });
+  log(data.message + '\n' + data.file);
+  await refresh();
+}
+refresh().then(()=>log('dashboard ready')).catch(e=>log('ERR '+e.message));
+setInterval(()=>refresh().catch(e=>log('refresh ERR '+e.message)), 5000);
+
+const canvas = document.getElementById('rain'), ctx = canvas.getContext('2d');
+let w, h, cols, drops;
+function size(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; cols=Math.floor(w/15); drops=Array(cols).fill(1); }
+addEventListener('resize', size); size();
+function rain(){
+  ctx.fillStyle='rgba(0,8,4,.08)'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#45ff9b'; ctx.font='13px Consolas';
+  for(let i=0;i<drops.length;i++){
+    const text = Math.random() > .5 ? '1' : '0';
+    ctx.fillText(text, i*15, drops[i]*15);
+    if(drops[i]*15 > h && Math.random() > .975) drops[i]=0;
+    drops[i]++;
+  }
+  requestAnimationFrame(rain);
+}
+rain();
+</script>
+</body>
+</html>

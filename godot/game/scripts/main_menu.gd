@@ -2,6 +2,12 @@ extends Node3D
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS_PATH := "user://mythbounds_settings.cfg"
+const RESOLUTION_OPTIONS := [
+	{"label": "1280 x 720", "size": Vector2i(1280, 720)},
+	{"label": "1366 x 768", "size": Vector2i(1366, 768)},
+	{"label": "1600 x 900", "size": Vector2i(1600, 900)},
+	{"label": "1920 x 1080", "size": Vector2i(1920, 1080)},
+]
 
 var _world_art: Node3D
 var _menu_panel: PanelContainer
@@ -9,11 +15,17 @@ var _settings_panel: PanelContainer
 var _continue_button: Button
 var _status_label: Label
 var _master_slider: HSlider
+var _music_slider: HSlider
+var _sfx_slider: HSlider
 var _window_mode: OptionButton
+var _resolution_select: OptionButton
 var _vsync_mode: OptionButton
 var _settings := {
 	"master_volume": 80.0,
+	"music_volume": 80.0,
+	"sfx_volume": 85.0,
 	"window_mode": 0,
+	"resolution_index": 0,
 	"vsync": 1,
 }
 
@@ -265,14 +277,18 @@ func _build_settings_content() -> void:
 	var column := _panel_column(_settings_panel)
 	column.add_child(_section_label("SETTINGS"))
 	column.add_child(_field_label("Master volume"))
-	_master_slider = HSlider.new()
-	_master_slider.name = "MasterVolumeSlider"
-	_master_slider.min_value = 0.0
-	_master_slider.max_value = 100.0
-	_master_slider.step = 1.0
-	_master_slider.value = float(_settings.master_volume)
+	_master_slider = _volume_slider("MasterVolumeSlider", float(_settings.master_volume))
 	_master_slider.value_changed.connect(_on_master_volume_changed)
 	column.add_child(_master_slider)
+	column.add_child(_field_label("Music volume"))
+	_music_slider = _volume_slider("MusicVolumeSlider", float(_settings.music_volume))
+	_music_slider.value_changed.connect(_on_music_volume_changed)
+	column.add_child(_music_slider)
+	column.add_child(_field_label("SFX volume"))
+	_sfx_slider = _volume_slider("SFXVolumeSlider", float(_settings.sfx_volume))
+	_sfx_slider.value_changed.connect(_on_sfx_volume_changed)
+	column.add_child(_sfx_slider)
+	column.add_child(_separator())
 	column.add_child(_field_label("Window mode"))
 	_window_mode = OptionButton.new()
 	_window_mode.name = "WindowModeOption"
@@ -281,6 +297,15 @@ func _build_settings_content() -> void:
 	_window_mode.select(int(_settings.window_mode))
 	_window_mode.item_selected.connect(_on_window_mode_selected)
 	column.add_child(_window_mode)
+	column.add_child(_field_label("Resolution"))
+	_resolution_select = OptionButton.new()
+	_resolution_select.name = "ResolutionOption"
+	for index in range(RESOLUTION_OPTIONS.size()):
+		var option: Dictionary = RESOLUTION_OPTIONS[index]
+		_resolution_select.add_item(str(option.label), index)
+	_resolution_select.select(clampi(int(_settings.resolution_index), 0, RESOLUTION_OPTIONS.size() - 1))
+	_resolution_select.item_selected.connect(_on_resolution_selected)
+	column.add_child(_resolution_select)
 	column.add_child(_field_label("Vertical synchronization"))
 	_vsync_mode = OptionButton.new()
 	_vsync_mode.name = "VSyncOption"
@@ -290,13 +315,23 @@ func _build_settings_content() -> void:
 	_vsync_mode.item_selected.connect(_on_vsync_selected)
 	column.add_child(_vsync_mode)
 	var note := Label.new()
-	note.text = "The Compatibility renderer and lightweight voxel effects remain enabled for Intel UHD graphics."
+	note.text = "Display changes apply immediately. Lower resolutions are kept for weaker laptops and remote testing."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.y = 84
 	note.add_theme_color_override("font_color", Color("#b9cbc5"))
 	column.add_child(note)
 	column.add_spacer(false)
 	column.add_child(_menu_button("BACK", "SettingsBackButton", _close_settings))
+
+
+func _volume_slider(node_name: String, value: float) -> HSlider:
+	var slider := HSlider.new()
+	slider.name = node_name
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.value = clampf(value, 0.0, 100.0)
+	return slider
 
 
 func _field_label(text_value: String) -> Label:
@@ -386,18 +421,37 @@ func _focus_first_available() -> void:
 
 func _on_master_volume_changed(value: float) -> void:
 	_settings.master_volume = value
-	var linear := clampf(value / 100.0, 0.0, 1.0)
-	AudioServer.set_bus_mute(0, linear <= 0.001)
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(linear, 0.001)))
+	_set_audio_bus_volume("Master", value)
+
+
+func _on_music_volume_changed(value: float) -> void:
+	_settings.music_volume = value
+	_set_audio_bus_volume("Music", value)
+
+
+func _on_sfx_volume_changed(value: float) -> void:
+	_settings.sfx_volume = value
+	_set_audio_bus_volume("SFX", value)
 
 
 func _on_window_mode_selected(index: int) -> void:
 	_settings.window_mode = index
+	if DisplayServer.get_name() == "headless":
+		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if index == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
+	if index == 0:
+		_apply_resolution(int(_settings.resolution_index))
+
+
+func _on_resolution_selected(index: int) -> void:
+	_settings.resolution_index = clampi(index, 0, RESOLUTION_OPTIONS.size() - 1)
+	_apply_resolution(int(_settings.resolution_index))
 
 
 func _on_vsync_selected(index: int) -> void:
 	_settings.vsync = index
+	if DisplayServer.get_name() == "headless":
+		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if index == 1 else DisplayServer.VSYNC_DISABLED)
 
 
@@ -406,23 +460,66 @@ func _load_settings() -> void:
 	if config.load(SETTINGS_PATH) != OK:
 		return
 	_settings.master_volume = clampf(float(config.get_value("audio", "master_volume", _settings.master_volume)), 0.0, 100.0)
+	_settings.music_volume = clampf(float(config.get_value("audio", "music_volume", _settings.music_volume)), 0.0, 100.0)
+	_settings.sfx_volume = clampf(float(config.get_value("audio", "sfx_volume", _settings.sfx_volume)), 0.0, 100.0)
 	_settings.window_mode = clampi(int(config.get_value("display", "window_mode", _settings.window_mode)), 0, 1)
+	_settings.resolution_index = clampi(int(config.get_value("display", "resolution_index", _settings.resolution_index)), 0, RESOLUTION_OPTIONS.size() - 1)
 	_settings.vsync = clampi(int(config.get_value("display", "vsync", _settings.vsync)), 0, 1)
 
 
 func _save_settings() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "master_volume", float(_settings.master_volume))
+	config.set_value("audio", "music_volume", float(_settings.music_volume))
+	config.set_value("audio", "sfx_volume", float(_settings.sfx_volume))
 	config.set_value("display", "window_mode", int(_settings.window_mode))
+	config.set_value("display", "resolution_index", int(_settings.resolution_index))
 	config.set_value("display", "vsync", int(_settings.vsync))
 	config.save(SETTINGS_PATH)
 
 
 func _apply_settings() -> void:
+	_ensure_audio_bus("Music")
+	_ensure_audio_bus("SFX")
 	_on_master_volume_changed(float(_settings.master_volume))
+	_on_music_volume_changed(float(_settings.music_volume))
+	_on_sfx_volume_changed(float(_settings.sfx_volume))
 	if DisplayServer.get_name() != "headless":
+		_apply_resolution(int(_settings.resolution_index))
 		_on_window_mode_selected(int(_settings.window_mode))
 		_on_vsync_selected(int(_settings.vsync))
+
+
+func _ensure_audio_bus(bus_name: String) -> void:
+	if AudioServer.get_bus_index(bus_name) >= 0:
+		return
+	AudioServer.add_bus(AudioServer.bus_count)
+	var index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, bus_name)
+	AudioServer.set_bus_send(index, "Master")
+
+
+func _set_audio_bus_volume(bus_name: String, value: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		_ensure_audio_bus(bus_name)
+		index = AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		return
+	var linear := clampf(value / 100.0, 0.0, 1.0)
+	AudioServer.set_bus_mute(index, linear <= 0.001)
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(linear, 0.001)))
+
+
+func _apply_resolution(index: int) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var safe_index := clampi(index, 0, RESOLUTION_OPTIONS.size() - 1)
+	var option: Dictionary = RESOLUTION_OPTIONS[safe_index]
+	var size: Vector2i = option.size
+	DisplayServer.window_set_size(size)
+	var screen_size := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+	DisplayServer.window_set_position((screen_size - size) / 2)
 
 
 func _quit_game() -> void:

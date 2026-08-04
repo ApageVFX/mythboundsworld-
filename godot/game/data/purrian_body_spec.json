@@ -1,0 +1,7889 @@
+{
+  "schema": "cubeforge.purrian-body-spec.v3",
+  "race_id": "purrianie",
+  "voxel_size": 0.03125,
+  "grid_res": 2,
+  "landmarks_vu": {
+    "ground": 0,
+    "knee": 12,
+    "hip": 20,
+    "chest": 32,
+    "neck": 36,
+    "chin": 42,
+    "eye_line": 47.6,
+    "body_top": 56,
+    "ear_top": 66
+  },
+  "proportions_note": "Glowa = 10 VU z 29 VU wzrostu (34%). Rozstaw barkow 14 VU. Kanon chibi: glowa szeroka, tors krotki, dlonie i stopy przewymiarowane.",
+  "bones": [
+    {
+      "id": "Root",
+      "parent": "",
+      "offset_vu": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Hips",
+      "parent": "Root",
+      "offset_vu": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Spine",
+      "parent": "Hips",
+      "offset_vu": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Chest",
+      "parent": "Spine",
+      "offset_vu": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Neck",
+      "parent": "Chest",
+      "offset_vu": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Head",
+      "parent": "Neck",
+      "offset_vu": [
+        0.0,
+        2.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "EarL",
+      "parent": "Head",
+      "offset_vu": [
+        -5.5,
+        18.0,
+        -1.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "id": "EarR",
+      "parent": "Head",
+      "offset_vu": [
+        5.5,
+        18.0,
+        -1.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        -10
+      ]
+    },
+    {
+      "id": "ShoulderL",
+      "parent": "Chest",
+      "offset_vu": [
+        -8.0,
+        2.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ShoulderR",
+      "parent": "Chest",
+      "offset_vu": [
+        8.0,
+        2.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "UpperArmL",
+      "parent": "ShoulderL",
+      "offset_vu": [
+        -4.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "UpperArmR",
+      "parent": "ShoulderR",
+      "offset_vu": [
+        4.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": "ForearmL",
+      "parent": "UpperArmL",
+      "offset_vu": [
+        0.0,
+        -10.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ForearmR",
+      "parent": "UpperArmR",
+      "offset_vu": [
+        0.0,
+        -10.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "HandL",
+      "parent": "ForearmL",
+      "offset_vu": [
+        0.0,
+        -8.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "HandR",
+      "parent": "ForearmR",
+      "offset_vu": [
+        0.0,
+        -8.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ThighL",
+      "parent": "Hips",
+      "offset_vu": [
+        -4.5,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ThighR",
+      "parent": "Hips",
+      "offset_vu": [
+        4.5,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ShinL",
+      "parent": "ThighL",
+      "offset_vu": [
+        0.0,
+        -8.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ShinR",
+      "parent": "ThighR",
+      "offset_vu": [
+        0.0,
+        -8.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "FootL",
+      "parent": "ShinL",
+      "offset_vu": [
+        0.0,
+        -6.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "FootR",
+      "parent": "ShinR",
+      "offset_vu": [
+        0.0,
+        -6.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Tail01",
+      "parent": "Hips",
+      "offset_vu": [
+        0.0,
+        -2.0,
+        -6.0
+      ],
+      "rotation_deg": [
+        26,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Tail02",
+      "parent": "Tail01",
+      "offset_vu": [
+        0.0,
+        0.0,
+        -4.75
+      ],
+      "rotation_deg": [
+        22,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Tail03",
+      "parent": "Tail02",
+      "offset_vu": [
+        0.0,
+        0.0,
+        -4.5
+      ],
+      "rotation_deg": [
+        22,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Tail04",
+      "parent": "Tail03",
+      "offset_vu": [
+        0.0,
+        0.0,
+        -4.0
+      ],
+      "rotation_deg": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "Tail05",
+      "parent": "Tail04",
+      "offset_vu": [
+        0.0,
+        0.0,
+        -3.5
+      ],
+      "rotation_deg": [
+        18,
+        0,
+        0
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "id": "SOCKET_Head",
+      "bone": "Head",
+      "offset_vu": [
+        0.0,
+        9.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_Face",
+      "bone": "Head",
+      "offset_vu": [
+        0.0,
+        9.0,
+        9.0
+      ]
+    },
+    {
+      "id": "SOCKET_Chest",
+      "bone": "Spine",
+      "offset_vu": [
+        0.0,
+        8.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_Back",
+      "bone": "Chest",
+      "offset_vu": [
+        0.0,
+        0.0,
+        -6.0
+      ]
+    },
+    {
+      "id": "SOCKET_Belt",
+      "bone": "Hips",
+      "offset_vu": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ShoulderL",
+      "bone": "ShoulderL",
+      "offset_vu": [
+        -4.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ShoulderR",
+      "bone": "ShoulderR",
+      "offset_vu": [
+        4.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ForearmL",
+      "bone": "ForearmL",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ForearmR",
+      "bone": "ForearmR",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_HandL",
+      "bone": "HandL",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_HandR",
+      "bone": "HandR",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_RingL",
+      "bone": "HandL",
+      "offset_vu": [
+        0.0,
+        -7.0,
+        3.25
+      ]
+    },
+    {
+      "id": "SOCKET_RingR",
+      "bone": "HandR",
+      "offset_vu": [
+        0.0,
+        -7.0,
+        3.25
+      ]
+    },
+    {
+      "id": "SOCKET_GripR",
+      "bone": "HandR",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        2.5
+      ]
+    },
+    {
+      "id": "SOCKET_GripL",
+      "bone": "HandL",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        2.5
+      ]
+    },
+    {
+      "id": "SOCKET_ThighL",
+      "bone": "ThighL",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ThighR",
+      "bone": "ThighR",
+      "offset_vu": [
+        0.0,
+        -4.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ShinL",
+      "bone": "ShinL",
+      "offset_vu": [
+        0.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_ShinR",
+      "bone": "ShinR",
+      "offset_vu": [
+        0.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_FootL",
+      "bone": "FootL",
+      "offset_vu": [
+        0.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_FootR",
+      "bone": "FootR",
+      "offset_vu": [
+        0.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "SOCKET_Tail",
+      "bone": "Tail03",
+      "offset_vu": [
+        0.0,
+        0.0,
+        -2.0
+      ]
+    }
+  ],
+  "equipment_slots": {
+    "helmet": {
+      "socket": "SOCKET_Head",
+      "kind": "armor",
+      "fit_min": [
+        -11.0,
+        -9.0,
+        -9.0
+      ],
+      "fit_size": [
+        22.0,
+        18.0,
+        18.0
+      ],
+      "shell": 1.0,
+      "hides": [
+        "Hair.*"
+      ]
+    },
+    "mask": {
+      "socket": "SOCKET_Face",
+      "kind": "armor",
+      "fit_min": [
+        -11.0,
+        -2.0,
+        -1.0
+      ],
+      "fit_size": [
+        22.0,
+        7.0,
+        2.0
+      ],
+      "shell": 0.5,
+      "hides": []
+    },
+    "earrings": {
+      "socket": "SOCKET_Head",
+      "kind": "jewelry",
+      "fit_min": [
+        -11.0,
+        7.0,
+        -2.75
+      ],
+      "fit_size": [
+        22.0,
+        6.0,
+        5.5
+      ],
+      "shell": 0.0,
+      "hides": []
+    },
+    "chest": {
+      "socket": "SOCKET_Chest",
+      "kind": "armor",
+      "fit_min": [
+        -8.0,
+        -8.0,
+        -6.0
+      ],
+      "fit_size": [
+        16.0,
+        16.0,
+        12.0
+      ],
+      "shell": 1.0,
+      "hides": [
+        "Torso.ChestFur*"
+      ]
+    },
+    "shoulder_l": {
+      "socket": "SOCKET_ShoulderL",
+      "kind": "armor",
+      "fit_min": [
+        -4.5,
+        -4.0,
+        -4.0
+      ],
+      "fit_size": [
+        9.0,
+        7.0,
+        8.0
+      ],
+      "shell": 0.5,
+      "hides": []
+    },
+    "shoulder_r": {
+      "socket": "SOCKET_ShoulderR",
+      "kind": "armor",
+      "fit_min": [
+        -4.5,
+        -4.0,
+        -4.0
+      ],
+      "fit_size": [
+        9.0,
+        7.0,
+        8.0
+      ],
+      "shell": 0.5,
+      "hides": [],
+      "mirror_of": "shoulder_l"
+    },
+    "back": {
+      "socket": "SOCKET_Back",
+      "kind": "armor",
+      "fit_min": [
+        -10.0,
+        -26.0,
+        -1.0
+      ],
+      "fit_size": [
+        20.0,
+        28.0,
+        1.0
+      ],
+      "shell": 0.0,
+      "hides": []
+    },
+    "belt": {
+      "socket": "SOCKET_Belt",
+      "kind": "armor",
+      "fit_min": [
+        -8.5,
+        -2.0,
+        -6.5
+      ],
+      "fit_size": [
+        17.0,
+        4.0,
+        13.0
+      ],
+      "shell": 0.0,
+      "hides": []
+    },
+    "bracer_l": {
+      "socket": "SOCKET_ForearmL",
+      "kind": "armor",
+      "fit_min": [
+        -3.0,
+        -4.0,
+        -3.0
+      ],
+      "fit_size": [
+        6.0,
+        8.0,
+        6.0
+      ],
+      "shell": 0.5,
+      "hides": []
+    },
+    "bracer_r": {
+      "socket": "SOCKET_ForearmR",
+      "kind": "armor",
+      "fit_min": [
+        -3.0,
+        -4.0,
+        -3.0
+      ],
+      "fit_size": [
+        6.0,
+        8.0,
+        6.0
+      ],
+      "shell": 0.5,
+      "hides": [],
+      "mirror_of": "bracer_l"
+    },
+    "glove_l": {
+      "socket": "SOCKET_HandL",
+      "kind": "armor",
+      "fit_min": [
+        -4.0,
+        -4.0,
+        -4.0
+      ],
+      "fit_size": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "shell": 0.5,
+      "hides": [
+        "HandL.Hand*",
+        "HandL.PawPad*",
+        "HandL.Claw*"
+      ]
+    },
+    "glove_r": {
+      "socket": "SOCKET_HandR",
+      "kind": "armor",
+      "fit_min": [
+        -4.0,
+        -4.0,
+        -4.0
+      ],
+      "fit_size": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "shell": 0.5,
+      "hides": [
+        "HandR.Hand*",
+        "HandR.PawPad*",
+        "HandR.Claw*"
+      ],
+      "mirror_of": "glove_l"
+    },
+    "ring_l": {
+      "socket": "SOCKET_RingL",
+      "kind": "jewelry",
+      "fit_min": [
+        -1.25,
+        -1.25,
+        -1.25
+      ],
+      "fit_size": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "shell": 0.0,
+      "hides": []
+    },
+    "ring_r": {
+      "socket": "SOCKET_RingR",
+      "kind": "jewelry",
+      "fit_min": [
+        -1.25,
+        -1.25,
+        -1.25
+      ],
+      "fit_size": [
+        2.5,
+        2.5,
+        2.5
+      ],
+      "shell": 0.0,
+      "hides": [],
+      "mirror_of": "ring_l"
+    },
+    "legs_l": {
+      "socket": "SOCKET_ThighL",
+      "kind": "armor",
+      "fit_min": [
+        -4.0,
+        -4.0,
+        -4.0
+      ],
+      "fit_size": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "shell": 0.5,
+      "hides": []
+    },
+    "legs_r": {
+      "socket": "SOCKET_ThighR",
+      "kind": "armor",
+      "fit_min": [
+        -4.0,
+        -4.0,
+        -4.0
+      ],
+      "fit_size": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "shell": 0.5,
+      "hides": [],
+      "mirror_of": "legs_l"
+    },
+    "boot_l": {
+      "socket": "SOCKET_ShinL",
+      "kind": "armor",
+      "fit_min": [
+        -4.0,
+        -9.0,
+        -4.5
+      ],
+      "fit_size": [
+        8.0,
+        12.0,
+        12.0
+      ],
+      "shell": 0.5,
+      "hides": [
+        "FootL.*",
+        "ShinL.Shin*",
+        "ShinL.Ankle*"
+      ]
+    },
+    "boot_r": {
+      "socket": "SOCKET_ShinR",
+      "kind": "armor",
+      "fit_min": [
+        -4.0,
+        -9.0,
+        -4.5
+      ],
+      "fit_size": [
+        8.0,
+        12.0,
+        12.0
+      ],
+      "shell": 0.5,
+      "hides": [
+        "FootR.*",
+        "ShinR.Shin*",
+        "ShinR.Ankle*"
+      ],
+      "mirror_of": "boot_l"
+    },
+    "weapon_main": {
+      "socket": "SOCKET_GripR",
+      "kind": "weapon",
+      "fit_min": [
+        -2.0,
+        -2.0,
+        -2.0
+      ],
+      "fit_size": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "shell": 0.0,
+      "hides": []
+    },
+    "weapon_off": {
+      "socket": "SOCKET_GripL",
+      "kind": "weapon",
+      "fit_min": [
+        -2.0,
+        -2.0,
+        -2.0
+      ],
+      "fit_size": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "shell": 0.0,
+      "hides": []
+    },
+    "tail_charm": {
+      "socket": "SOCKET_Tail",
+      "kind": "jewelry",
+      "fit_min": [
+        -2.5,
+        -2.5,
+        -2.5
+      ],
+      "fit_size": [
+        4.75,
+        4.75,
+        4.75
+      ],
+      "shell": 0.0,
+      "hides": []
+    }
+  },
+  "color_roles": [
+    "fur",
+    "fur_light",
+    "fur_dark",
+    "belly",
+    "eye",
+    "eye_dark",
+    "eye_glint",
+    "nose",
+    "whisker",
+    "ear_inner",
+    "paw_pad",
+    "claw",
+    "scarf",
+    "scarf_light",
+    "scarf_dark",
+    "cloth",
+    "leather",
+    "metal",
+    "metal_dark",
+    "accent",
+    "gem"
+  ],
+  "emissive_roles": {
+    "eye": 1.6,
+    "eye_glint": 2.2,
+    "gem": 1.8
+  },
+  "fixed_colors": {
+    "eye_dark": "#101a20",
+    "eye_glint": "#fffbe0",
+    "nose": "#12181d",
+    "whisker": "#e9e2d2",
+    "ear_inner": "#c88a90",
+    "paw_pad": "#b9757c",
+    "claw": "#e8e2d4",
+    "cloth": "#6a5f52",
+    "leather": "#5d4432",
+    "metal": "#c8d2d6",
+    "metal_dark": "#8b979d",
+    "accent": "#d8b25e",
+    "gem": "#5ad9c7"
+  },
+  "palettes": [
+    {
+      "id": "ocean",
+      "name": "Oceaniczny",
+      "fur": "#2b4f5c",
+      "fur_light": "#3f6d78",
+      "fur_dark": "#1d3a44",
+      "belly": "#5b8d94",
+      "eye": "#ffd84a",
+      "scarf": "#a94752"
+    },
+    {
+      "id": "moon",
+      "name": "Ksiezycowy",
+      "fur": "#4b5163",
+      "fur_light": "#6d7488",
+      "fur_dark": "#343949",
+      "belly": "#8d94a6",
+      "eye": "#b9f4dc",
+      "scarf": "#72536f"
+    },
+    {
+      "id": "forest",
+      "name": "Lesny",
+      "fur": "#334f46",
+      "fur_light": "#4e6f63",
+      "fur_dark": "#22362f",
+      "belly": "#7c9a8a",
+      "eye": "#f0cc64",
+      "scarf": "#934b3c"
+    },
+    {
+      "id": "ember",
+      "name": "Zar",
+      "fur": "#4f3a37",
+      "fur_light": "#6f524a",
+      "fur_dark": "#332524",
+      "belly": "#997a6c",
+      "eye": "#ffd98a",
+      "scarf": "#a73f3f"
+    },
+    {
+      "id": "snow",
+      "name": "Sniezny",
+      "fur": "#8e9aa4",
+      "fur_light": "#b3bec6",
+      "fur_dark": "#697580",
+      "belly": "#dbe3e8",
+      "eye": "#ffe582",
+      "scarf": "#9a495c"
+    },
+    {
+      "id": "ash",
+      "name": "Popiolowy",
+      "fur": "#23272e",
+      "fur_light": "#3a3f48",
+      "fur_dark": "#15181d",
+      "belly": "#4d545e",
+      "eye": "#ffe27a",
+      "scarf": "#b05055"
+    }
+  ],
+  "eye_colors": [
+    {
+      "id": "amber",
+      "name": "Bursztyn",
+      "color": "#ffd23d"
+    },
+    {
+      "id": "gold",
+      "name": "Zloto",
+      "color": "#ffb02e"
+    },
+    {
+      "id": "lime",
+      "name": "Limonka",
+      "color": "#c6f24a"
+    },
+    {
+      "id": "jade",
+      "name": "Jadeit",
+      "color": "#5ce0a8"
+    },
+    {
+      "id": "ice",
+      "name": "Lod",
+      "color": "#8fd8f5"
+    },
+    {
+      "id": "violet",
+      "name": "Fiolet",
+      "color": "#c48bf0"
+    },
+    {
+      "id": "ember",
+      "name": "Zar",
+      "color": "#ff7a4a"
+    },
+    {
+      "id": "blood",
+      "name": "Krew",
+      "color": "#f0505a"
+    },
+    {
+      "id": "moon",
+      "name": "Ksiezyc",
+      "color": "#eef2f5"
+    },
+    {
+      "id": "void",
+      "name": "Pustka",
+      "color": "#7f6ff0"
+    }
+  ],
+  "body_parts": [
+    {
+      "name": "Skull01",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -4.0,
+        0.0,
+        -4.0
+      ],
+      "size": [
+        8.0,
+        18.0,
+        10.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull02",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        18.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull03",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        4.0,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        18.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull04",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        0.0,
+        6.0
+      ],
+      "size": [
+        4.0,
+        18.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull05",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        1.0,
+        -6.0
+      ],
+      "size": [
+        4.0,
+        17.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull06",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        1.0,
+        -5.0
+      ],
+      "size": [
+        3.0,
+        17.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull07",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        1.0,
+        -5.0
+      ],
+      "size": [
+        3.0,
+        17.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull08",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        1.0,
+        -4.0
+      ],
+      "size": [
+        2.0,
+        17.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull09",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        4.0,
+        1.0,
+        -4.0
+      ],
+      "size": [
+        2.0,
+        17.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull10",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        1.0,
+        -3.0
+      ],
+      "size": [
+        2.0,
+        17.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull11",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.0,
+        1.0,
+        -3.0
+      ],
+      "size": [
+        2.0,
+        17.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull12",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        1.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        17.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull13",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.0,
+        1.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        17.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull14",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        1.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        17.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull15",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        4.0,
+        1.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        17.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull16",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -4.0,
+        1.0,
+        6.0
+      ],
+      "size": [
+        2.0,
+        17.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull17",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        1.0,
+        6.0
+      ],
+      "size": [
+        2.0,
+        17.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull18",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        1.0,
+        7.0
+      ],
+      "size": [
+        4.0,
+        17.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull19",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        1.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        16.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull20",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        1.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        16.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull21",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        2.0,
+        -7.0
+      ],
+      "size": [
+        4.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull22",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        2.0,
+        -6.0
+      ],
+      "size": [
+        4.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull23",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        2.0,
+        -6.0
+      ],
+      "size": [
+        4.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull24",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        2.0,
+        -5.0
+      ],
+      "size": [
+        2.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull25",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.0,
+        2.0,
+        -5.0
+      ],
+      "size": [
+        2.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull26",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        2.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull27",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        6.0,
+        2.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull28",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        2.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull29",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        2.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull30",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        2.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull31",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        6.0,
+        2.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull32",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        2.0,
+        7.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull33",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.0,
+        2.0,
+        7.0
+      ],
+      "size": [
+        1.0,
+        15.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull34",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        2.0,
+        8.0
+      ],
+      "size": [
+        2.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull35",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        3.0,
+        2.0,
+        8.0
+      ],
+      "size": [
+        2.0,
+        15.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull36",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        3.0,
+        -7.0
+      ],
+      "size": [
+        4.0,
+        13.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull37",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        3.0,
+        -7.0
+      ],
+      "size": [
+        4.0,
+        13.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull38",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        3.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull39",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        6.0,
+        3.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull40",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        3.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull41",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        3.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull42",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        3.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull43",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        3.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull44",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        3.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull45",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        3.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        13.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull46",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        3.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull47",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        6.0,
+        3.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull48",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -4.0,
+        4.0,
+        -8.0
+      ],
+      "size": [
+        8.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull49",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        4.0,
+        -7.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull50",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        6.0,
+        4.0,
+        -7.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull51",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        4.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull52",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        4.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull53",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        4.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull54",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        4.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull55",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        4.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        11.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull56",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        4.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        11.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull57",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        4.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        11.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull58",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        4.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        11.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull59",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        4.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull60",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        4.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull61",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        5.0,
+        -8.0
+      ],
+      "size": [
+        2.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull62",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        4.0,
+        5.0,
+        -8.0
+      ],
+      "size": [
+        2.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull63",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        5.0,
+        -7.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull64",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        5.0,
+        -7.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull65",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        5.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull66",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        5.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull67",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        5.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull68",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        5.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull69",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        5.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull70",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        5.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull71",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        5.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull72",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        5.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull73",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        6.0,
+        -9.0
+      ],
+      "size": [
+        6.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull74",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -7.0,
+        6.0,
+        -8.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull75",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        6.0,
+        6.0,
+        -8.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull76",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        6.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull77",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        6.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull78",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        6.0,
+        6.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull79",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        6.0,
+        6.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull80",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        7.0,
+        -9.0
+      ],
+      "size": [
+        2.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull81",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        3.0,
+        7.0,
+        -9.0
+      ],
+      "size": [
+        2.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull82",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        7.0,
+        -7.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull83",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        7.0,
+        -7.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull84",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        7.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull85",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        7.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull86",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -11.0,
+        7.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull87",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        10.0,
+        7.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull88",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        7.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull89",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        7.0,
+        8.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull90",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        8.0,
+        -8.0
+      ],
+      "size": [
+        1.0,
+        4.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull91",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        8.0,
+        -8.0
+      ],
+      "size": [
+        1.0,
+        4.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull92",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -11.0,
+        8.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        4.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull93",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        10.0,
+        8.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        4.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull94",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -11.0,
+        8.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        4.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull95",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        10.0,
+        8.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        4.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull96",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        9.0,
+        -9.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull97",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.0,
+        9.0,
+        -9.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull98",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -11.0,
+        9.0,
+        6.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull99",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        10.0,
+        9.0,
+        6.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull100",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        14.0,
+        6.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull101",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        9.0,
+        14.0,
+        6.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull102",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        15.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull103",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        8.0,
+        15.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull104",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -4.0,
+        16.0,
+        -7.0
+      ],
+      "size": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull105",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        16.0,
+        -7.0
+      ],
+      "size": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull106",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        16.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull107",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        16.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull108",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        16.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Skull109",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        7.0,
+        16.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Muzzle01",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        3.0,
+        8.5
+      ],
+      "size": [
+        6.0,
+        7.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle02",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        3.0,
+        9.5
+      ],
+      "size": [
+        4.0,
+        6.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle03",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -1.0,
+        3.0,
+        10.5
+      ],
+      "size": [
+        2.0,
+        6.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle04",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        4.0,
+        8.5
+      ],
+      "size": [
+        2.0,
+        5.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle05",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        3.0,
+        4.0,
+        8.5
+      ],
+      "size": [
+        2.0,
+        5.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle06",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -4.0,
+        4.0,
+        9.5
+      ],
+      "size": [
+        2.0,
+        5.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle07",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        2.0,
+        4.0,
+        9.5
+      ],
+      "size": [
+        2.0,
+        5.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle08",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        4.0,
+        10.5
+      ],
+      "size": [
+        2.0,
+        4.0,
+        2.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle09",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        1.0,
+        4.0,
+        10.5
+      ],
+      "size": [
+        2.0,
+        4.0,
+        2.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle10",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -1.0,
+        4.0,
+        11.5
+      ],
+      "size": [
+        2.0,
+        5.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle11",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -5.0,
+        5.0,
+        9.5
+      ],
+      "size": [
+        1.0,
+        3.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle12",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        4.0,
+        5.0,
+        9.5
+      ],
+      "size": [
+        1.0,
+        3.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle13",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -4.0,
+        5.0,
+        10.5
+      ],
+      "size": [
+        1.0,
+        3.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle14",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        3.0,
+        5.0,
+        10.5
+      ],
+      "size": [
+        1.0,
+        3.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle15",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -6.0,
+        6.0,
+        8.5
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle16",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.0,
+        6.0,
+        8.5
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle17",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        8.0,
+        10.5
+      ],
+      "size": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle18",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        1.0,
+        8.0,
+        10.5
+      ],
+      "size": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle19",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        8.0,
+        11.5
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "Muzzle20",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        1.0,
+        8.0,
+        11.5
+      ],
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "CheekTuftL",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -12.5,
+        5.0,
+        -2.0
+      ],
+      "size": [
+        2.5,
+        4.5,
+        7.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "CheekTuftR",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        10.0,
+        5.0,
+        -2.0
+      ],
+      "size": [
+        2.5,
+        4.5,
+        7.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "BrowRidgeL",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -10.0,
+        13.0,
+        -7.0
+      ],
+      "size": [
+        4.5,
+        1.5,
+        15.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "BrowRidgeR",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        5.5,
+        13.0,
+        -7.0
+      ],
+      "size": [
+        4.5,
+        1.5,
+        15.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "CrownStripe",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -2.0,
+        17.0,
+        -7.0
+      ],
+      "size": [
+        4.0,
+        1.5,
+        13.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ChinPatch",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        2.5,
+        7.5
+      ],
+      "size": [
+        6.0,
+        2.0,
+        1.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "Nose",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -1.5,
+        6.5,
+        12.5
+      ],
+      "size": [
+        3.0,
+        1.5,
+        1.0
+      ],
+      "color": "nose"
+    },
+    {
+      "name": "NoseTop",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -1.0,
+        8.0,
+        12.0
+      ],
+      "size": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "color": "nose"
+    },
+    {
+      "name": "MouthStem",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -0.5,
+        5.0,
+        12.0
+      ],
+      "size": [
+        1.0,
+        1.5,
+        0.5
+      ],
+      "color": "nose"
+    },
+    {
+      "name": "MouthCurveL",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -3.0,
+        4.5,
+        11.5
+      ],
+      "size": [
+        2.5,
+        0.5,
+        0.5
+      ],
+      "color": "nose"
+    },
+    {
+      "name": "MouthCurveR",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        0.5,
+        4.5,
+        11.5
+      ],
+      "size": [
+        2.5,
+        0.5,
+        0.5
+      ],
+      "color": "nose"
+    },
+    {
+      "name": "WhiskerL1",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -9.0,
+        6.5,
+        10.0
+      ],
+      "size": [
+        5.5,
+        0.5,
+        0.5
+      ],
+      "color": "whisker"
+    },
+    {
+      "name": "WhiskerL2",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        -8.0,
+        5.0,
+        10.0
+      ],
+      "size": [
+        4.5,
+        0.5,
+        0.5
+      ],
+      "color": "whisker"
+    },
+    {
+      "name": "WhiskerR1",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        3.5,
+        6.5,
+        10.0
+      ],
+      "size": [
+        5.5,
+        0.5,
+        0.5
+      ],
+      "color": "whisker"
+    },
+    {
+      "name": "WhiskerR2",
+      "bone": "Head",
+      "group": "Head",
+      "min": [
+        3.5,
+        5.0,
+        10.0
+      ],
+      "size": [
+        4.5,
+        0.5,
+        0.5
+      ],
+      "color": "whisker"
+    },
+    {
+      "name": "EyeRimL",
+      "bone": "Head",
+      "group": "Eyes",
+      "min": [
+        -8.5,
+        8.0,
+        8.5
+      ],
+      "size": [
+        6.0,
+        6.5,
+        0.5
+      ],
+      "color": "eye_dark"
+    },
+    {
+      "name": "EyeWideL",
+      "bone": "Head",
+      "group": "Eyes",
+      "min": [
+        -8.0,
+        9.0,
+        9.0
+      ],
+      "size": [
+        5.0,
+        4.5,
+        0.5
+      ],
+      "color": "eye"
+    },
+    {
+      "name": "EyeTallL",
+      "bone": "Head",
+      "group": "Eyes",
+      "min": [
+        -7.5,
+        8.5,
+        9.0
+      ],
+      "size": [
+        4.0,
+        5.5,
+        0.5
+      ],
+      "color": "eye"
+    },
+    {
+      "name": "EyeRimR",
+      "bone": "Head",
+      "group": "Eyes",
+      "min": [
+        2.5,
+        8.0,
+        8.5
+      ],
+      "size": [
+        6.0,
+        6.5,
+        0.5
+      ],
+      "color": "eye_dark"
+    },
+    {
+      "name": "EyeWideR",
+      "bone": "Head",
+      "group": "Eyes",
+      "min": [
+        3.0,
+        9.0,
+        9.0
+      ],
+      "size": [
+        5.0,
+        4.5,
+        0.5
+      ],
+      "color": "eye"
+    },
+    {
+      "name": "EyeTallR",
+      "bone": "Head",
+      "group": "Eyes",
+      "min": [
+        3.5,
+        8.5,
+        9.0
+      ],
+      "size": [
+        4.0,
+        5.5,
+        0.5
+      ],
+      "color": "eye"
+    },
+    {
+      "name": "EarBase",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -3.5,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        7.0,
+        3.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -3.5,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        7.0,
+        3.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_l1",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -4.0,
+        0.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_l1",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        3.75,
+        0.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_r1",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        3.75,
+        0.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_r1",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -4.0,
+        0.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_l2",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -3.75,
+        0.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_l2",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        3.5,
+        0.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_r2",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        3.5,
+        0.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarBase_r2",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -3.75,
+        0.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        3.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -2.5,
+        3.0,
+        -2.5
+      ],
+      "size": [
+        5.0,
+        3.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -2.5,
+        3.0,
+        -2.5
+      ],
+      "size": [
+        5.0,
+        3.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_l1",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -3.0,
+        3.0,
+        -2.0
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_l1",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        2.75,
+        3.0,
+        -2.0
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_r1",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        2.75,
+        3.0,
+        -2.0
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_r1",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -3.0,
+        3.0,
+        -2.0
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_l2",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -2.75,
+        3.0,
+        -2.25
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_l2",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        2.5,
+        3.0,
+        -2.25
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_r2",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        2.5,
+        3.0,
+        -2.25
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarMid_r2",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -2.75,
+        3.0,
+        -2.25
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarTip",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -2.0,
+        6.0,
+        -1.5
+      ],
+      "size": [
+        4.0,
+        3.0,
+        3.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarTip",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -2.0,
+        6.0,
+        -1.5
+      ],
+      "size": [
+        4.0,
+        3.0,
+        3.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "EarCap",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -1.0,
+        9.0,
+        -1.0
+      ],
+      "size": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "EarCap",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -1.0,
+        9.0,
+        -1.0
+      ],
+      "size": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "EarInnerA",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -2.5,
+        0.5,
+        2.5
+      ],
+      "size": [
+        4.75,
+        3.0,
+        0.75
+      ],
+      "color": "ear_inner"
+    },
+    {
+      "name": "EarInnerA",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -2.25,
+        0.5,
+        2.5
+      ],
+      "size": [
+        4.75,
+        3.0,
+        0.75
+      ],
+      "color": "ear_inner"
+    },
+    {
+      "name": "EarInnerB",
+      "bone": "EarL",
+      "group": "EarL",
+      "min": [
+        -1.5,
+        3.5,
+        1.75
+      ],
+      "size": [
+        3.25,
+        2.75,
+        0.75
+      ],
+      "color": "ear_inner"
+    },
+    {
+      "name": "EarInnerB",
+      "bone": "EarR",
+      "group": "EarR",
+      "min": [
+        -1.75,
+        3.5,
+        1.75
+      ],
+      "size": [
+        3.25,
+        2.75,
+        0.75
+      ],
+      "color": "ear_inner"
+    },
+    {
+      "name": "Neck",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        -4.25,
+        -2.5,
+        -4.0
+      ],
+      "size": [
+        8.5,
+        5.0,
+        8.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Neck_l1",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        -5.0,
+        -2.5,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        5.0,
+        6.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Neck_r1",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        4.75,
+        -2.5,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        5.0,
+        6.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Neck_l2",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        -4.75,
+        -2.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        5.0,
+        7.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Neck_r2",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        4.5,
+        -2.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        5.0,
+        7.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Neck_l3",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        -4.5,
+        -2.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        5.0,
+        7.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Neck_r3",
+      "bone": "Neck",
+      "group": "Neck",
+      "min": [
+        4.25,
+        -2.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        5.0,
+        7.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "Torso01",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.0,
+        0.0,
+        -3.0
+      ],
+      "size": [
+        6.0,
+        16.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso02",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        0.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        16.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso03",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        3.0,
+        0.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        16.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso04",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        1.0,
+        -4.0
+      ],
+      "size": [
+        8.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso05",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -5.0,
+        1.0,
+        -3.0
+      ],
+      "size": [
+        2.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso06",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        3.0,
+        1.0,
+        -3.0
+      ],
+      "size": [
+        2.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso07",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -6.0,
+        1.0,
+        -2.0
+      ],
+      "size": [
+        2.0,
+        14.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso08",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        4.0,
+        1.0,
+        -2.0
+      ],
+      "size": [
+        2.0,
+        14.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso09",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -5.0,
+        1.0,
+        2.0
+      ],
+      "size": [
+        2.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso10",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        3.0,
+        1.0,
+        2.0
+      ],
+      "size": [
+        2.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso11",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        1.0,
+        3.0
+      ],
+      "size": [
+        8.0,
+        14.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso12",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        2.0,
+        -5.0
+      ],
+      "size": [
+        8.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso13",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -6.0,
+        2.0,
+        -4.0
+      ],
+      "size": [
+        2.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso14",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        4.0,
+        2.0,
+        -4.0
+      ],
+      "size": [
+        2.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso15",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -6.0,
+        2.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso16",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        5.0,
+        2.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso17",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -7.0,
+        2.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso18",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        6.0,
+        2.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso19",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -6.0,
+        2.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso20",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        5.0,
+        2.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        2.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso21",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -5.0,
+        2.0,
+        3.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso22",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        4.0,
+        2.0,
+        3.0
+      ],
+      "size": [
+        1.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso23",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        2.0,
+        4.0
+      ],
+      "size": [
+        8.0,
+        12.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso24",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -1.0,
+        3.0,
+        -6.0
+      ],
+      "size": [
+        2.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso25",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -5.0,
+        3.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso26",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        4.0,
+        3.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso27",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -7.0,
+        3.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso28",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        6.0,
+        3.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso29",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -7.0,
+        3.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso30",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        6.0,
+        3.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso31",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -5.0,
+        3.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso32",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        4.0,
+        3.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso33",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -1.0,
+        3.0,
+        5.0
+      ],
+      "size": [
+        2.0,
+        10.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso34",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.0,
+        4.0,
+        -6.0
+      ],
+      "size": [
+        2.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso35",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        1.0,
+        4.0,
+        -6.0
+      ],
+      "size": [
+        2.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso36",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -6.0,
+        4.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso37",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        5.0,
+        4.0,
+        -5.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso38",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -7.0,
+        4.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso39",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        6.0,
+        4.0,
+        -4.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso40",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -8.0,
+        4.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso41",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        7.0,
+        4.0,
+        -2.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso42",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -7.0,
+        4.0,
+        3.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso43",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        6.0,
+        4.0,
+        3.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso44",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -6.0,
+        4.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso45",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        5.0,
+        4.0,
+        4.0
+      ],
+      "size": [
+        1.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso46",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -3.0,
+        4.0,
+        5.0
+      ],
+      "size": [
+        2.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso47",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        1.0,
+        4.0,
+        5.0
+      ],
+      "size": [
+        2.0,
+        8.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso48",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        5.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso49",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        3.0,
+        5.0,
+        -6.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso50",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -8.0,
+        5.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso51",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        7.0,
+        5.0,
+        -3.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso52",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -8.0,
+        5.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso53",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        7.0,
+        5.0,
+        2.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso54",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -4.0,
+        5.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "Torso55",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        3.0,
+        5.0,
+        5.0
+      ],
+      "size": [
+        1.0,
+        6.0,
+        1.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ChestFur",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -5.25,
+        1.25,
+        5.75
+      ],
+      "size": [
+        10.5,
+        12.5,
+        1.5
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "ShoulderLineL",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -8.25,
+        12.75,
+        -6.25
+      ],
+      "size": [
+        2.75,
+        3.5,
+        12.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ShoulderLineR",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        5.5,
+        12.75,
+        -6.25
+      ],
+      "size": [
+        2.75,
+        3.5,
+        12.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "HipBand",
+      "bone": "Spine",
+      "group": "Torso",
+      "min": [
+        -8.25,
+        0.0,
+        -6.25
+      ],
+      "size": [
+        16.5,
+        2.5,
+        12.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ScarfWrap",
+      "bone": "Chest",
+      "group": "Scarf",
+      "min": [
+        -9.25,
+        -1.25,
+        -7.25
+      ],
+      "size": [
+        18.5,
+        5.25,
+        14.5
+      ],
+      "color": "scarf"
+    },
+    {
+      "name": "ScarfKnot",
+      "bone": "Chest",
+      "group": "Scarf",
+      "min": [
+        -3.25,
+        -3.25,
+        6.0
+      ],
+      "size": [
+        6.5,
+        4.5,
+        2.75
+      ],
+      "color": "scarf_light"
+    },
+    {
+      "name": "ScarfTail1",
+      "bone": "Chest",
+      "group": "Scarf",
+      "min": [
+        -9.75,
+        -9.25,
+        4.75
+      ],
+      "size": [
+        4.5,
+        8.0,
+        2.0
+      ],
+      "color": "scarf_dark"
+    },
+    {
+      "name": "ScarfTail2",
+      "bone": "Chest",
+      "group": "Scarf",
+      "min": [
+        -10.5,
+        -15.5,
+        3.75
+      ],
+      "size": [
+        3.5,
+        6.75,
+        1.75
+      ],
+      "color": "scarf_dark"
+    },
+    {
+      "name": "ScarfTail3",
+      "bone": "Chest",
+      "group": "Scarf",
+      "min": [
+        -11.25,
+        -21.25,
+        3.0
+      ],
+      "size": [
+        3.0,
+        5.5,
+        1.5
+      ],
+      "color": "scarf_dark"
+    },
+    {
+      "name": "ShoulderCapL",
+      "bone": "ShoulderL",
+      "group": "ShoulderL",
+      "min": [
+        -4.0,
+        -2.5,
+        -4.0
+      ],
+      "size": [
+        8.0,
+        4.75,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShoulderCapR",
+      "bone": "ShoulderR",
+      "group": "ShoulderR",
+      "min": [
+        -4.0,
+        -2.5,
+        -4.0
+      ],
+      "size": [
+        8.0,
+        4.75,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "UpperArmL",
+      "bone": "UpperArmL",
+      "group": "UpperArmL",
+      "min": [
+        -3.0,
+        -10.0,
+        -3.0
+      ],
+      "size": [
+        6.0,
+        10.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "UpperArmR",
+      "bone": "UpperArmR",
+      "group": "UpperArmR",
+      "min": [
+        -3.0,
+        -10.0,
+        -3.0
+      ],
+      "size": [
+        6.0,
+        10.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ForearmL",
+      "bone": "ForearmL",
+      "group": "ForearmL",
+      "min": [
+        -3.0,
+        -8.0,
+        -3.0
+      ],
+      "size": [
+        6.0,
+        8.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ForearmR",
+      "bone": "ForearmR",
+      "group": "ForearmR",
+      "min": [
+        -3.0,
+        -8.0,
+        -3.0
+      ],
+      "size": [
+        6.0,
+        8.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ArmCuffL",
+      "bone": "ForearmL",
+      "group": "ForearmL",
+      "min": [
+        -3.25,
+        -8.25,
+        -3.25
+      ],
+      "size": [
+        6.5,
+        1.5,
+        6.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ArmCuffR",
+      "bone": "ForearmR",
+      "group": "ForearmR",
+      "min": [
+        -3.25,
+        -8.25,
+        -3.25
+      ],
+      "size": [
+        6.5,
+        1.5,
+        6.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "CuffL",
+      "bone": "ForearmL",
+      "group": "ForearmL",
+      "min": [
+        -3.5,
+        -2.0,
+        -3.5
+      ],
+      "size": [
+        6.75,
+        2.0,
+        6.75
+      ],
+      "color": "leather"
+    },
+    {
+      "name": "CuffR",
+      "bone": "ForearmR",
+      "group": "ForearmR",
+      "min": [
+        -3.25,
+        -2.0,
+        -3.5
+      ],
+      "size": [
+        6.75,
+        2.0,
+        6.75
+      ],
+      "color": "leather"
+    },
+    {
+      "name": "HandL",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -4.0,
+        -8.0,
+        -4.0
+      ],
+      "size": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "HandR",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -4.0,
+        -8.0,
+        -4.0
+      ],
+      "size": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "color": "belly"
+    },
+    {
+      "name": "PawPadL",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -3.0,
+        -8.5,
+        -2.0
+      ],
+      "size": [
+        6.0,
+        0.75,
+        6.0
+      ],
+      "color": "paw_pad"
+    },
+    {
+      "name": "PawPadR",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -3.0,
+        -8.5,
+        -2.0
+      ],
+      "size": [
+        6.0,
+        0.75,
+        6.0
+      ],
+      "color": "paw_pad"
+    },
+    {
+      "name": "ClawL01",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -3.25,
+        -7.5,
+        3.75
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1.25
+      ],
+      "color": "claw"
+    },
+    {
+      "name": "ClawR01",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        1.75,
+        -7.5,
+        3.75
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1.25
+      ],
+      "color": "claw"
+    },
+    {
+      "name": "ClawL02",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        -1.0,
+        -7.5,
+        3.75
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1.25
+      ],
+      "color": "claw"
+    },
+    {
+      "name": "ClawR02",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -0.5,
+        -7.5,
+        3.75
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1.25
+      ],
+      "color": "claw"
+    },
+    {
+      "name": "ClawL03",
+      "bone": "HandL",
+      "group": "HandL",
+      "min": [
+        1.25,
+        -7.5,
+        3.75
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1.25
+      ],
+      "color": "claw"
+    },
+    {
+      "name": "ClawR03",
+      "bone": "HandR",
+      "group": "HandR",
+      "min": [
+        -2.75,
+        -7.5,
+        3.75
+      ],
+      "size": [
+        1.5,
+        1.5,
+        1.25
+      ],
+      "color": "claw"
+    },
+    {
+      "name": "ThighL",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -2.5,
+        -8.0,
+        -4.0
+      ],
+      "size": [
+        5.0,
+        8.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -2.5,
+        -8.0,
+        -4.0
+      ],
+      "size": [
+        5.0,
+        8.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_l1",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -4.0,
+        -8.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_l1",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        3.75,
+        -8.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_r1",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        3.75,
+        -8.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_r1",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -4.0,
+        -8.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_l2",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -3.75,
+        -8.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_l2",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        3.5,
+        -8.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_r2",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        3.5,
+        -8.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_r2",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -3.75,
+        -8.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_l3",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -3.5,
+        -8.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_l3",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        3.25,
+        -8.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_r3",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        3.25,
+        -8.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_r3",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -3.5,
+        -8.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_l4",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -3.25,
+        -8.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_l4",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        3.0,
+        -8.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_r4",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        3.0,
+        -8.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_r4",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -3.25,
+        -8.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        8.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_l5",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -3.0,
+        -8.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_l5",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        2.75,
+        -8.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_r5",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        2.75,
+        -8.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_r5",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -3.0,
+        -8.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_l6",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        -2.75,
+        -8.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_l6",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        2.5,
+        -8.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighL_r6",
+      "bone": "ThighL",
+      "group": "ThighL",
+      "min": [
+        2.5,
+        -8.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ThighR_r6",
+      "bone": "ThighR",
+      "group": "ThighR",
+      "min": [
+        -2.75,
+        -8.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        8.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -2.5,
+        -6.0,
+        -4.0
+      ],
+      "size": [
+        5.0,
+        6.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -2.5,
+        -6.0,
+        -4.0
+      ],
+      "size": [
+        5.0,
+        6.0,
+        8.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_l1",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -4.0,
+        -6.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_l1",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        3.75,
+        -6.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_r1",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        3.75,
+        -6.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_r1",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -4.0,
+        -6.0,
+        -2.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_l2",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -3.75,
+        -6.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_l2",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        3.5,
+        -6.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_r2",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        3.5,
+        -6.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_r2",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -3.75,
+        -6.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        5.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_l3",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -3.5,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_l3",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        3.25,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_r3",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        3.25,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_r3",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -3.5,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_l4",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -3.25,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_l4",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        3.0,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_r4",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        3.0,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_r4",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -3.25,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        6.0,
+        6.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_l5",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -3.0,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_l5",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        2.75,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_r5",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        2.75,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_r5",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -3.0,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_l6",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -2.75,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_l6",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        2.5,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinL_r6",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        2.5,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "ShinR_r6",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -2.75,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        6.0,
+        7.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "FootL",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.0,
+        -6.0,
+        -4.0
+      ],
+      "size": [
+        6.0,
+        5.0,
+        10.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.0,
+        -6.0,
+        -4.0
+      ],
+      "size": [
+        6.0,
+        5.0,
+        10.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_l1",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -4.0,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_l1",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        3.75,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_r1",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        3.75,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_r1",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -4.0,
+        -6.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_l2",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.75,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_l2",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        3.5,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_r2",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        3.5,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_r2",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.75,
+        -6.0,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        5.0,
+        8.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_l3",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.5,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_l3",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        3.25,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_r3",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        3.25,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_r3",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.5,
+        -6.0,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_l4",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.25,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_l4",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        3.0,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootL_r4",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        3.0,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "FootR_r4",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.25,
+        -6.0,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        5.0,
+        9.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "SoleL",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.5,
+        -6.5,
+        -4.0
+      ],
+      "size": [
+        7.0,
+        1.5,
+        10.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleR",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.5,
+        -6.5,
+        -4.0
+      ],
+      "size": [
+        7.0,
+        1.5,
+        10.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleL_l1",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -4.0,
+        -6.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        1.5,
+        9.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleR_l1",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        3.75,
+        -6.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        1.5,
+        9.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleL_r1",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        3.75,
+        -6.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        1.5,
+        9.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleR_r1",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -4.0,
+        -6.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        1.5,
+        9.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleL_l2",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.75,
+        -6.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        1.5,
+        10.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleR_l2",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        3.5,
+        -6.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        1.5,
+        10.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleL_r2",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        3.5,
+        -6.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        1.5,
+        10.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "SoleR_r2",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.75,
+        -6.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        1.5,
+        10.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleL",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -4.0,
+        -6.5,
+        -4.5
+      ],
+      "size": [
+        8.0,
+        1.5,
+        9.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleR",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -4.0,
+        -6.5,
+        -4.5
+      ],
+      "size": [
+        8.0,
+        1.5,
+        9.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleL_l1",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -4.5,
+        -6.5,
+        -4.0
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleR_l1",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        4.25,
+        -6.5,
+        -4.0
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleL_r1",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        4.25,
+        -6.5,
+        -4.0
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleR_r1",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -4.5,
+        -6.5,
+        -4.0
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleL_l2",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        -4.25,
+        -6.5,
+        -4.25
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleR_l2",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        4.0,
+        -6.5,
+        -4.25
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleL_r2",
+      "bone": "ShinL",
+      "group": "ShinL",
+      "min": [
+        4.0,
+        -6.5,
+        -4.25
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "AnkleR_r2",
+      "bone": "ShinR",
+      "group": "ShinR",
+      "min": [
+        -4.25,
+        -6.5,
+        -4.25
+      ],
+      "size": [
+        0.25,
+        1.5,
+        8.5
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ToeL01",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -3.25,
+        -5.0,
+        5.75
+      ],
+      "size": [
+        1.75,
+        1.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ToeR01",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        1.5,
+        -5.0,
+        5.75
+      ],
+      "size": [
+        1.75,
+        1.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ToeL02",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        -1.0,
+        -5.0,
+        5.75
+      ],
+      "size": [
+        1.75,
+        1.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ToeR02",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -0.75,
+        -5.0,
+        5.75
+      ],
+      "size": [
+        1.75,
+        1.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ToeL03",
+      "bone": "FootL",
+      "group": "FootL",
+      "min": [
+        1.5,
+        -5.0,
+        5.75
+      ],
+      "size": [
+        1.75,
+        1.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "ToeR03",
+      "bone": "FootR",
+      "group": "FootR",
+      "min": [
+        -3.25,
+        -5.0,
+        5.75
+      ],
+      "size": [
+        1.75,
+        1.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    },
+    {
+      "name": "TailSeg01",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        -2.25,
+        -6.0
+      ],
+      "size": [
+        4.5,
+        4.5,
+        6.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_l1",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -3.0,
+        -2.25,
+        -5.25
+      ],
+      "size": [
+        0.25,
+        4.5,
+        4.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_r1",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        2.75,
+        -2.25,
+        -5.25
+      ],
+      "size": [
+        0.25,
+        4.5,
+        4.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_l2",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.75,
+        -2.25,
+        -5.5
+      ],
+      "size": [
+        0.25,
+        4.5,
+        5.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_r2",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        2.5,
+        -2.25,
+        -5.5
+      ],
+      "size": [
+        0.25,
+        4.5,
+        5.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_l3",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.5,
+        -2.25,
+        -5.75
+      ],
+      "size": [
+        0.25,
+        4.5,
+        5.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_r3",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        2.25,
+        -2.25,
+        -5.75
+      ],
+      "size": [
+        0.25,
+        4.5,
+        5.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_yb1",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        -3.0,
+        -5.25
+      ],
+      "size": [
+        4.5,
+        0.25,
+        4.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_yt1",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        2.75,
+        -5.25
+      ],
+      "size": [
+        4.5,
+        0.25,
+        4.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_yb2",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.5,
+        -2.75,
+        -5.5
+      ],
+      "size": [
+        5.0,
+        0.25,
+        5.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_yt2",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.5,
+        2.5,
+        -5.5
+      ],
+      "size": [
+        5.0,
+        0.25,
+        5.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_yb3",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.75,
+        -2.5,
+        -5.75
+      ],
+      "size": [
+        5.5,
+        0.25,
+        5.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg01_yt3",
+      "bone": "Tail01",
+      "group": "Tail",
+      "min": [
+        -2.75,
+        2.25,
+        -5.75
+      ],
+      "size": [
+        5.5,
+        0.25,
+        5.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg02",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -1.75,
+        -5.25
+      ],
+      "size": [
+        3.75,
+        3.75,
+        5.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_l1",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.5,
+        -1.75,
+        -4.5
+      ],
+      "size": [
+        0.25,
+        3.75,
+        4.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_r1",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        2.25,
+        -1.75,
+        -4.5
+      ],
+      "size": [
+        0.25,
+        3.75,
+        4.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_l2",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        -1.75,
+        -4.75
+      ],
+      "size": [
+        0.25,
+        3.75,
+        4.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_r2",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        2.0,
+        -1.75,
+        -4.75
+      ],
+      "size": [
+        0.25,
+        3.75,
+        4.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_l3",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        -1.75,
+        -5.0
+      ],
+      "size": [
+        0.25,
+        3.75,
+        5.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_r3",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        1.75,
+        -1.75,
+        -5.0
+      ],
+      "size": [
+        0.25,
+        3.75,
+        5.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_yb1",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -2.5,
+        -4.5
+      ],
+      "size": [
+        3.75,
+        0.25,
+        4.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_yt1",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        2.25,
+        -4.5
+      ],
+      "size": [
+        3.75,
+        0.25,
+        4.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_yb2",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        -2.25,
+        -4.75
+      ],
+      "size": [
+        4.25,
+        0.25,
+        4.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_yt2",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        2.0,
+        -4.75
+      ],
+      "size": [
+        4.25,
+        0.25,
+        4.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_yb3",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        -2.0,
+        -5.0
+      ],
+      "size": [
+        4.75,
+        0.25,
+        5.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg02_yt3",
+      "bone": "Tail02",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        1.75,
+        -5.0
+      ],
+      "size": [
+        4.75,
+        0.25,
+        5.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg03",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        -1.5,
+        -4.5
+      ],
+      "size": [
+        3.0,
+        3.0,
+        4.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_l1",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -2.25,
+        -1.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        3.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_r1",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        2.0,
+        -1.5,
+        -3.75
+      ],
+      "size": [
+        0.25,
+        3.0,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_l2",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        -1.5,
+        -4.0
+      ],
+      "size": [
+        0.25,
+        3.0,
+        3.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_r2",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        1.75,
+        -1.5,
+        -4.0
+      ],
+      "size": [
+        0.25,
+        3.0,
+        3.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_l3",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -1.5,
+        -4.25
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_r3",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        1.5,
+        -1.5,
+        -4.25
+      ],
+      "size": [
+        0.25,
+        3.0,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_yb1",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        -2.25,
+        -3.75
+      ],
+      "size": [
+        3.0,
+        0.25,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_yt1",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        2.0,
+        -3.75
+      ],
+      "size": [
+        3.0,
+        0.25,
+        3.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_yb2",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -2.0,
+        -4.0
+      ],
+      "size": [
+        3.5,
+        0.25,
+        3.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_yt2",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        1.75,
+        -4.0
+      ],
+      "size": [
+        3.5,
+        0.25,
+        3.5
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_yb3",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        -1.75,
+        -4.25
+      ],
+      "size": [
+        4.0,
+        0.25,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg03_yt3",
+      "bone": "Tail03",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        1.5,
+        -4.25
+      ],
+      "size": [
+        4.0,
+        0.25,
+        4.0
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg04",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        -1.5,
+        -3.75
+      ],
+      "size": [
+        2.75,
+        2.75,
+        4.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_l1",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -2.0,
+        -1.5,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        2.75,
+        3.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_r1",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        1.75,
+        -1.5,
+        -3.25
+      ],
+      "size": [
+        0.25,
+        2.75,
+        3.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_l2",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -1.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        2.75,
+        3.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_r2",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        1.5,
+        -1.5,
+        -3.5
+      ],
+      "size": [
+        0.25,
+        2.75,
+        3.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_yb1",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        -2.0,
+        -3.25
+      ],
+      "size": [
+        2.75,
+        0.25,
+        3.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_yt1",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        1.75,
+        -3.25
+      ],
+      "size": [
+        2.75,
+        0.25,
+        3.0
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_yb2",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -1.75,
+        -3.5
+      ],
+      "size": [
+        3.25,
+        0.25,
+        3.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg04_yt2",
+      "bone": "Tail04",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        1.5,
+        -3.5
+      ],
+      "size": [
+        3.25,
+        0.25,
+        3.5
+      ],
+      "color": "fur_light"
+    },
+    {
+      "name": "TailSeg05",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.0,
+        -1.0,
+        -3.25
+      ],
+      "size": [
+        2.25,
+        2.25,
+        3.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_l1",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.5,
+        -1.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        2.25,
+        2.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_r1",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        1.25,
+        -1.0,
+        -2.75
+      ],
+      "size": [
+        0.25,
+        2.25,
+        2.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_l2",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.25,
+        -1.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        2.25,
+        2.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_r2",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        1.0,
+        -1.0,
+        -3.0
+      ],
+      "size": [
+        0.25,
+        2.25,
+        2.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_yb1",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.0,
+        -1.5,
+        -2.75
+      ],
+      "size": [
+        2.25,
+        0.25,
+        2.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_yt1",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.0,
+        1.25,
+        -2.75
+      ],
+      "size": [
+        2.25,
+        0.25,
+        2.25
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_yb2",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.25,
+        -1.25,
+        -3.0
+      ],
+      "size": [
+        2.75,
+        0.25,
+        2.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailSeg05_yt2",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.25,
+        1.0,
+        -3.0
+      ],
+      "size": [
+        2.75,
+        0.25,
+        2.75
+      ],
+      "color": "fur"
+    },
+    {
+      "name": "TailTipMark",
+      "bone": "Tail05",
+      "group": "Tail",
+      "min": [
+        -1.75,
+        -1.75,
+        -3.5
+      ],
+      "size": [
+        3.5,
+        3.5,
+        1.0
+      ],
+      "color": "fur_dark"
+    }
+  ]
+}

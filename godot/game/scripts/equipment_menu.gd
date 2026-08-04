@@ -473,8 +473,9 @@ func _refresh_runtime_stats() -> void:
 		return
 	var runtime: Dictionary = player.call("get_runtime_stat_snapshot")
 	var weapon_skill: Dictionary = runtime.get("weapon_skill", {})
+	var defense_skill: Dictionary = runtime.get("defense_skill", GameState.get_defense_snapshot())
 	var skill_name := str(weapon_skill.get("skill_id", "none")).replace("kostury", "staves").replace("miecze", "swords").capitalize()
-	_stats_label.text = "[b]ACTIVE STATS[/b]\nHealth: %.0f\nDamage: %.1f\nArmor: %.1f\nMove Speed: %.2f\nClass Power: %.1f\nWeapon Skill: %s %d (+%.2f%%)" % [
+	_stats_label.text = "[b]ACTIVE STATS[/b]\nHealth: %.0f\nDamage: %.1f\nArmor: %.1f\nMove Speed: %.2f\nClass Power: %.1f\nWeapon Skill: %s %d (+%.2f%%)\nDefense: %d (-%.2f%% taken)" % [
 		float(runtime.get("max_health", 0.0)),
 		float(runtime.get("effective_damage", runtime.get("damage", 0.0))),
 		float(runtime.get("armor", 0.0)),
@@ -483,6 +484,8 @@ func _refresh_runtime_stats() -> void:
 		skill_name,
 		int(weapon_skill.get("points", 0)),
 		float(weapon_skill.get("damage_percent", 0.0)),
+		int(defense_skill.get("points", 1)),
+		float(defense_skill.get("reduction_percent", 0.0)),
 	]
 
 

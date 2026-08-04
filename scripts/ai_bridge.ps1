@@ -1,11 +1,14 @@
 param(
-    [ValidateSet("Init", "Status", "AddTask", "RunOnce", "Watch")]
+    [ValidateSet("Init", "Status", "Doctor", "AddTask", "AddNote", "CompleteTask", "RunOnce", "Watch")]
     [string]$Mode = "Status",
 
     [string]$Title = "",
     [string]$Body = "",
+    [string]$TaskId = "",
+    [string]$Message = "",
     [int]$IntervalMinutes = 15,
     [string]$ClaudeCommand = "claude",
+    [string]$ConfigPath = "",
 
     [switch]$RunClaude,
     [switch]$AllowDirty
@@ -24,6 +27,29 @@ $CodexOutboxDir = Join-Path $BridgeRoot "outbox\codex"
 $LogsDir = Join-Path $BridgeRoot "logs"
 $LocksDir = Join-Path $BridgeRoot "locks"
 $LockFile = Join-Path $LocksDir "ai_bridge.lock"
+
+function Apply-BridgeConfig {
+    if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
+        $ConfigPath = Join-Path $BridgeRoot "config.local.json"
+    }
+    if (-not (Test-Path -LiteralPath $ConfigPath)) {
+        return
+    }
+
+    $config = Get-Content -Raw -Encoding UTF8 -LiteralPath $ConfigPath | ConvertFrom-Json
+    if ($IntervalMinutes -eq 15 -and $config.interval_minutes) {
+        $script:IntervalMinutes = [int]$config.interval_minutes
+    }
+    if ($ClaudeCommand -eq "claude" -and $config.claude_command) {
+        $script:ClaudeCommand = [string]$config.claude_command
+    }
+    if (-not $RunClaude -and $config.run_claude -eq $true) {
+        $script:RunClaude = $true
+    }
+    if (-not $AllowDirty -and $config.allow_dirty -eq $true) {
+        $script:AllowDirty = $true
+    }
+}
 
 function Assert-InRepo([string]$Path) {
     $full = [System.IO.Path]::GetFullPath($Path)
@@ -50,6 +76,14 @@ Nie przenos go do repo jako zrodla prawdy. Wazne ustalenia zapisuj w commitach,
 `docs/DECISIONS.md`, `docs/MYTHBOUNDS_VISION.md` albo w normalnych plikach projektu.
 "@ | Set-Content -LiteralPath $readme -Encoding UTF8
     }
+
+    $localConfig = Join-Path $BridgeRoot "config.local.json"
+    if (-not (Test-Path -LiteralPath $localConfig)) {
+        $example = Join-Path $RepoRoot "ai_bridge.config.example.json"
+        if (Test-Path -LiteralPath $example) {
+            Copy-Item -LiteralPath $example -Destination $localConfig -Force
+        }
+    }
 }
 
 function Get-GitStatusLines {
@@ -75,6 +109,15 @@ function Write-JsonFile([string]$Path, [object]$Value) {
 
 function Read-JsonFile([string]$Path) {
     return Get-Content -Raw -Encoding UTF8 -LiteralPath $Path | ConvertFrom-Json
+}
+
+function Set-JsonObjectProperty([object]$Object, [string]$Name, [object]$Value) {
+    if ($Object.PSObject.Properties[$Name]) {
+        $Object.$Name = $Value
+        return
+    }
+
+    $Object | Add-Member -NotePropertyName $Name -NotePropertyValue $Value -Force
 }
 
 function Add-BridgeTask {
@@ -106,6 +149,87 @@ function Add-BridgeTask {
     }
     Write-JsonFile $taskPath $task
     Write-Host "Dodano task: $taskPath" -ForegroundColor Green
+}
+
+function Add-BridgeNote {
+    Initialize-Bridge
+    if ([string]::IsNullOrWhiteSpace($Message)) {
+        if (-not [string]::IsNullOrWhiteSpace($Body)) { $Message = $Body }
+        elseif (-not [string]::IsNullOrWhiteSpace($Title)) { $Message = $Title }
+        else { throw "Podaj -Message albo -Body dla notatki." }
+    }
+
+    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+    $path = Join-Path $CodexOutboxDir "${stamp}_codex_note.md"
+    @(
+        "# Codex note - $stamp",
+        "",
+        "- created_at: $((Get-Date).ToString('o'))",
+        "- git_head: $(git -C $RepoRoot rev-parse --short HEAD)",
+        "",
+        $Message
+    ) | Set-Content -LiteralPath $path -Encoding UTF8
+    Write-Host "Dodano notatke Codex: $path" -ForegroundColor Green
+}
+
+function Complete-BridgeTask {
+    Initialize-Bridge
+    if ([string]::IsNullOrWhiteSpace($TaskId)) {
+        throw "Podaj -TaskId do zamkniecia."
+    }
+
+    $candidates = @(
+        (Join-Path $PendingDir "$TaskId.json"),
+        (Join-Path $ProgressDir "$TaskId.json")
+    )
+    $taskPath = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $taskPath) {
+        $taskPath = Get-ChildItem -LiteralPath $PendingDir,$ProgressDir -Filter "*.json" -ErrorAction SilentlyContinue |
+            Where-Object { $_.BaseName -like "*$TaskId*" } |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
+    if (-not $taskPath) {
+        throw "Nie znaleziono taska: $TaskId"
+    }
+
+    $task = Read-JsonFile $taskPath
+    Set-JsonObjectProperty $task "status" "done"
+    Set-JsonObjectProperty $task "finished_at" (Get-Date).ToString("o")
+    if (-not [string]::IsNullOrWhiteSpace($Message)) {
+        Set-JsonObjectProperty $task "summary" $Message
+    }
+    $donePath = Join-Path $DoneDir ([System.IO.Path]::GetFileName($taskPath))
+    Write-JsonFile $donePath $task
+    Move-Item -LiteralPath $taskPath -Destination $donePath -Force
+    Write-Host "Zamknieto task: $donePath" -ForegroundColor Green
+}
+
+function Invoke-BridgeDoctor {
+    Initialize-Bridge
+    $dirty = @(Get-GitStatusLines)
+    $claude = Get-Command $ClaudeCommand -ErrorAction SilentlyContinue
+    $remote = @(git -C $RepoRoot remote -v)
+
+    Write-Host "AI Bridge doctor" -ForegroundColor Cyan
+    Write-Host "Repo: $RepoRoot"
+    Write-Host "Runtime: $BridgeRoot"
+    Write-Host "Git status: $(if ($dirty.Count) { "dirty ($($dirty.Count))" } else { "clean" })"
+    Write-Host "Remote:"
+    if ($remote.Count) { $remote | ForEach-Object { Write-Host "  $_" } } else { Write-Host "  brak" -ForegroundColor Yellow }
+    if ($claude) {
+        Write-Host "Claude command: $($claude.Source)" -ForegroundColor Green
+        try {
+            & $ClaudeCommand --version
+        }
+        catch {
+            Write-Host "Claude command exists, but --version failed: $($_.Exception.Message)" -ForegroundColor Yellow
+        }
+    }
+    else {
+        Write-Host "Claude command not found: $ClaudeCommand" -ForegroundColor Yellow
+        Write-Host "Bridge nadal moze generowac prompty reczne w work-ai-bridge/prompts/claude."
+    }
+    Write-Host "Config local: $(Join-Path $BridgeRoot "config.local.json")"
 }
 
 function Show-BridgeStatus {
@@ -232,8 +356,8 @@ function Invoke-RunOnce {
             return
         }
 
-        $task.status = "in_progress"
-        $task.started_at = (Get-Date).ToString("o")
+        Set-JsonObjectProperty $task "status" "in_progress"
+        Set-JsonObjectProperty $task "started_at" (Get-Date).ToString("o")
         $progressPath = Join-Path $ProgressDir $taskFile.Name
         Move-Item -LiteralPath $taskFile.FullName -Destination $progressPath -Force
         Write-JsonFile $progressPath $task
@@ -268,9 +392,9 @@ function Invoke-RunOnce {
         ) | Set-Content -LiteralPath $runLogPath -Encoding UTF8
 
         if (-not $after.Count -and $exitCode -eq 0) {
-            $task.status = "done"
-            $task.finished_at = (Get-Date).ToString("o")
-            $task.outbox = $outPath
+            Set-JsonObjectProperty $task "status" "done"
+            Set-JsonObjectProperty $task "finished_at" (Get-Date).ToString("o")
+            Set-JsonObjectProperty $task "outbox" $outPath
             $donePath = Join-Path $DoneDir $taskFile.Name
             Write-JsonFile $donePath $task
             Move-Item -LiteralPath $progressPath -Destination $donePath -Force
@@ -297,10 +421,16 @@ function Start-BridgeWatch {
     }
 }
 
+Initialize-Bridge
+Apply-BridgeConfig
+
 switch ($Mode) {
     "Init" { Initialize-Bridge; Show-BridgeStatus }
     "Status" { Show-BridgeStatus }
+    "Doctor" { Invoke-BridgeDoctor }
     "AddTask" { Add-BridgeTask }
+    "AddNote" { Add-BridgeNote }
+    "CompleteTask" { Complete-BridgeTask }
     "RunOnce" { Invoke-RunOnce }
     "Watch" { Start-BridgeWatch }
 }

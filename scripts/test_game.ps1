@@ -31,6 +31,7 @@ $quickNames = @(
 	'first_hearth_quest_integration_test.gd',
     'playground_test.gd',
 	'main_menu_test.gd',
+	'hud_action_bar_test.gd',
 	'player_movement_test.gd',
     'world_clock_test.gd'
     'danger_region_system_test.gd'

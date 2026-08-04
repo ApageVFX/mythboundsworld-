@@ -37,6 +37,9 @@ func _run() -> void:
 	_check(not snapshot.continue_available, "Continue is unavailable without a save")
 	_check(menu.get_node_or_null("MainMenuUI/MainMenuPanel") != null, "journey panel has a stable UI node")
 	_check(menu.get_node_or_null("MainMenuUI/SettingsPanel") != null, "settings panel has a stable UI node")
+	_check(menu.find_child("MusicVolumeSlider", true, false) != null, "settings exposes a real music volume slider")
+	_check(menu.find_child("SFXVolumeSlider", true, false) != null, "settings exposes a real SFX volume slider")
+	_check(menu.find_child("ResolutionOption", true, false) != null, "settings exposes a resolution selector")
 	_check(menu.get_node_or_null("VoxelMenuWorld") != null, "menu builds a lightweight voxel background")
 	var panel_rect: Rect2 = menu.get_menu_panel_rect()
 	_check(panel_rect.position.x >= 0.0 and panel_rect.position.y >= 0.0 and panel_rect.end.x <= 1280.0 and panel_rect.end.y <= 720.0, "Main Menu fits the base 1280x720 viewport")
@@ -46,6 +49,12 @@ func _run() -> void:
 	_check(not snapshot.menu_visible and snapshot.settings_visible, "Settings replaces the journey panel without loading the world")
 	menu.call("_on_master_volume_changed", 42.0)
 	_check(is_equal_approx(float(menu.get_menu_snapshot().settings.master_volume), 42.0), "master volume updates live")
+	menu.call("_on_music_volume_changed", 35.0)
+	_check(is_equal_approx(float(menu.get_menu_snapshot().settings.music_volume), 35.0), "music volume updates live")
+	menu.call("_on_sfx_volume_changed", 55.0)
+	_check(is_equal_approx(float(menu.get_menu_snapshot().settings.sfx_volume), 55.0), "SFX volume updates live")
+	menu.call("_on_resolution_selected", 1)
+	_check(int(menu.get_menu_snapshot().settings.resolution_index) == 1, "resolution option updates live")
 	menu.call("_close_settings")
 	_check(menu.get_menu_snapshot().menu_visible and FileAccess.file_exists(settings_path), "Back saves settings and restores the Main Menu")
 	print("MAIN_MENU_TEST: assertions complete")
@@ -74,7 +83,7 @@ func _check(condition: bool, label: String) -> void:
 
 func _finish() -> void:
 	if failures.is_empty():
-		print("MYTHBOUNDS_MAIN_MENU_OK checks=12")
+		print("MYTHBOUNDS_MAIN_MENU_OK checks=19")
 		quit(0)
 	else:
 		print("MYTHBOUNDS_MAIN_MENU_FAILED: ", failures)

@@ -21,9 +21,9 @@
   "modes": {
     "window": {
       "title": "CubeForge",
-      "width": 1280,
-      "height": 720,
-      "minWidth": 900,
+      "width": 1500,
+      "height": 860,
+      "minWidth": 1120,
       "minHeight": 600,
       "center": true,
       "fullScreen": false,

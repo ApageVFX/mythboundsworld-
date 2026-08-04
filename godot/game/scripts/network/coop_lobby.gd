@@ -2,6 +2,7 @@ class_name MythboundsCoopLobby
 extends CanvasLayer
 
 const DEFAULT_PORT := 7777
+const MAX_TOTAL_PLAYERS := 8
 
 var session: Node
 var player: CharacterBody3D
@@ -31,8 +32,11 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	_online_badge = Label.new()
-	_online_badge.position = Vector2(18, 16)
+	_online_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_online_badge.position = Vector2(-310, 18)
+	_online_badge.size = Vector2(180, 24)
 	_online_badge.text = "SOLO · offline"
+	_online_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_online_badge.add_theme_font_size_override("font_size", 14)
 	_online_badge.add_theme_color_override("font_color", Color("#d7e7ef"))
 	_online_badge.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -62,7 +66,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	column.add_child(title)
 	var explanation := Label.new()
-	explanation.text = "Host + one guest. Both players must use this same package.\nThe host owns the session; shared quests and combat come next."
+	explanation.text = "Host + up to seven guests. Everyone must use this same package.\nThe host owns the session; shared quests and combat come next."
 	explanation.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explanation.add_theme_color_override("font_color", Color("#b9cbd3"))
@@ -152,8 +156,8 @@ func _on_status_changed(message: String, is_error: bool) -> void:
 
 func _on_session_changed(role: String, players: int) -> void:
 	match role:
-		"host": _online_badge.text = "CO-OP HOST · %d/2" % players
-		"client", "client_connecting": _online_badge.text = "CO-OP GUEST · %d/2" % players
+		"host": _online_badge.text = "CO-OP HOST · %d/%d" % [players, MAX_TOTAL_PLAYERS]
+		"client", "client_connecting": _online_badge.text = "CO-OP GUEST · %d/%d" % [players, MAX_TOTAL_PLAYERS]
 		_: _online_badge.text = "SOLO · offline"
 	if role == "client":
 		close()

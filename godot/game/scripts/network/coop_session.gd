@@ -5,7 +5,7 @@ const RemotePlayerProxy = preload("res://scripts/network/remote_player_proxy.gd"
 
 const PROTOCOL_VERSION := "mythbounds-coop-1"
 const DEFAULT_PORT := 7777
-const MAX_TOTAL_PLAYERS := 2
+const MAX_TOTAL_PLAYERS := 8
 const SEND_INTERVAL := 0.05
 const MAX_WORLD_COORDINATE := 100000.0
 const MAX_CLIENT_SPEED := 28.0
@@ -55,7 +55,7 @@ func start_host(name_value: String, port: int = DEFAULT_PORT) -> bool:
 	role = "host"
 	connected_players = 1
 	_server_names[1] = player_name
-	_set_status("Hosting on UDP %d. Waiting for one player…" % port)
+	_set_status("Hosting on UDP %d. Waiting for up to %d players..." % [port, MAX_TOTAL_PLAYERS - 1])
 	session_changed.emit(role, connected_players)
 	print("MYTHBOUNDS_COOP_READY role=host port=%d protocol=%s" % [port, PROTOCOL_VERSION])
 	return true
@@ -148,7 +148,7 @@ func _register_player(protocol: String, requested_name: String) -> void:
 	_server_names[sender] = sanitize_player_name(requested_name)
 	_smoke_connection_seen = true
 	_session_accepted.rpc_id(sender, PROTOCOL_VERSION, player_name)
-	_set_status("%s joined. Co-op preview active." % str(_server_names[sender]))
+	_set_status("%s joined. Co-op preview active (%d/%d)." % [str(_server_names[sender]), connected_players, MAX_TOTAL_PLAYERS])
 
 
 @rpc("authority", "call_remote", "reliable", 1)

@@ -1,0 +1,86 @@
+{
+  "schema": "cubeforge.race-manifest.v1",
+  "default_race": "study_human",
+  "races": [
+    {
+      "id": "study_human",
+      "name": "Human",
+      "height_m": 1.75,
+      "body_parts": 42,
+      "note": "Blond czupryna, jasna skora, granatowa koszula.",
+      "palettes": [
+        "human"
+      ]
+    },
+    {
+      "id": "study_elf",
+      "name": "Elf",
+      "height_m": 1.794,
+      "body_parts": 46,
+      "note": "Ta sama czupryna, dlugie spiczaste uszy.",
+      "palettes": [
+        "elf"
+      ]
+    },
+    {
+      "id": "study_dwarf",
+      "name": "Dwarf",
+      "height_m": 1.356,
+      "body_parts": 46,
+      "note": "Broda zakrywa cala dolna polowe twarzy.",
+      "palettes": [
+        "dwarf"
+      ]
+    },
+    {
+      "id": "study_orc",
+      "name": "Orc",
+      "height_m": 1.837,
+      "body_parts": 48,
+      "note": "Zielona skora, ciemna czupryna, kly.",
+      "palettes": [
+        "orc"
+      ]
+    },
+    {
+      "id": "study_goblin",
+      "name": "Goblin",
+      "height_m": 1.356,
+      "body_parts": 40,
+      "note": "Jaskrawa zielen, wielkie uszy, duzy nos.",
+      "palettes": [
+        "goblin"
+      ]
+    },
+    {
+      "id": "study_lizard",
+      "name": "Lizard",
+      "height_m": 1.662,
+      "body_parts": 43,
+      "note": "Wysuniety pysk z zebami, grzebien na czaszce.",
+      "palettes": [
+        "lizard"
+      ]
+    },
+    {
+      "id": "study_undead",
+      "name": "Undead",
+      "height_m": 1.75,
+      "body_parts": 42,
+      "note": "Kosciana czaszka, czarne oczodoly, lachmany.",
+      "palettes": [
+        "undead"
+      ]
+    },
+    {
+      "id": "study_frogman",
+      "name": "Frogman",
+      "height_m": 1.4,
+      "body_parts": 46,
+      "note": "Plaska czaszka, ogromne oczy na wierzchu.",
+      "palettes": [
+        "frogman"
+      ]
+    }
+  ]
+}

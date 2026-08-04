@@ -18,67 +18,77 @@
       --accent-2: #b8f58f;
       --danger: #ff746c;
       --shadow: 0 14px 40px rgba(0,0,0,.28);
+      --ui-scale: .92;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; width:100%; height:100%; overflow:hidden; background: var(--bg); color: var(--text); font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    html, body { margin: 0; width:100%; height:100%; overflow:hidden; background: var(--bg); color: var(--text); font: calc(14px * var(--ui-scale))/1.35 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     button, input, select { font: inherit; }
-    button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: .15s ease; }
+    button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; cursor: pointer; transition: .15s ease; }
     button:hover { border-color: #607078; transform: translateY(-1px); }
     button:active { transform: translateY(0); }
     button.active, button.primary { color: #10200f; background: var(--accent); border-color: var(--accent); font-weight: 700; }
     button.danger { color: #ffd8d5; }
     button:disabled { opacity: .4; cursor: default; transform: none; }
-    input[type="number"], select { color: var(--text); background: #12191d; border: 1px solid var(--line); border-radius: 8px; padding: 7px; }
-    input[type="color"] { width: 43px; height: 35px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }
+    input[type="number"], select { color: var(--text); background: #12191d; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+    input[type="color"] { width: 39px; height: 31px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; }
     input[type="range"] { accent-color: var(--accent); }
     .app { width:100%; height:100vh; min-height:0; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: rgba(25,33,38,.96); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: rgba(25,33,38,.96); }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { display:grid; place-items:center; width:34px; height:34px; border-radius:9px; color:#152014; background:linear-gradient(145deg,var(--accent-2),var(--accent)); font-size:19px; font-weight:900; box-shadow: 0 5px 18px rgba(119,211,107,.2); }
-    .brand strong { display:block; font-size:16px; letter-spacing:.2px; }
+    .logo { display:grid; place-items:center; width:31px; height:31px; border-radius:9px; color:#152014; background:linear-gradient(145deg,var(--accent-2),var(--accent)); font-size:17px; font-weight:900; box-shadow: 0 5px 18px rgba(119,211,107,.2); }
+    .brand strong { display:block; font-size:15px; letter-spacing:.2px; }
     .brand small { color:var(--muted); }
-    .header-actions, .row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-    main { min-height:0; height:100%; overflow:hidden; display:grid; grid-template-columns:278px minmax(320px,.9fr) minmax(390px,1.25fr); gap:1px; background:var(--line); }
-    aside, .workspace { background:var(--bg); padding:14px; min-width:0; min-height:0; }
+    .header-actions, .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    main { min-height:0; height:100%; overflow:hidden; display:grid; grid-template-columns:minmax(225px,240px) minmax(350px,.95fr) minmax(430px,1.35fr); gap:1px; background:var(--line); }
+    aside, .workspace { background:var(--bg); padding:10px; min-width:0; min-height:0; }
     aside { background:var(--panel); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
-    .section { margin-bottom:18px; }
-    .section h2 { margin:0 0 9px; color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
-    .tools { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .section { margin-bottom:13px; }
+    .section h2 { margin:0 0 7px; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .tools { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
     .tools button { text-align:left; }
     .shape-options { display:grid; gap:5px; margin-top:7px; }
     .shape-options select { width:100%; }
     .swatches { display:grid; grid-template-columns:repeat(6, 1fr); gap:7px; }
     .swatch { aspect-ratio:1; min-width:0; padding:0; border:2px solid transparent; border-radius:7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
     .swatch.active { border-color:white; outline:2px solid var(--accent); }
-    .control { display:grid; grid-template-columns:1fr auto; align-items:center; gap:9px; margin:8px 0; color:var(--muted); }
+    .control { display:grid; grid-template-columns:1fr auto; align-items:center; gap:7px; margin:6px 0; color:var(--muted); }
     .control output { color:var(--text); min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
     .control input[type="range"] { grid-column:1 / -1; width:100%; margin:0; }
     .checkbox { display:flex; gap:8px; align-items:center; margin:7px 0; color:var(--muted); }
-    .publish-grid { display:grid; gap:7px; }
+    .publish-grid { display:grid; gap:6px; }
     .publish-grid label { color:var(--muted); font-size:11px; }
-    .publish-grid input, .publish-grid select { width:100%; margin-top:3px; color:var(--text); background:#12191d; border:1px solid var(--line); border-radius:8px; padding:7px; }
+    .publish-grid input, .publish-grid select { width:100%; margin-top:2px; color:var(--text); background:#12191d; border:1px solid var(--line); border-radius:8px; padding:6px; }
     .publish-note { padding:8px; border-left:3px solid var(--accent); border-radius:6px; background:#10171b; }
-    .workspace { display:flex; flex-direction:column; gap:9px; overflow:hidden; }
-    .workspace-title { display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:35px; }
-    .workspace-title h1 { font-size:14px; margin:0; }
-    .hint { color:var(--muted); font-size:12px; }
+    .workspace { display:flex; flex-direction:column; gap:7px; overflow:hidden; }
+    /* Podpowiedź obok tytułu ściskała slice-nav i rozjeżdżała wiersz na dwie linie.
+       Teraz kurczy się jako ostatnia i znika, gdy zabraknie miejsca. */
+    .workspace-title { display:flex; justify-content:space-between; gap:8px; align-items:center; min-height:30px; }
+    .workspace-title h1 { font-size:13px; margin:0; white-space:nowrap; }
+    .workspace-title > .hint { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
+    .workspace-title .slice-nav { flex:0 0 auto; }
+    .hint { color:var(--muted); font-size:11px; }
     .canvas-wrap { position:relative; flex:1 1 0; min-width:0; min-height:240px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#0c1114; box-shadow:var(--shadow); }
     canvas { display:block; width:100%; height:100%; touch-action:none; }
-    .canvas-label { position:absolute; left:10px; bottom:9px; padding:5px 8px; border-radius:7px; background:rgba(10,14,16,.75); color:var(--muted); pointer-events:none; font-size:11px; }
+    .canvas-label { position:absolute; left:10px; bottom:9px; padding:4px 7px; border-radius:7px; background:rgba(10,14,16,.75); color:var(--muted); pointer-events:none; font-size:10px; }
     .preview-wrap { background: radial-gradient(circle at 50% 42%, #26363c 0, #12191d 65%, #0b1012 100%); }
     .preview-actions { position:absolute; right:9px; top:9px; display:flex; gap:6px; }
     .preview-actions button { padding:6px 9px; background:rgba(25,33,38,.82); }
-    .view-toolbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-    .view-toolbar button { padding:6px 9px; }
-    .view-toolbar select { width:auto; min-width:150px; }
+    /* Pasek 3D zawijał się w ragged dwa rzędy przy 1250 i 1366. Zamiast walczyć
+       o jeden rząd kosztem skrótów typu „Izo", grupujemy go świadomie:
+       widoki | opcje sceny | malowanie. Zawinięcie wypada wtedy między grupami. */
+    .view-toolbar { display:flex; align-items:center; gap:5px 7px; flex-wrap:wrap; row-gap:5px; }
+    .view-toolbar button { padding:5px 8px; white-space:nowrap; }
+    .tb-group { display:flex; align-items:center; gap:4px; }
+    .tb-group + .tb-group { padding-left:7px; border-left:1px solid var(--line); }
+    .view-toolbar select { flex:0 1 auto; width:auto; min-width:104px; max-width:190px; padding:5px 6px; }
     .preview-wrap.painting { cursor:crosshair; border-color:var(--accent); box-shadow:var(--shadow),0 0 0 2px rgba(119,211,107,.18); }
-    .paint3d-color { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:#12191d; color:var(--muted); font-size:11px; }
+    .paint3d-color { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 7px; border:1px solid var(--line); border-radius:8px; background:#12191d; color:var(--muted); font-size:11px; white-space:nowrap; }
     .paint3d-color i { width:19px; height:19px; border:2px solid #fff; border-radius:5px; box-shadow:0 0 0 1px #0008; }
     .paint3d-color code { color:var(--text); font:700 11px ui-monospace,Consolas,monospace; }
     .layer-panel { display:flex; flex-direction:column; gap:7px; }
     .layer-actions { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
-    .layer-list { display:flex; flex-direction:column; gap:5px; max-height:245px; overflow:auto; padding-right:2px; }
-    .layer-item { position:relative; display:grid; grid-template-columns:48px minmax(0,1fr) 30px; grid-template-rows:auto auto; align-items:center; gap:2px 7px; padding:6px; border:1px solid var(--line); border-radius:10px; background:#12191d; cursor:pointer; }
+    .layer-list { display:flex; flex-direction:column; gap:4px; max-height:190px; overflow:auto; padding-right:2px; }
+    .layer-item { position:relative; display:grid; grid-template-columns:40px minmax(0,1fr) 28px; grid-template-rows:auto auto; align-items:center; gap:2px 6px; padding:5px; border:1px solid var(--line); border-radius:9px; background:#12191d; cursor:pointer; }
     .layer-item::after { content:''; position:absolute; left:22px; bottom:-7px; width:2px; height:7px; background:var(--line); }
     .layer-item:last-child::after { display:none; }
     .layer-item.active { border-color:var(--accent); background:#1e2c22; box-shadow:inset 3px 0 var(--accent),0 0 0 1px rgba(119,211,107,.12); }
@@ -86,7 +96,7 @@
     .layer-item:focus-visible { outline:2px solid var(--accent-2); outline-offset:1px; }
     .layer-item.hidden { opacity:.58; }
     .layer-item button { padding:4px; min-width:28px; border:0; background:transparent; }
-    .layer-thumb { grid-row:1 / 3; width:48px; height:48px; border:1px solid #39484f; border-radius:7px; background:#0a0f11; image-rendering:pixelated; }
+    .layer-thumb { grid-row:1 / 3; width:40px; height:40px; border:1px solid #39484f; border-radius:7px; background:#0a0f11; image-rendering:pixelated; }
     .layer-name { min-width:0; padding:2px 3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; border-radius:6px; font-weight:650; }
     .layer-name:hover { background:rgba(255,255,255,.06); }
     .layer-details { min-width:0; padding:0 3px; color:var(--muted); font-size:11px; }
@@ -98,8 +108,8 @@
     .axis-x { color:#ff7e78; } .axis-y { color:#82df79; } .axis-z { color:#70b8ff; }
     .slice-nav { display:flex; align-items:center; gap:7px; }
     .slice-nav button { padding:5px 9px; }
-    .slice-label { min-width:150px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#151d21; text-align:center; font-weight:700; }
-    footer { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:7px 16px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); font-size:12px; }
+    .slice-label { min-width:110px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:#151d21; text-align:center; font-weight:700; white-space:nowrap; }
+    footer { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:5px 12px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); font-size:11px; }
     .status-ok { color:var(--accent-2); }
     .budget-ok { color:var(--accent-2); }
     .budget-warn { color:#ffd587; }
@@ -110,8 +120,19 @@
     .toast { position:fixed; right:18px; bottom:44px; z-index:10; max-width:320px; padding:11px 14px; color:var(--text); background:#263239; border:1px solid #4a5c64; border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
     .toast.show { opacity:1; transform:translateY(0); }
     .kbd { padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:#cbd6d2; background:#151d21; }
-    @media (max-width: 1050px) {
-      main { grid-template-columns:260px 1fr; }
+    /* Skala rosła odwrotnie do ekranu: przy 1920 tekst był mniejszy niż przy 1250.
+       Teraz laptop dostaje wariant zwarty, a duży monitor czytelniejszy. */
+    @media (min-width: 1400px) {
+      :root { --ui-scale: .94; }
+      main { grid-template-columns:minmax(230px,250px) minmax(430px,1fr) minmax(560px,1.35fr); }
+      .layer-list { max-height:clamp(190px,26vh,260px); }
+    }
+    @media (min-width: 1750px) {
+      :root { --ui-scale: .98; }
+      main { grid-template-columns:minmax(250px,270px) minmax(470px,1fr) minmax(620px,1.3fr); }
+    }
+    @media (max-width: 1180px) {
+      main { grid-template-columns:230px minmax(330px,1fr); }
       main { overflow-y:auto; }
       .preview-workspace { grid-column:1 / -1; min-height:420px; }
       aside { grid-row:span 2; }
@@ -134,7 +155,7 @@
     <div class="brand"><div class="logo">C</div><div><strong>CubeForge Modeler</strong><small>lekki edytor modeli voxelowych</small></div></div>
     <div class="header-actions">
       <button id="forgeBtn">← CubeForge</button>
-      <button id="newBtn">Nowy</button>
+      <button id="newBtn" class="primary" title="Wyczyść scenę i rozpocznij nowy pusty model">＋ Nowy model</button>
       <button id="saveBtn">Zapisz JSON</button>
       <button id="openBtn">Otwórz</button>
       <input id="fileInput" type="file" accept=".json,application/json" hidden>
@@ -215,7 +236,7 @@
           <label>Głębokość Z<input id="primitiveDepth" type="number" min="1" max="32" value="4"></label>
         </div>
         <button id="addPrimitiveBtn" style="width:100%;margin-top:7px">＋ Dodaj bryłę na aktywnej warstwie</button>
-        <p class="hint">Bryła używa wybranego koloru i może zostać cofnięta przez Ctrl+Z.</p>
+        <p class="hint">Bryła używa wybranego koloru. Ctrl+Z cofa.</p>
       </div>
       <div class="section">
         <h2>Edytor budynków</h2>
@@ -227,7 +248,7 @@
           <button id="windowBtn">Okno</button>
           <button id="lampBtn">Lampa</button>
         </div>
-        <p class="hint">Presety tworzą osobne assety do dalszego malowania. Drzwi i okna mają czytelny otwór/ramę; elementy można publikować do kolekcji „Budynki i moduły”.</p>
+        <p class="hint">Presety tworzą osobne assety. Publikuj je do kolekcji „Budynki i moduły”.</p>
       </div>
       <div class="section">
         <h2>Dodaj model do gry</h2>
@@ -243,7 +264,7 @@
             <label id="assetVariantLabel">Numer wariantu (1–20)<input id="assetVariant" type="number" min="1" max="20" value="1"></label>
           </div>
           <button id="publishBtn" class="primary">＋ Dodaj do biblioteki i przedmiotów</button>
-          <div id="publishNote" class="hint publish-note">Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele mikstur może używać tego samego modelu.</div>
+          <div id="publishNote" class="hint publish-note">Model trafia do projektu i zostaje powiązany z przedmiotem.</div>
         </div>
       </div>
     </aside>
@@ -256,9 +277,9 @@
     <section class="workspace preview-workspace">
       <div class="workspace-title"><h1>Podgląd 3D</h1><span class="hint">LPM: obrót · kółko: zoom · Shift+LPM: przesuwanie</span></div>
       <div class="view-toolbar">
-        <button id="viewIsoBtn" class="active">Izometria</button><button id="viewTopBtn">Góra</button><button id="viewFrontBtn">Przód</button><button id="viewSideBtn">Bok</button>
-        <button id="wireBtn">Krawędzie</button><button id="groundBtn" class="active">Siatka 3D</button><button id="fitBtn">Dopasuj</button>
-        <button id="paint3dBtn" data-testid="paint-3d-toggle" aria-pressed="false" title="Włącz kliknięcie kolorem bezpośrednio w modelu">🎨 Zastąp w 3D</button><select id="paint3dScope" data-testid="paint-3d-scope" aria-label="Zakres zastępowania koloru w podglądzie 3D" disabled><option value="voxel">Jedna kostka (box)</option><option value="surface">Cała połączona ścianka</option></select><span id="paint3dColor" data-testid="paint-3d-color" class="paint3d-color" title="Kolor używany po kliknięciu w model"><i></i><code>#66c95a</code></span>
+        <div class="tb-group" role="group" aria-label="Widok kamery"><button id="viewIsoBtn" class="active">Izometria</button><button id="viewTopBtn">Góra</button><button id="viewFrontBtn">Przód</button><button id="viewSideBtn">Bok</button></div>
+        <div class="tb-group" role="group" aria-label="Opcje sceny"><button id="wireBtn">Krawędzie</button><button id="groundBtn" class="active">Siatka 3D</button><button id="fitBtn">Dopasuj</button></div>
+        <div class="tb-group" role="group" aria-label="Malowanie w podglądzie 3D"><button id="paint3dBtn" data-testid="paint-3d-toggle" aria-pressed="false" title="Włącz kliknięcie kolorem bezpośrednio w modelu">🎨 Zastąp w 3D</button><select id="paint3dScope" data-testid="paint-3d-scope" aria-label="Zakres zastępowania koloru w podglądzie 3D" disabled><option value="voxel">Jedna kostka</option><option value="surface">Cała ścianka</option></select><span id="paint3dColor" data-testid="paint-3d-color" class="paint3d-color" title="Kolor używany po kliknięciu w model"><i></i><code>#66c95a</code></span></div>
       </div>
       <div class="canvas-wrap preview-wrap" id="previewWrap"><canvas id="previewCanvas" data-testid="preview-canvas" aria-label="Podgląd modelu 3D"></canvas><div class="axis-legend"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div><div class="preview-actions"><button id="rotLeftBtn">↶</button><button id="rotRightBtn">↷</button></div><div class="canvas-label" id="previewHint">Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys</div></div>
     </section>
@@ -276,7 +297,8 @@
   const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
   let gridSize = 16, maxY = 32, voxelScale = .1, layer = 0, tool = 'place', selectedColor = palette[0];
   let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false, selectionStart = null, selectionEnd = null, selectionClipboard = null;
-  let modelMeta = {id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1};
+  const defaultModelMeta = () => ({id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1});
+  let modelMeta = defaultModelMeta();
   const buildingCategories=new Set(['building','wall','roof','door','window','floor','furniture','lamp','road']);
   const environmentCategories=new Set(['tree','rock','cloud','plant','building','wall','roof','door','window','floor','furniture','lamp','road','terrain','effect']);
   let yaw = -3 * Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], hoveredPreviewFaceId = '', toastTimer, showWire = false, showGround = true, paint3d = false;
@@ -481,6 +503,27 @@
     $('#publishNote').textContent=isCharacter?'Model trafi do biblioteki części postaci. Ciało, twarz i fryzurę połączysz później w Generatorze postaci.':environment?'Model trafi do wizualnej biblioteki Asset Studio bez tworzenia niepotrzebnego przedmiotu.':'Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele przedmiotów może używać tego samego modelu.';
   };
   const syncMeta = () => {modelMeta={id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category:$('#assetCategory').value,race_id:$('#assetRace').value||modelMeta.race_id||'purrianie',part_type:$('#assetPart').value||modelMeta.part_type||'body',gender:$('#assetGender').value||modelMeta.gender||'all',body_type:$('#assetBodyType').value||modelMeta.body_type||'body_type_1',variant:Math.max(1,Math.min(20,Number($('#assetVariant').value)||1))};$('#assetId').value=modelMeta.id;$('#assetVariant').value=modelMeta.variant;autosave();};
+  const syncMetaControls = () => {
+    $('#assetId').value=modelMeta.id;
+    $('#assetName').value=modelMeta.name;
+    $('#assetCategory').value=modelMeta.category;
+    $('#assetPart').value=modelMeta.part_type;
+    $('#assetGender').value=modelMeta.gender;
+    $('#assetBodyType').value=modelMeta.body_type;
+    $('#assetVariant').value=modelMeta.variant;
+    refreshCharacterAssetFields();
+    if(modelMeta.race_id&&[...$('#assetRace').options].some(o=>o.value===modelMeta.race_id))$('#assetRace').value=modelMeta.race_id;
+  };
+  const newModel = () => {
+    if(voxels.size&&!confirm('Wyczyścić cały model i rozpocząć nowy pusty model?'))return;
+    beginAction();
+    gridSize=16;maxY=32;voxelScale=.1;layer=0;tool='place';selectedColor=palette[0];$('#colorInput').value=selectedColor;
+    voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);
+    modelMeta=defaultModelMeta();selectionStart=null;selectionEnd=null;selectionClipboard=null;shapeStart=null;shapeCells=[];hoveredPreviewFaceId='';paint3d=false;
+    undoStack=[];redoStack=[];strokeBefore=null;
+    syncMetaControls();syncWorkspaceControls();renderSwatches();setTool('place');setPaint3d(false,false);endAction();render();autosave();
+    announce('Utworzono nowy pusty model');
+  };
   const publishToGame = () => {
     if(!voxels.size){announce('Najpierw zbuduj model');return;}
     syncMeta();
@@ -618,7 +661,7 @@
   $('#renameLayerBtn').onclick=()=>renameLayer();
   $('#groupLayerBtn').onclick=groupLayer;$('#isolateLayerBtn').onclick=isolateLayer;$('#rotateLayerBtn').onclick=rotateLayer;$('#moveLayerBtn').onclick=moveLayer;$('#extrudeLayerBtn').onclick=extrudeLayer;
   $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${layerInfo(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);endAction();render();announce('Warstwa została usunięta');};
-  $('#newBtn').onclick=()=>{if(voxels.size&&!confirm('Wyczyścić cały model?'))return;beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]);layer=0;endAction();render();announce('Utworzono pusty model');};
+  $('#newBtn').onclick=newModel;
   $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
   $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{syncMeta();refreshCharacterAssetFields();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant'])$(id).onchange=()=>{syncMeta();refreshCharacterAssetFields();};$('#publishBtn').onclick=publishToGame;
   $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};

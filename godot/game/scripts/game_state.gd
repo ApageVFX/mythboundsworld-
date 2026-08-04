@@ -12,6 +12,10 @@ signal equipment_changed(slot_id: String, item_id: String)
 
 const SAVE_PATH := "user://cubeforge_save.json"
 const SAVE_VERSION := 10
+const DEFENSE_MAX_POINTS := 300
+const DEFENSE_XP_BASE := 8.0
+const DEFENSE_XP_PER_POINT := 0.35
+const DEFENSE_REDUCTION_PER_POINT := 0.04
 const DEFAULT_PLAYER_CLASS := "warrior"
 const EQUIPMENT_SLOTS := ["weapon", "off_hand", "head", "chest", "hands", "legs", "feet", "amulet", "ring_1", "ring_2"]
 const DEFAULT_EQUIPPED := {
@@ -45,6 +49,7 @@ var gold := 6
 var inventory: Dictionary = {"drewniany_miecz": 1, "kostur_poczatkujacego": 1, "mikstura_leczenia": 2}
 var equipped: Dictionary = DEFAULT_EQUIPPED.duplicate(true)
 var weapon_skills: Dictionary = {"miecze": {"points": 1, "xp": 0.0}, "kostury": {"points": 1, "xp": 0.0}, "luki": {"points": 1, "xp": 0.0}}
+var defense_skill: Dictionary = {"points": 1, "xp": 0.0}
 var profession_skills: Dictionary = {
 	"mining": 1,
 	"herbalism": 1,
@@ -362,6 +367,42 @@ func record_weapon_use(skill_id: String, successful_hits: int = 1) -> void:
 		weapon_skills[skill_id] = current
 	state_changed.emit()
 
+func defense_reduction_percent(points_override: int = -1) -> float:
+	var points := int(defense_skill.get("points", 1)) if points_override < 0 else points_override
+	return clampf(float(maxi(1, points) - 1) * DEFENSE_REDUCTION_PER_POINT, 0.0, 12.0)
+
+func get_defense_snapshot() -> Dictionary:
+	var points := clampi(int(defense_skill.get("points", 1)), 1, DEFENSE_MAX_POINTS)
+	var xp_value := maxf(0.0, float(defense_skill.get("xp", 0.0)))
+	return {
+		"points": points,
+		"xp": xp_value,
+		"xp_required": DEFENSE_XP_BASE + float(points) * DEFENSE_XP_PER_POINT,
+		"reduction_percent": defense_reduction_percent(points),
+	}
+
+func record_defense_use(incoming_damage: float, reduced_damage: float) -> void:
+	if incoming_damage < 2.0 or reduced_damage <= 0.0:
+		return
+	var current: Dictionary = _normalize_defense_skill(defense_skill)
+	var points := int(current.points)
+	if points >= DEFENSE_MAX_POINTS:
+		current.xp = 0.0
+		defense_skill = current
+		state_changed.emit()
+		return
+	current.xp = float(current.xp) + clampf(reduced_damage / 12.0, 1.0, 5.0)
+	var gained := 0
+	while points < DEFENSE_MAX_POINTS and float(current.xp) >= DEFENSE_XP_BASE + float(points) * DEFENSE_XP_PER_POINT:
+		current.xp = float(current.xp) - (DEFENSE_XP_BASE + float(points) * DEFENSE_XP_PER_POINT)
+		points += 1
+		gained += 1
+	current.points = points
+	if gained > 0:
+		message_requested.emit("Defense increased to %d" % points)
+	defense_skill = current
+	state_changed.emit()
+
 func save_game(position: Vector3 = player_position) -> bool:
 	player_position = position
 	var payload := export_state()
@@ -382,6 +423,7 @@ func export_state() -> Dictionary:
 		"inventory": inventory.duplicate(true),
 		"equipped": equipped.duplicate(true),
 		"weapon_skills": weapon_skills.duplicate(true),
+		"defense_skill": defense_skill.duplicate(true),
 		"profession_skills": profession_skills.duplicate(true),
 		"profession_state": profession_state.duplicate(true),
 		"player_class": player_class,
@@ -404,6 +446,7 @@ func import_state(payload: Dictionary) -> bool:
 	inventory = parsed.get("inventory", {}).duplicate(true)
 	equipped = _normalize_equipped(parsed.get("equipped", {}))
 	weapon_skills = parsed.get("weapon_skills", {}).duplicate(true)
+	defense_skill = _normalize_defense_skill(parsed.get("defense_skill", {}))
 	profession_skills = parsed.get("profession_skills", {}).duplicate(true)
 	profession_state = parsed.get("profession_state", {}).duplicate(true)
 	player_class = str(parsed.get("player_class", DEFAULT_PLAYER_CLASS))
@@ -450,7 +493,8 @@ func reset_progress() -> void:
 	gold = 6
 	inventory = {"drewniany_miecz": 1, "kostur_poczatkujacego": 1, "mikstura_leczenia": 2}
 	equipped = DEFAULT_EQUIPPED.duplicate(true)
-	weapon_skills = {"miecze": {"points": 1, "xp": 0.0}, "kostury": {"points": 1, "xp": 0.0}}
+	weapon_skills = {"miecze": {"points": 1, "xp": 0.0}, "kostury": {"points": 1, "xp": 0.0}, "luki": {"points": 1, "xp": 0.0}}
+	defense_skill = {"points": 1, "xp": 0.0}
 	profession_skills = {
 		"mining": 1,
 		"herbalism": 1,
@@ -521,8 +565,18 @@ func _migrate_save_payload(payload: Dictionary) -> Dictionary:
 		if int(migrated_inventory.get(preferred_weapon, 0)) > 0:
 			migrated_equipped.weapon = preferred_weapon
 	migrated["equipped"] = migrated_equipped
+	migrated["defense_skill"] = _normalize_defense_skill(migrated.get("defense_skill", {}))
 	migrated["version"] = SAVE_VERSION
 	return migrated
+
+func _normalize_defense_skill(raw_defense: Variant) -> Dictionary:
+	if not raw_defense is Dictionary:
+		return {"points": 1, "xp": 0.0}
+	var source: Dictionary = raw_defense
+	return {
+		"points": clampi(int(source.get("points", 1)), 1, DEFENSE_MAX_POINTS),
+		"xp": maxf(0.0, float(source.get("xp", 0.0))),
+	}
 
 func _normalize_equipped(raw_equipped: Variant) -> Dictionary:
 	var normalized: Dictionary = DEFAULT_EQUIPPED.duplicate(true)

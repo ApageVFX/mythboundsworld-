@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "default_agent": "claude",
+  "token_resume_delay_minutes": 15,
+  "stop_on_dirty_repo": true,
+  "max_prompt_chars": 24000,
+  "night_window": {
+    "enabled": true,
+    "start": "00:00",
+    "end": "06:00",
+    "agent": "qwen"
+  },
+  "agents": {
+    "claude": {
+      "enabled": false,
+      "mode": "command",
+      "command": "claude",
+      "args": ["-p"],
+      "notes": "Ustaw enabled=true, gdy Claude Code jest w PATH albo wpisz pelna sciezke w command."
+    },
+    "qwen": {
+      "enabled": false,
+      "mode": "openai_compatible",
+      "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+      "model": "qwen3-coder",
+      "api_key_env": "",
+      "temperature": 0.2,
+      "notes": "Dla NVIDIA/DGX Spark ustaw endpoint po VPN/Tailscale, np. http://spark-host:8000/v1/chat/completions."
+    }
+  },
+  "context_files": [
+    "AI_COLLABORATION.md",
+    "docs/HANDOFF_2026_07_20.md",
+    "docs/AI_BRIDGE.md",
+    "docs/MYTHBOUNDS_VISION.md",
+    "docs/DECISIONS.md"
+  ],
+  "never_include_patterns": [
+    "godot/game/data/cubeforge_game_data.json",
+    "node_modules/",
+    ".godot/",
+    "exports/",
+    "builds/",
+    "work-ai-bridge/",
+    ".git/"
+  ]
+}

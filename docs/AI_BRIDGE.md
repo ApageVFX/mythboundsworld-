@@ -36,6 +36,7 @@ W PowerShellu w katalogu repo:
 ```powershell
 .\scripts\ai_bridge.ps1 -Mode Init
 .\scripts\ai_bridge.ps1 -Mode Status
+.\scripts\ai_bridge.ps1 -Mode Doctor
 ```
 
 Dodanie zadania:
@@ -72,6 +73,53 @@ Jeśli komenda Claude’a ma inną nazwę/ścieżkę:
 .\scripts\ai_bridge.ps1 -Mode RunOnce -RunClaude -ClaudeCommand "C:\ścieżka\do\claude.exe"
 ```
 
+## Launchery Windows
+
+W repo są gotowe launchery:
+
+- `launchers/windows/AI Bridge STATUS.cmd` — diagnostyka i status;
+- `launchers/windows/AI Bridge PROMPT ONCE.cmd` — generuje prompt dla pierwszego pending taska;
+- `launchers/windows/AI Bridge WATCH 15min.cmd` — sprawdza kolejkę co 15 minut.
+
+W paczce desktopowej odpowiedniki są w `packaging/desktop`:
+
+- `AI_BRIDGE_STATUS.cmd`
+- `AI_BRIDGE_PROMPT_ONCE.cmd`
+- `AI_BRIDGE_WATCH_15MIN.cmd`
+
+## Lokalna konfiguracja
+
+Przykład konfiguracji jest w `ai_bridge.config.example.json`.
+
+Przy `Init` bridge tworzy lokalny plik:
+
+`work-ai-bridge/config.local.json`
+
+Ten plik jest ignorowany przez Git. Można tam wpisać np. pełną ścieżkę do Claude Code, jeśli `claude` nie działa w PATH:
+
+```json
+{
+  "interval_minutes": 15,
+  "claude_command": "C:\\Users\\Lenovo\\AppData\\Roaming\\npm\\claude.cmd",
+  "run_claude": true,
+  "allow_dirty": false
+}
+```
+
+## Ręczne notatki i zamykanie tasków
+
+Dopisanie notatki Codexa do outboxa:
+
+```powershell
+.\scripts\ai_bridge.ps1 -Mode AddNote -Message "Claude zaproponował nowy dashboard; Codex ma zrobić review."
+```
+
+Ręczne oznaczenie taska jako zakończonego:
+
+```powershell
+.\scripts\ai_bridge.ps1 -Mode CompleteTask -TaskId "20260728_163703" -Message "Prompt wysłany do Claude, czekamy na projekt UI."
+```
+
 ## Jak współpracują agenci
 
 1. Codex albo człowiek dodaje task przez `AddTask`.
@@ -85,6 +133,8 @@ Jeśli komenda Claude’a ma inną nazwę/ścieżkę:
 Bridge domyślnie nie uruchamia Claude’a. Bez `-RunClaude` tylko przygotowuje prompt.
 
 Bridge nie robi automatycznego `git reset`, nie kopiuje całych drzew plików i nie commituje cudzych zmian. Jeśli wykryje brudne repo, przerywa przebieg, chyba że jawnie użyjesz `-AllowDirty`.
+
+`.gitignore` pomija runtime bridge’a, worktree buildów, cache Godota, logi, `.env`, klucze, tokeny i typowe lokalne stany narzędzi AI. Nie dodawaj prawdziwych tokenów do repo.
 
 ## Źródła
 

@@ -13,7 +13,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check(CoopSession.DEFAULT_PORT == 7777, "co-op uses documented UDP port 7777")
-	_check(CoopSession.MAX_TOTAL_PLAYERS == 2, "alpha session is capped at host plus one guest")
+	_check(CoopSession.MAX_TOTAL_PLAYERS == 8, "co-op session is prepared for host plus seven guests")
 	_check(not CoopSession.PROTOCOL_VERSION.is_empty(), "network protocol has an explicit version")
 	_check(CoopSession.sanitize_player_name("  Mira  ") == "Mira", "player names are trimmed")
 	_check(CoopSession.sanitize_player_name("") == "Adventurer", "empty player names receive a safe fallback")

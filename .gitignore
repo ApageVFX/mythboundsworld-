@@ -1,6 +1,10 @@
 .godot/
 *.tmp
 *.log
+*.bak
+*.backup
+*.orig
+*.rej
 exports/
 builds/
 *.inspect.ndjson
@@ -8,3 +12,33 @@ node_modules/
 work-desktop/
 work-game/
 work-ai-bridge/
+work/
+
+# Local secrets and credentials - never commit real tokens.
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.ppk
+*.key
+*.token
+*.secret
+*credentials*.json
+*secrets*.json
+auth.json
+cookies.txt
+
+# Local AI/editor state.
+.claude/
+.cursor/
+.continue/
+.aider*
+
+# OS/editor noise.
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
