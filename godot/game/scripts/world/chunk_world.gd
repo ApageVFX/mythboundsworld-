@@ -230,10 +230,13 @@ func get_stats() -> Dictionary:
 	var terrain_vertices := 0
 	var terrain_triangles := 0
 	var detail_chunks := 0
+	var collision_chunks := 0
 	for chunk_variant in _active_chunks.values():
 		var chunk: Node3D = chunk_variant
 		if bool(chunk.get_meta("detail_loaded", false)):
 			detail_chunks += 1
+		if chunk.has_node("Ground"):
+			collision_chunks += 1
 		decoration_count += int(chunk.get_meta("decoration_instances", 0))
 		multimesh_count += int(chunk.get_meta("multimesh_groups", 0))
 		terrain_vertices += int(chunk.get_meta("terrain_vertices", 0))
@@ -246,6 +249,7 @@ func get_stats() -> Dictionary:
 		"pending_chunks": _pending_chunks.size(),
 		"target_chunks": _get_desired_coords(_center_chunk).size() if _center_chunk.x != 2147483647 else 0,
 		"detail_chunks": detail_chunks,
+		"collision_chunks": collision_chunks,
 		"view_radius_chunks": view_radius_chunks,
 		"view_diameter_chunks": view_radius_chunks * 2,
 		"horizon_distance": float(view_radius_chunks * chunk_size),
@@ -319,6 +323,7 @@ func _build_chunk(coord: Vector2i) -> void:
 	chunk.set_meta("fingerprint", "")
 	chunk.set_meta("detail_loaded", false)
 	_active_chunks[coord] = chunk
+	_set_ground_collision(chunk, _should_have_detail(coord))
 	if _should_have_detail(coord):
 		_add_chunk_detail(coord, chunk, chunk_seed)
 	_generation_serial += 1
@@ -383,6 +388,7 @@ func _reconcile_chunk_details() -> void:
 	for coord_variant in _active_chunks.keys():
 		var coord: Vector2i = coord_variant
 		var chunk: Node3D = _active_chunks[coord]
+		_set_ground_collision(chunk, _should_have_detail(coord))
 		if _should_have_detail(coord):
 			_add_chunk_detail(coord, chunk, int(chunk.get_meta("chunk_seed", _seed_for_chunk(coord))))
 		else:
@@ -418,27 +424,41 @@ func _unload_chunk(coord: Vector2i) -> void:
 func _add_ground(chunk: Node3D, chunk_seed: int) -> void:
 	var terrain_data: Dictionary = _terrain.build_chunk(chunk.get_meta("chunk_coord"))
 	var terrain_mesh: ArrayMesh = terrain_data.mesh
-	var body := StaticBody3D.new()
-	body.name = "Ground"
-	body.collision_layer = 1
-	body.collision_mask = 0
-	chunk.add_child(body)
-
 	var visual := MeshInstance3D.new()
 	visual.name = "GroundVisual"
 	visual.mesh = terrain_mesh
 	visual.material_override = _shared_ground_materials[chunk_seed % _shared_ground_materials.size()]
-	body.add_child(visual)
-
-	var collision := CollisionShape3D.new()
-	collision.name = "GroundCollision"
-	collision.shape = terrain_mesh.create_trimesh_shape()
-	body.add_child(collision)
+	# Teren odbiera cienie drzew i budynkow, ale nie musi sam przechodzic przez
+	# shadow pass. Normale scianek wystarczaja dla polmetrowych stopni.
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chunk.add_child(visual)
 	chunk.set_meta("terrain_vertices", int(terrain_data.vertices))
 	chunk.set_meta("terrain_triangles", int(terrain_data.triangles))
 	chunk.set_meta("terrain_min_height", float(terrain_data.min_height))
 	chunk.set_meta("terrain_max_height", float(terrain_data.max_height))
 	chunk.set_meta("terrain_fingerprint", str(terrain_data.fingerprint))
+
+
+func _set_ground_collision(chunk: Node3D, enabled: bool) -> void:
+	var existing := chunk.get_node_or_null("Ground")
+	if enabled:
+		if is_instance_valid(existing):
+			return
+		var visual := chunk.get_node_or_null("GroundVisual") as MeshInstance3D
+		if visual == null or visual.mesh == null:
+			return
+		var body := StaticBody3D.new()
+		body.name = "Ground"
+		body.collision_layer = 1
+		body.collision_mask = 0
+		chunk.add_child(body)
+		var collision := CollisionShape3D.new()
+		collision.name = "GroundCollision"
+		collision.shape = visual.mesh.create_trimesh_shape()
+		body.add_child(collision)
+	elif is_instance_valid(existing):
+		chunk.remove_child(existing)
+		existing.queue_free()
 
 
 func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) -> Dictionary:
@@ -544,17 +564,22 @@ func _add_multimesh(chunk: Node3D, group_name: String, transforms: Array[Transfo
 	var instance := MultiMeshInstance3D.new()
 	instance.name = group_name.capitalize()
 	instance.multimesh = multimesh
+	instance.cast_shadow = (
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if group_name in ["trees", "trunks", "crowns"] or group_name.begins_with("trees_")
+		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	)
 	chunk.add_child(instance)
 
 
 func _create_shared_resources() -> void:
 	_shared_meshes.clear()
 	_shared_ground_materials.clear()
-	_shared_meshes["grass"] = _make_box_mesh(Vector3(0.11, 0.42, 0.11), Color("#46b653"))
-	_shared_meshes["flowers"] = _make_box_mesh(Vector3(0.17, 0.17, 0.17), Color("#ffe27a"))
-	_shared_meshes["stones"] = _make_box_mesh(Vector3(0.68, 0.52, 0.62), Color("#89968e"))
-	_shared_meshes["trunks"] = _make_box_mesh(Vector3(0.66, 1.8, 0.66), Color("#765239"))
-	_shared_meshes["crowns"] = _make_box_mesh(Vector3(2.35, 1.8, 2.35), Color("#37a352"))
+	_shared_meshes["grass"] = _make_box_mesh(Vector3(0.11, 0.42, 0.11), Color("#467a49"))
+	_shared_meshes["flowers"] = _make_box_mesh(Vector3(0.17, 0.17, 0.17), Color("#d9bd69"))
+	_shared_meshes["stones"] = _make_box_mesh(Vector3(0.68, 0.52, 0.62), Color("#687a76"))
+	_shared_meshes["trunks"] = _make_box_mesh(Vector3(0.66, 1.8, 0.66), Color("#624937"))
+	_shared_meshes["crowns"] = _make_box_mesh(Vector3(2.35, 1.8, 2.35), Color("#315f3e"))
 	var database: Node = null
 	var main_loop := Engine.get_main_loop()
 	if main_loop is SceneTree:
@@ -571,7 +596,9 @@ func _create_shared_resources() -> void:
 				_tree_variant_count += 1
 	if _tree_variant_count > 0:
 		_shared_meshes["trees"] = _shared_meshes["trees_0"]
-	for color in [Color("#5fc754"), Color("#59bf4e"), Color("#67cf5c")]:
+	# Roznice na poziomie pojedynczych kratek sa w vertex colors terenu. Palety
+	# chunkow pozostaja niemal identyczne, zeby nie bylo widac kwadratowych szwow.
+	for color in [Color("#315f3e"), Color("#305d3d"), Color("#336240")]:
 		_shared_ground_materials.append(_make_material(color))
 
 
@@ -586,6 +613,7 @@ func _make_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.95
+	material.vertex_color_use_as_albedo = true
 	return material
 
 

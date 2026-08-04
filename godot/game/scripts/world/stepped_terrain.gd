@@ -77,6 +77,7 @@ func get_chunk_levels(chunk_coord: Vector2i) -> PackedInt32Array:
 func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
 	var levels := get_chunk_levels(chunk_coord)
 	var min_level := MAX_LEVEL
@@ -92,23 +93,25 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 			var x1 := x0 + cell_size
 			var z0 := local_z * cell_size
 			var z1 := z0 + cell_size
+			var global_cell := chunk_coord * CELLS_PER_CHUNK + Vector2i(local_x, local_z)
+			var top_tint := _cell_tint(global_cell)
 			_append_quad(
-				vertices, normals, indices,
+				vertices, normals, colors, indices,
 				Vector3(x0, height, z0), Vector3(x0, height, z1),
 				Vector3(x1, height, z1), Vector3(x1, height, z0),
-				Vector3.UP
+				Vector3.UP, top_tint
 			)
 
-			var global_cell := chunk_coord * CELLS_PER_CHUNK + Vector2i(local_x, local_z)
-			_add_step_wall(vertices, normals, indices, global_cell, Vector2i(-1, 0), x0, x1, z0, z1, height)
-			_add_step_wall(vertices, normals, indices, global_cell, Vector2i(1, 0), x0, x1, z0, z1, height)
-			_add_step_wall(vertices, normals, indices, global_cell, Vector2i(0, -1), x0, x1, z0, z1, height)
-			_add_step_wall(vertices, normals, indices, global_cell, Vector2i(0, 1), x0, x1, z0, z1, height)
+			_add_step_wall(vertices, normals, colors, indices, global_cell, Vector2i(-1, 0), x0, x1, z0, z1, height, top_tint)
+			_add_step_wall(vertices, normals, colors, indices, global_cell, Vector2i(1, 0), x0, x1, z0, z1, height, top_tint)
+			_add_step_wall(vertices, normals, colors, indices, global_cell, Vector2i(0, -1), x0, x1, z0, z1, height, top_tint)
+			_add_step_wall(vertices, normals, colors, indices, global_cell, Vector2i(0, 1), x0, x1, z0, z1, height, top_tint)
 
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -126,6 +129,7 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 func _add_step_wall(
 	vertices: PackedVector3Array,
 	normals: PackedVector3Array,
+	colors: PackedColorArray,
 	indices: PackedInt32Array,
 	global_cell: Vector2i,
 	direction: Vector2i,
@@ -133,46 +137,58 @@ func _add_step_wall(
 	x1: float,
 	z0: float,
 	z1: float,
-	height: float
+	height: float,
+	top_tint: Color
 ) -> void:
 	var neighbor_height := get_height_for_cell(global_cell + direction)
 	if neighbor_height >= height:
 		return
 	if direction == Vector2i(-1, 0):
-		_append_quad(vertices, normals, indices,
+		_append_quad(vertices, normals, colors, indices,
 			Vector3(x0, height, z0), Vector3(x0, neighbor_height, z0),
-			Vector3(x0, neighbor_height, z1), Vector3(x0, height, z1), Vector3.LEFT)
+			Vector3(x0, neighbor_height, z1), Vector3(x0, height, z1), Vector3.LEFT, top_tint.darkened(0.10))
 	elif direction == Vector2i(1, 0):
-		_append_quad(vertices, normals, indices,
+		_append_quad(vertices, normals, colors, indices,
 			Vector3(x1, height, z1), Vector3(x1, neighbor_height, z1),
-			Vector3(x1, neighbor_height, z0), Vector3(x1, height, z0), Vector3.RIGHT)
+			Vector3(x1, neighbor_height, z0), Vector3(x1, height, z0), Vector3.RIGHT, top_tint.darkened(0.10))
 	elif direction == Vector2i(0, -1):
-		_append_quad(vertices, normals, indices,
+		_append_quad(vertices, normals, colors, indices,
 			Vector3(x1, height, z0), Vector3(x1, neighbor_height, z0),
-			Vector3(x0, neighbor_height, z0), Vector3(x0, height, z0), Vector3.FORWARD)
+			Vector3(x0, neighbor_height, z0), Vector3(x0, height, z0), Vector3.FORWARD, top_tint.darkened(0.14))
 	else:
-		_append_quad(vertices, normals, indices,
+		_append_quad(vertices, normals, colors, indices,
 			Vector3(x0, height, z1), Vector3(x0, neighbor_height, z1),
-			Vector3(x1, neighbor_height, z1), Vector3(x1, height, z1), Vector3.BACK)
+			Vector3(x1, neighbor_height, z1), Vector3(x1, height, z1), Vector3.BACK, top_tint.darkened(0.14))
 
 
 func _append_quad(
 	vertices: PackedVector3Array,
 	normals: PackedVector3Array,
+	colors: PackedColorArray,
 	indices: PackedInt32Array,
 	a: Vector3,
 	b: Vector3,
 	c: Vector3,
 	d: Vector3,
-	normal: Vector3
+	normal: Vector3,
+	color: Color
 ) -> void:
 	var start := vertices.size()
 	vertices.append_array(PackedVector3Array([a, b, c, d]))
 	normals.append_array(PackedVector3Array([normal, normal, normal, normal]))
+	colors.append_array(PackedColorArray([color, color, color, color]))
 	# Godot treats clockwise triangles as front faces. The previous order had
 	# correct authored normals but counter-clockwise indices, so the terrain
 	# tops were removed by back-face culling and only step walls remained.
 	indices.append_array(PackedInt32Array([start, start + 2, start + 1, start, start + 3, start + 2]))
+
+
+func _cell_tint(global_cell: Vector2i) -> Color:
+	# Cztery bardzo bliskie odcienie rozbijaja wielka plaska powierzchnie, ale
+	# nie zdradzaja granic chunkow. Hash jest globalny, wiec szwy pozostaja stale.
+	var mixed := absi(global_cell.x * 73856093 ^ global_cell.y * 19349663 ^ world_seed)
+	var value: float = [0.95, 0.98, 1.01, 1.04][mixed & 3]
+	return Color(value * 0.97, value, value * 0.95, 1.0)
 
 
 func _levels_fingerprint(levels: PackedInt32Array) -> String:

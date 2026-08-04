@@ -46,8 +46,8 @@ func _run() -> void:
 	_check(game.get_node_or_null("HUD") != null, "HUD spawned")
 	var chunk_world := game.get_node_or_null("ChunkWorld")
 	var world_stats: Dictionary = chunk_world.get_stats() if chunk_world != null else {}
-	_check(chunk_world != null and int(world_stats.get("target_chunks", 0)) == 145, "sixteen-chunk-wide streamed horizon is requested")
-	_check(chunk_world != null and int(world_stats.get("active_chunks", 0)) + int(world_stats.get("pending_chunks", 0)) == 145, "horizon chunks are active or queued")
+	_check(chunk_world != null and int(world_stats.get("target_chunks", 0)) == 221, "twenty-chunk-wide streamed horizon is requested")
+	_check(chunk_world != null and int(world_stats.get("active_chunks", 0)) + int(world_stats.get("pending_chunks", 0)) == 221, "horizon chunks are active or queued")
 	_check(chunk_world != null and int(world_stats.get("detail_chunks", 0)) == 13, "near detail ring is fully spawned")
 	_check(chunk_world != null and int(chunk_world.get_stats().terrain_triangles) > 0, "stepped terrain meshes spawned")
 	var profession_system := game.get_node_or_null("ProfessionSystem")

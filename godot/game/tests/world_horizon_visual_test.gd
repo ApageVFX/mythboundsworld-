@@ -29,7 +29,7 @@ func _run() -> void:
 	for _frame in range(150):
 		await process_frame
 	var stats: Dictionary = game.chunk_world.get_stats()
-	_check(int(stats.active_chunks) == 61, "visual test finishes the ten-chunk-wide horizon")
+	_check(int(stats.active_chunks) == 221, "visual test finishes the twenty-chunk-wide horizon")
 	_check(int(stats.detail_chunks) == 13, "visual test keeps the near detail budget")
 	_check(game.world_environment.environment.fog_enabled, "horizon fog is enabled in the live scene")
 	var image := root.get_texture().get_image()

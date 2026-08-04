@@ -18,10 +18,10 @@ func _run() -> void:
 		str(game.chunk_world.get_active_chunk_coords()),
 		str(game.world_poi_system.get_covered_chunk_coords()),
 	])
-	# Visual Pass 0.40 rozszerza horyzont do 145 chunkow terenu (promien 8);
-	# detale to nadal 13 chunkow. Zmierzone idle to ~1293 wezly - budzet 1450
+	# Lighting Pass pokazuje 221 chunkow terenu (promien 10), ale fizyke i
+	# detale utrzymuje tylko w 13 bliskich chunkach. Budzet obejmuje osade i NPC
 	# nadal chroni UHD 620 przed przypadkowym zaladowaniem wioski lub wyciekiem.
-	if not loaded and nodes <= 1450:
+	if not loaded and nodes <= 1550:
 		print("MYTHBOUNDS_VILLAGE_IDLE_OK")
 		quit(0)
 	else:

@@ -41,7 +41,7 @@ func _run() -> void:
 	var loop_fps := SAMPLE_FRAMES / elapsed
 	var loaded: bool = bool(game.world_poi_system.is_loaded())
 	var villagers := get_nodes_in_group("service_npc").size()
-	var passed: bool = average_fps >= 30.0 and loaded and villagers == 5 and nodes <= 1100
+	var passed: bool = average_fps >= 30.0 and loaded and villagers == 5 and nodes <= 1550
 	var marker := "MYTHBOUNDS_VILLAGE_BENCHMARK_OK" if passed else "MYTHBOUNDS_VILLAGE_BENCHMARK_FAILED"
 	print("%s avg_fps=%.1f min_fps=%.1f loop_fps=%.1f nodes=%d villagers=%d sample_frames=%d" % [marker, average_fps, minimum_fps, loop_fps, nodes, villagers, SAMPLE_FRAMES])
 	game.queue_free()

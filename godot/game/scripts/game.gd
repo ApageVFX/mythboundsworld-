@@ -537,7 +537,7 @@ func _setup_chunk_world() -> void:
 	var village_footprint := SettlementCatalog.footprint(settlement_instance_data)
 	chunk_world = ChunkWorld.attach(self, player, seed_value, {
 		"chunk_size": 16,
-		"view_radius_chunks": 8,
+		"view_radius_chunks": 10,
 		"detail_radius_chunks": 2,
 		"decorations_per_chunk": 30,
 		"tree_model_ref": "cubeforge://models/drzewo_bazowe",
@@ -941,7 +941,8 @@ func _on_world_time_changed(snapshot: Dictionary) -> void:
 		return
 	var minute := float(snapshot.get("minute_of_day", 480.0))
 	var daylight := clampf(sin((minute - 360.0) / 720.0 * PI), 0.0, 1.0)
-	sun_light.light_energy = lerpf(0.1, 1.05, daylight)
+	sun_light.light_energy = lerpf(0.10, 0.82, daylight)
+	sun_light.light_color = Color("#8299bf").lerp(Color("#ffd69b"), daylight)
 	sun_light.rotation_degrees.x = lerpf(-8.0, -58.0, daylight)
 	_atmosphere_snapshot = snapshot.duplicate(true)
 	AtmosphereScript.apply_time(world_environment.environment, _atmosphere_snapshot, _atmosphere_dungeon_blend)
@@ -1662,8 +1663,18 @@ func _build_environment() -> void:
 	add_child(world_environment)
 	sun_light = DirectionalLight3D.new()
 	sun_light.rotation_degrees = Vector3(-48, -32, 0)
-	sun_light.light_energy = 1.02
+	sun_light.light_color = Color("#ffd69b")
+	sun_light.light_energy = 0.82
+	sun_light.light_specular = 0.35
 	sun_light.shadow_enabled = true
+	# Dwa podzialy utrzymuja czytelny cien gracza i budynkow blisko kamery,
+	# bez kosztu czterech map cienia na zintegrowanej karcie graficznej.
+	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun_light.directional_shadow_max_distance = 56.0
+	sun_light.directional_shadow_fade_start = 0.72
+	sun_light.shadow_bias = 0.035
+	sun_light.shadow_normal_bias = 1.15
+	sun_light.shadow_blur = 1.3
 	add_child(sun_light)
 
 

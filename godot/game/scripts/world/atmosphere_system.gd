@@ -6,18 +6,18 @@ extends RefCounted
 ## ProceduralSkyMaterial nie wymaga tekstur ani dodatkowych plikow, a jedna
 ## instancja Environment obsluguje otwarty swiat, osady, obozy i dungeon.
 
-const DAY_TOP := Color("#2f95e6")
-const DAY_HORIZON := Color("#c8f0fa")
-const DAY_GROUND := Color("#5fae6e")
-const DAY_FOG := Color("#a5d6e6")
+const DAY_TOP := Color("#1b5d8a")
+const DAY_HORIZON := Color("#82aab4")
+const DAY_GROUND := Color("#42646c")
+const DAY_FOG := Color("#769a9e")
 const NIGHT_TOP := Color("#061325")
 const NIGHT_HORIZON := Color("#263c58")
 const NIGHT_GROUND := Color("#08121a")
 const NIGHT_FOG := Color("#172b40")
-const TWILIGHT := Color("#d17d67")
+const TWILIGHT := Color("#c56f58")
 const DUNGEON_TINT := Color("#25313b")
-const DAY_HORIZON_FOG_DENSITY := 0.006
-const NIGHT_HORIZON_FOG_DENSITY := 0.014
+const DAY_HORIZON_FOG_DENSITY := 0.0042
+const NIGHT_HORIZON_FOG_DENSITY := 0.012
 
 
 static func create_environment() -> Environment:
@@ -25,8 +25,11 @@ static func create_environment() -> Environment:
 	var material := ProceduralSkyMaterial.new()
 	material.sky_top_color = DAY_TOP
 	material.sky_horizon_color = DAY_HORIZON
-	material.ground_horizon_color = DAY_GROUND
-	material.ground_bottom_color = DAY_GROUND.darkened(0.55)
+	# Dolna polkula nieba musi pozostac niebieska. Zielono-szary kolor gruntu
+	# tworzyl za horyzontem szeroki ciemny pas, szczegolnie gdy kamera patrzyla
+	# w dol z wysokosci.
+	material.ground_horizon_color = DAY_HORIZON
+	material.ground_bottom_color = DAY_GROUND.lerp(DAY_TOP, 0.75).darkened(0.04)
 	material.sun_angle_max = 18.0
 	material.sun_curve = 0.12
 	var sky := Sky.new()
@@ -36,18 +39,22 @@ static func create_environment() -> Environment:
 	environment.sky = sky
 	environment.background_energy_multiplier = 1.0
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#d9eff0")
-	environment.ambient_light_energy = 0.5
+	environment.ambient_light_color = Color("#9ab0ab")
+	environment.ambient_light_energy = 0.42
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	# ACES chroni jasna trawe i dachy przed wypaleniem do prawie bialego,
+	# zachowujac nasycone kolory voxelowego swiata.
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	environment.tonemap_exposure = 0.86
 	environment.fog_enabled = true
 	environment.fog_light_color = DAY_FOG
-	environment.fog_light_energy = 0.82
+	environment.fog_light_energy = 0.52
 	environment.fog_density = DAY_HORIZON_FOG_DENSITY
 	environment.fog_height = 0.0
-	environment.fog_height_density = 0.04
-	environment.fog_aerial_perspective = 0.32
-	environment.fog_sky_affect = 0.72
+	environment.fog_height_density = 0.018
+	environment.fog_aerial_perspective = 0.20
+	environment.fog_sky_affect = 0.52
+	environment.fog_sun_scatter = 0.08
 	return environment
 
 
@@ -81,15 +88,18 @@ static func apply_time(environment: Environment, snapshot: Dictionary, dungeon_b
 	fog_color = fog_color.lerp(DUNGEON_TINT, region * 0.72)
 	material.sky_top_color = top
 	material.sky_horizon_color = horizon
-	material.ground_horizon_color = ground
-	material.ground_bottom_color = ground.darkened(0.58)
+	# Z obu stron horyzontu niebo schodzi w ten sam kolor. `ground` kontroluje
+	# tylko dolna polkule i nigdy nie moze tworzyc osobnej szarej sciany.
+	material.ground_horizon_color = horizon
+	material.ground_bottom_color = ground.lerp(top, 0.75).darkened(0.04)
 	environment.fog_light_color = fog_color
 	environment.fog_density = lerpf(NIGHT_HORIZON_FOG_DENSITY, DAY_HORIZON_FOG_DENSITY, daylight) + region * 0.012
-	environment.fog_height_density = lerpf(0.055, 0.032, daylight) + region * 0.022
-	environment.fog_sky_affect = lerpf(0.82, 0.66, daylight)
-	environment.ambient_light_color = horizon.lightened(0.08)
-	environment.ambient_light_energy = lerpf(0.18, 0.44, daylight) * lerpf(1.0, 0.72, region)
-	environment.background_energy_multiplier = lerpf(0.42, 0.86, daylight) * lerpf(1.0, 0.68, region)
+	environment.fog_height_density = lerpf(0.048, 0.016, daylight) + region * 0.022
+	environment.fog_aerial_perspective = lerpf(0.25, 0.18, daylight)
+	environment.fog_sky_affect = lerpf(0.72, 0.48, daylight)
+	environment.ambient_light_color = NIGHT_HORIZON.lightened(0.08).lerp(Color("#9ab0ab"), daylight)
+	environment.ambient_light_energy = lerpf(0.16, 0.42, daylight) * lerpf(1.0, 0.72, region)
+	environment.background_energy_multiplier = lerpf(0.34, 0.90, daylight) * lerpf(1.0, 0.68, region)
 
 
 static func dungeon_blend_for_position(position: Vector3, dungeon_origin: Vector3) -> float:

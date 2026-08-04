@@ -210,7 +210,13 @@ static func _add_multimesh(root: Node3D, node_name: String, material_kind: Strin
 	var instance := MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = multimesh
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Jedna mapa cienia na duza grupe jest tania, a bez niej cale budynki
+	# wygladaja jak przyklejone do ziemi. Drobna tkanina i swiatla jej nie rzucaja.
+	instance.cast_shadow = (
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if node_name in ["Amberwood", "MossRoofs", "TrailStone"]
+		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	)
 	root.add_child(instance)
 
 

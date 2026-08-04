@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Lighting Pass
+
+- Przebudowano dzienne światło: ACES, cieplejsze słońce, chłodniejsze światło otoczenia, niebieska dolna półkula nieba i mniej wybielająca mgła.
+- Duże bryły wioski oraz główne sylwetki NPC rzucają cienie; drobne dekoracje i efekty pozostają poza shadow passem.
+- Teren otrzymał subtelne, deterministyczne odcienie pojedynczych kratek bez dodatkowych draw calli i widocznych granic chunków.
+- Horyzont rozszerzono do promienia 10 chunków (221 chunków / 160 m). Pełne detale i kolizje pozostają tylko w 13 bliskich chunkach, więc daleki teren jest tani.
+
 ## Unreleased — Content Pass 0.40b
 
 - 18 autorskich drzew voxelowych (po 6 sylwetek na biom: Verdant/Gloamwood/Ashen) z pionowymi gradientami kolorów; generator `scripts/generate_tree_models.py`, assety w `04_Assets/trees` i w danych gry.

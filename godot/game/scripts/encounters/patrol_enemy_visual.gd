@@ -120,5 +120,9 @@ static func _add_multimesh(root: Node3D, node_name: String, material_kind: Strin
 	var instance := MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = multimesh
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	instance.cast_shadow = (
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if node_name == "Fur"
+		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	)
 	root.add_child(instance)
