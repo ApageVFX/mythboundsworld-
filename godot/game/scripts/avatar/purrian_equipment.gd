@@ -24,6 +24,7 @@ extends RefCounted
 ##   }
 
 const Rig := preload("res://scripts/avatar/purrian_rig.gd")
+const Avatar := preload("res://scripts/avatar/purrian_avatar_v3.gd")
 
 
 ## Szuka socketu najpierw w metadanych (szybka sciezka), a w razie potrzeby po
@@ -68,7 +69,7 @@ static func equip(avatar: Node3D, slot_id: String, gear: Dictionary) -> Node3D:
 
 	var colors: Dictionary = avatar.get_meta("palette", {})
 	if colors.is_empty():
-		colors = PurrianAvatarV3.resolve_palette({"race": race_id})
+		colors = Avatar.resolve_palette({"race": race_id})
 	var overrides: Dictionary = gear.get("palette", {})
 	var vu := Rig.voxel_size(race_id)
 	var scale_factor: float = float(avatar.get_meta("voxel_size", vu)) / vu
@@ -284,12 +285,12 @@ static func _walk(node: Node, group: String, name_part: String, out: Array) -> v
 				if child_group.is_empty() and matched:
 					# Bryly bez grupy (np. fryzura) rozpoznajemy po rodzicu.
 					matched = str(child.get_parent().name) == group
-		elif child is Node3D and str(child.name) == group and name_part == "*":
-			matched = true
 		if matched and not out.has(child):
 			out.append(child)
-		if not matched:
-			_walk(child, group, name_part, out)
+		# Nawet jesli rodzic pasuje nazwa, schodzimy do bryl. Ukrycie samego
+		# pivotu zmienia wynik renderu, ale pozostawia MeshInstance.visible=true
+		# i utrudnia poprawne liczenie referencji kilku nakladajacych sie slotow.
+		_walk(child, group, name_part, out)
 
 
 static func _name_matches(node_name: String, pattern: String) -> bool:

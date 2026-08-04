@@ -257,38 +257,38 @@ static func _build_hair_variant(
 	match family:
 		0:  # kepki miedzy uszami
 			for i in range(2 + detail):
-				var x := (i - (1 + detail) * 0.5) * 1.2
+				var x := (i - (1 + detail) * 0.5) * 1.5
 				Rig.add_voxel_range(hair, "Tuft%02d" % i, Vector2(x - 0.5, x + 0.5),
-					Vector2(top, top + 0.9 + (i % 2) * 0.5), Vector2(-1.4, 1.4),
+					Vector2(top, top + 1.0 + (i % 2) * 0.5), Vector2(-1.5, 1.5),
 					base, 0.0, scale_factor, race_id)
 		1:  # grzywka opadajaca na czolo, nigdy na oczy
-			Rig.add_voxel_range(hair, "HairCap", Vector2(-5.5, 5.5), Vector2(top - 0.6, top + 0.7),
+			Rig.add_voxel_range(hair, "HairCap", Vector2(-5.5, 5.5), Vector2(top - 0.5, top + 0.5),
 				Vector2(-4.5, 4.5), base, 0.0, scale_factor, race_id)
 			for i in range(3 + detail / 2):
-				var bx := (i - 1.5) * 1.4
-				Rig.add_voxel_range(hair, "Bang%02d" % i, Vector2(bx - 0.65, bx + 0.65),
-					Vector2(6.9 - (i % 2) * 0.5, top), Vector2(4.4, 4.9),
+				var bx := (i - 1.5) * 1.5
+				Rig.add_voxel_range(hair, "Bang%02d" % i, Vector2(bx - 0.5, bx + 0.5),
+					Vector2(7.0 - (i % 2) * 0.5, top), Vector2(4.5, 5.0),
 					base.lightened(i * 0.03), 0.0, scale_factor, race_id)
 		2:  # niski grzebien wzdluz czaszki
 			for i in range(3 + detail):
-				var z := -3.6 + i * 1.1
-				Rig.add_voxel_range(hair, "Crest%02d" % i, Vector2(-0.7, 0.7),
-					Vector2(top, top + 1.0 + (i % 3) * 0.35), Vector2(z, z + 1.0),
+				var z := -3.5 + i * 1.0
+				Rig.add_voxel_range(hair, "Crest%02d" % i, Vector2(-0.5, 0.5),
+					Vector2(top, top + 1.0 + (i % 3) * 0.5), Vector2(z, z + 1.0),
 					base.lightened((i % 2) * 0.06), 0.0, scale_factor, race_id)
 		_:  # boczne kosmyki + kitka z tylu
-			Rig.add_voxel_range(hair, "TopHair", Vector2(-5.0, 5.0), Vector2(top - 0.5, top + 0.6),
-				Vector2(-4.2, 3.4), base, 0.0, scale_factor, race_id)
+			Rig.add_voxel_range(hair, "TopHair", Vector2(-5.0, 5.0), Vector2(top - 0.5, top + 0.5),
+				Vector2(-4.0, 3.5), base, 0.0, scale_factor, race_id)
 			for sgn in [-1.0, 1.0]:
 				var pre := "L" if sgn < 0 else "R"
 				var x0: float = sgn * 5.5
 				Rig.add_voxel_range(hair, "SideLock%s" % pre,
-					Vector2(minf(x0, x0 - sgn * 0.9), maxf(x0, x0 - sgn * 0.9)),
-					Vector2(top - 3.4 - detail * 0.3, top), Vector2(-2.4, 1.6),
+					Vector2(minf(x0, x0 - sgn), maxf(x0, x0 - sgn)),
+					Vector2(top - 3.5 - detail * 0.5, top), Vector2(-2.5, 1.5),
 					base, 0.0, scale_factor, race_id)
 			for i in range(2 + detail / 2):
-				Rig.add_voxel_range(hair, "BackLock%02d" % i, Vector2(-1.1, 1.1),
-					Vector2(top - 1.4 - i * 1.5, top + 0.2 - i * 1.5),
-					Vector2(-5.4 - i * 0.6, -4.2 - i * 0.6),
+				Rig.add_voxel_range(hair, "BackLock%02d" % i, Vector2(-1.0, 1.0),
+					Vector2(top - 1.5 - i * 1.5, top - i * 1.5),
+					Vector2(-5.0 - i, -4.0 - i),
 					base.darkened(i * 0.05), 0.0, scale_factor, race_id)
 
 

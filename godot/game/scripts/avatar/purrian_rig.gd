@@ -129,7 +129,7 @@ static func get_material(color: Color, emission_energy := 0.0) -> StandardMateri
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.86
-	mat.specular = 0.12
+	mat.metallic_specular = 0.12
 	if emission_energy > 0.0:
 		mat.emission_enabled = true
 		mat.emission = color

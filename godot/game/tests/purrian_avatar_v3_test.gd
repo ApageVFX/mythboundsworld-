@@ -81,13 +81,12 @@ func _test_rig() -> void:
 	# Hierarchia: obrot barku musi ruszac dlonia.
 	var root: Node3D = rig["root"]
 	root.name = "RigTest"
-	get_root().add_child(root)
 	var hand: Node3D = bones["HandR"]
-	var before := hand.global_position
+	var before := _position_below(hand, root)
 	(bones["ShoulderR"] as Node3D).rotation.z = deg_to_rad(35)
-	var after := hand.global_position
+	var after := _position_below(hand, root)
 	_check(before.distance_to(after) > 0.05, "obrot barku przenosi sie na dlon (rig dziala)")
-	root.queue_free()
+	root.free()
 
 
 # --------------------------------------------------------------------- cialo
@@ -180,7 +179,7 @@ func _test_eyes() -> void:
 
 	# Podmiana koloru na zywym modelu.
 	var changed := Avatar.set_eye_color(avatar, Color("#5ce0a8"))
-	_check(changed == 2, "set_eye_color trafia dokladnie w 2 bryly oczu (trafil %d)" % changed)
+	_check(changed == 6, "set_eye_color trafia w 6 segmentow dwojga okraglych oczu (trafil %d)" % changed)
 	if eye != null:
 		var mat2: StandardMaterial3D = eye.material_override
 		_check(mat2 != null and mat2.albedo_color.is_equal_approx(Color("#5ce0a8")),
@@ -368,7 +367,12 @@ func _test_cross_scale_fit() -> void:
 # ----------------------------------------------------------------- rasy
 func _test_all_races() -> void:
 	var races := Rig.get_races()
-	_check(races.size() >= 9, "manifest wymienia co najmniej 9 ras (%d)" % races.size())
+	var expected := ["purrianie", "czlowiek", "elf", "krasnolud", "ork"]
+	_check(races.size() == expected.size(), "manifest wymienia dokladnie 5 ras startowych (%d)" % races.size())
+	var race_ids: Array[String] = []
+	for entry in races:
+		race_ids.append(str(entry.get("id", "")))
+	_check(race_ids == expected, "rasy maja te same ID i kolejnosc co dane gry (%s)" % str(race_ids))
 	for entry in races:
 		var rid := str(entry.get("id", ""))
 		var spec := Rig.get_spec(rid)
@@ -407,6 +411,19 @@ func _find_mesh(node: Node, mesh_name: String) -> MeshInstance3D:
 		if str((m as Node).name) == mesh_name:
 			return m
 	return null
+
+
+func _position_below(node: Node3D, ancestor: Node3D) -> Vector3:
+	var chain: Array[Node3D] = []
+	var current: Node = node
+	while current != null and current != ancestor:
+		if current is Node3D:
+			chain.push_front(current as Node3D)
+		current = current.get_parent()
+	var composed := Transform3D.IDENTITY
+	for item in chain:
+		composed *= item.transform
+	return composed.origin
 
 
 func _check(condition: bool, label: String) -> void:

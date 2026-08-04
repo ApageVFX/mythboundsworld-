@@ -103,7 +103,7 @@ class Race:
     eye_h: float = 0.58
     eye_w: float = 2.5
     eye_gap: float = 2.75
-    eye_style: str = "orb"     # orb | pupil | hollow | bulge
+    eye_style: str = "orb"     # orb | round_glow | pupil | hollow | bulge
     ears: Ears = None
     tail: Tail = None
     muzzle: Muzzle = None
@@ -140,6 +140,34 @@ def build_face(r):
                 part("EyeIris" + side, "Head", [cx + (w - 1.0) * (0.5 + 0.35 * sx), ey + 0.5, zf + 0.5],
                      [1.0, h - 1.0, 0.5], "eye", "Eyes"),
             ]
+        elif r.eye_style == "round_glow":
+            # Plaskie, schodkowe kolo 3x4. Kazdy element lezy na plaszczyznie
+            # twarzy; "okraglosc" bierze sie z wycietych rogow, nie z kuli.
+            # Dzieki temu oczy sa duze i przyjazne, ale nigdy nie wygladaja
+            # jak doczepione lampy albo owadzie galki.
+            center_x = sx * r.eye_gap
+            rim_w = max(3.5, w)
+            rim_h = 4.0
+            out += [
+                part("EyeRim%sTop" % side, "Head",
+                     [center_x - rim_w / 2 + 0.5, ey, zf],
+                     [rim_w - 1.0, 0.5, 0.5], "eye_dark", "Eyes"),
+                part("EyeRim%s" % side, "Head",
+                     [center_x - rim_w / 2, ey + 0.5, zf],
+                     [rim_w, rim_h - 1.0, 0.5], "eye_dark", "Eyes"),
+                part("EyeRim%sBottom" % side, "Head",
+                     [center_x - rim_w / 2 + 0.5, ey + rim_h - 0.5, zf],
+                     [rim_w - 1.0, 0.5, 0.5], "eye_dark", "Eyes"),
+                part("Eye%sTop" % side, "Head",
+                     [center_x - 0.75, ey + 0.5, zf + 0.5],
+                     [1.5, 0.5, 0.5], "eye", "Eyes"),
+                part("Eye%s" % side, "Head",
+                     [center_x - 1.25, ey + 1.0, zf + 0.5],
+                     [2.5, 2.0, 0.5], "eye", "Eyes"),
+                part("Eye%sBottom" % side, "Head",
+                     [center_x - 0.75, ey + 3.0, zf + 0.5],
+                     [1.5, 0.5, 0.5], "eye", "Eyes"),
+            ]
         elif r.eye_style == "orb":
             out += [
                 part("EyeRim" + side, "Head", [cx - 0.5, ey - 0.5, zf], [w + 1.0, h + 1.0, 0.5],
@@ -159,9 +187,10 @@ def build_face(r):
             out.append(part("EyePupil" + side, "Head",
                             [sx * r.eye_gap - 0.5, r.head - w * 0.4, zf + w * 0.6],
                             [1.0, 1.0, 0.5], "eye_dark", "Eyes"))
-    if r.eye_style != "bulge":
+    if r.eye_style != "bulge" and r.muzzle is None:
         out.append(part("Nose", "Head", [-0.5, ey - 1.0, zf], [1.0, 1.0, 0.5], "skin_dark", "Head"))
-    out.append(part("Mouth", "Head", [-1.0, r.head * 0.30, zf], [2.0, 0.5, 0.5], "eye_dark", "Head"))
+    if r.muzzle is None:
+        out.append(part("Mouth", "Head", [-1.0, r.head * 0.30, zf], [2.0, 0.5, 0.5], "eye_dark", "Head"))
     return out
 
 
@@ -172,11 +201,15 @@ def build_ears(r):
     made = []
     if e.kind == "point":                       # koci / lisi: dwa stopnie
         made += boxel("EarLow", "EarL", [-e.width / 2, 0, -e.depth / 2],
-                      [e.width, e.height * 0.55, e.depth], "fur", "EarL")
-        made += boxel("EarTip", "EarL", [-e.width / 4, e.height * 0.55, -e.depth / 4],
-                      [e.width / 2, e.height * 0.45, e.depth / 2], "fur", "EarL")
-        made.append(part("EarInner", "EarL", [-e.width / 4, e.height * 0.2, e.depth / 2 - 0.5],
-                         [e.width / 2, e.height * 0.4, 0.5], "ear_inner", "EarL"))
+                      [e.width, e.height * 0.42, e.depth], "fur", "EarL")
+        made += boxel("EarMid", "EarL", [-e.width * 0.25, e.height * 0.42, -e.depth * 0.32],
+                      [e.width * 0.50, e.height * 0.34, e.depth * 0.64], "fur", "EarL")
+        made += boxel("EarTip", "EarL", [-e.width * 0.07, e.height * 0.76, -e.depth * 0.14],
+                      [e.width * 0.14, e.height * 0.24, e.depth * 0.28], "fur", "EarL")
+        made.append(part("EarInnerLow", "EarL", [-e.width * 0.20, e.height * 0.16, e.depth / 2 - 0.5],
+                         [e.width * 0.40, e.height * 0.30, 0.5], "ear_inner", "EarL"))
+        made.append(part("EarInnerTip", "EarL", [-e.width * 0.10, e.height * 0.46, e.depth * 0.30],
+                         [e.width * 0.20, e.height * 0.22, 0.5], "ear_inner", "EarL"))
     elif e.kind == "long":                      # elfie / gnomie: schodkowy klin
         steps = 3
         for i in range(steps):
@@ -194,7 +227,12 @@ def build_ears(r):
     out = []
     for pp in made:
         out.append(pp)
-        out.append(mirrored(pp, pp["name"], "EarR"))
+        # Kosci uszu sa juz rozmieszczone symetrycznie. Drugie lustro
+        # przesuwalo geometrie lokalnie i dawalo efekt anten.
+        right = pp.copy()
+        right["bone"] = "EarR"
+        right["group"] = "EarR"
+        out.append(right)
     return out
 
 
@@ -202,10 +240,21 @@ def build_muzzle(r):
     m = r.muzzle
     if m is None:
         return []
-    out = boxel("Muzzle", "Head", [-m.width, m.cy - m.height, r.face_plane],
-                [m.width * 2, m.height * 2, m.length], "skin_light", "Head")
-    out.append(part("MuzzleNose", "Head", [-0.5, m.cy + m.height - 1.0, r.face_plane + m.length],
-                    [1.0, 1.0, 0.5], "nose", "Head"))
+    # Pyszczek jest pixel-artem na twarzy, nie osobna bryla.
+    z = r.face_plane + 0.5
+    pad_w = max(1.0, m.width)
+    out = [
+        part("MuzzlePadL", "Head", [-pad_w, m.cy - m.height, z],
+             [pad_w, m.height * 1.5, 0.5], "skin_light", "Head"),
+        part("MuzzlePadR", "Head", [0, m.cy - m.height, z],
+             [pad_w, m.height * 1.5, 0.5], "skin_light", "Head"),
+        part("MuzzleNose", "Head", [-0.5, m.cy + m.height * 0.25, z + 0.5],
+             [1.0, 0.5, 0.5], "nose", "Head"),
+        part("MuzzleMouthL", "Head", [-1.0, m.cy - m.height * 0.5, z + 0.5],
+             [1.0, 0.5, 0.5], "eye_dark", "Head"),
+        part("MuzzleMouthR", "Head", [0, m.cy - m.height * 0.5, z + 0.5],
+             [1.0, 0.5, 0.5], "eye_dark", "Head"),
+    ]
     return out
 
 
@@ -360,12 +409,12 @@ def build_body(r):
 # Glowa = 40% wzrostu. Przy 45% (pierwsza proba) czytala sie jak balon,
 # a tors byl tak waski, ze rece ginely w sylwetce.
 CW_BASE = dict(
-    foot=1.0, shin=2.0, thigh=3.0, torso=6.0, neck=0.0, head=8.0,
+    foot=1.0, shin=2.0, thigh=2.5, torso=5.5, neck=0.0, head=9.0,
     torso_w=6.0, torso_d=3.5,
     shoulder_x=3.0, shoulder_y=1.0, arm_out=1.0, arm_flare=0.0, arm_w=2.0,
-    upper_arm=2.5, forearm=2.0, hand=1.5,
+    upper_arm=2.5, forearm=2.0, hand=2.0,
     leg_x=1.5, leg_w=2.0, foot_d=4.0,
-    head_rx=4.0, head_ry=4.0, head_rz_back=3.5, head_rz_front=3.5,
+    head_rx=4.5, head_ry=4.5, head_rz_back=3.5, head_rz_front=3.5,
     head_n=2.8, head_m=3.6, jaw_taper=0.0, crown_taper=0.0, face_plane=3.5,
     eye_h=0.40, eye_w=2.0, eye_gap=2.0,
 )
@@ -426,8 +475,8 @@ def CW_OUTFIT(**kw):
 
 
 # Rasa = kanon + kilka odchylen + mnoznik wzrostu. Wszystko w VOXELACH.
-RACES = [
-    cw_race("ludzie", "Ludzie", "Kanon: glowa 9 voxeli, tors 5, nogi 6.",
+ALL_RACES = [
+    cw_race("czlowiek", "Czlowiek", "Kanon Mythbounds: duza glowa, krotki tulow, plaska twarz.",
             scale=1.00, eye_style="pupil",
             ears=Ears(kind="round", x=4.0, y=4.5, height=2.0, depth=2.0),
             outfit=CW_OUTFIT(), extras="hair",
@@ -443,8 +492,8 @@ RACES = [
                   eye="#4a2f1a", cloth="#2f3a44", cloth_alt="#232b33", scarf="#4a6f8f"),
             ]),
 
-    cw_race("elfowie", "Elfowie", "Wezsza czaszka, dlugie spiczaste uszy.",
-            scale=1.08, eye_style="pupil", head_rx=3.5, head_rz_back=3.25, head_rz_front=3.25,
+    cw_race("elf", "Elf", "Smuklejsza czaszka i dlugie, czytelne uszy.",
+            scale=1.04, eye_style="pupil", head_rx=4.0, head_rz_back=3.25, head_rz_front=3.25,
             face_plane=3.25,
             ears=Ears(kind="long", x=3.5, y=4.5, height=3.5, width=2.0),
             outfit=CW_OUTFIT(sleeve=0.9, skirt=0.4), extras="hair",
@@ -460,8 +509,8 @@ RACES = [
                   eye="#b478ec", cloth="#332b48", cloth_alt="#262034", scarf="#3f3550"),
             ]),
 
-    cw_race("krasnoludy", "Krasnoludy", "Szerszy tors, broda na pol twarzy.",
-            scale=0.75, eye_style="pupil",
+    cw_race("krasnolud", "Krasnolud", "Zwarta sylwetka, szeroki tulow i broda na pol twarzy.",
+            scale=0.82, eye_style="pupil",
             torso_w=7.5, torso_d=4.5, shoulder_x=3.75, arm_w=2.5, eye_h=0.50,
             ears=Ears(kind="round", x=4.0, y=4.5, height=2.0, depth=2.0),
             outfit=CW_OUTFIT(sleeve=0.7, boots=0.5), extras="beard hair",
@@ -494,14 +543,14 @@ RACES = [
                   eye="#6fc8ee", cloth="#3f4f63", cloth_alt="#2f3b4a", scarf="#5a6f8f"),
             ]),
 
-    cw_race("ogry", "Ogry", "Beczkowaty tors, ciezka szczeka, kly.",
-            scale=1.28, eye_style="pupil",
-            head=7.0, head_rx=3.75, head_ry=3.5, head_rz_back=3.25, head_rz_front=3.25,
-            face_plane=3.25, torso=7.5, torso_w=8.5, torso_d=5.0, shoulder_x=4.25,
-            arm_w=2.5, upper_arm=3.0, forearm=2.5, eye_h=0.50,
-            ears=Ears(kind="round", x=3.75, y=4.0, height=2.5, depth=2.0),
+    cw_race("ork", "Ork", "Mocna, szeroka sylwetka, zielona skora i male kly.",
+            scale=1.06, eye_style="pupil",
+            head=8.5, head_rx=4.5, head_ry=4.0, head_rz_back=3.5, head_rz_front=3.5,
+            face_plane=3.5, torso=6.0, torso_w=7.5, torso_d=4.5, shoulder_x=3.75,
+            arm_w=2.5, upper_arm=2.75, forearm=2.25, eye_h=0.46,
+            ears=Ears(kind="round", x=4.5, y=4.5, height=2.0, depth=2.0),
             outfit=CW_OUTFIT(top=0.55, sleeve=0.0, skirt=0.4, boots=0.0),
-            extras="tusks",
+            extras="tusks hair",
             palettes=[
                 P("swamp", "Bagienna", skin="#7fa055", skin_light="#9dbd72", skin_dark="#5c763c",
                   belly="#b8d089", fur="#7fa055", fur_light="#9dbd72", hair="#3a3020",
@@ -532,11 +581,12 @@ RACES = [
                   eye="#ffe27a", cloth="#582a42", cloth_alt="#411f31", scarf="#7a3a5a"),
             ]),
 
-    cw_race("purrianie", "Purrianie", "Koci pysk, spiczaste uszy, ogon.",
-            scale=0.92, eye_style="orb", eye_w=2.0, eye_gap=2.5, eye_h=0.48,
-            ears=Ears(kind="point", x=2.0, y=8.0, height=3.5, width=2.5, depth=2.5),
+    cw_race("purrianie", "Purrianie", "Plaski koci pyszczek, swietliste oczy, uszy i ogon.",
+            scale=0.95, eye_style="round_glow", eye_w=3.5, eye_gap=2.25, eye_h=0.40,
+            ears=Ears(kind="point", x=3.0, y=8.0, height=4.5, width=5.0, depth=3.0,
+                      rot_l=(0, 0, 12)),
             tail=Tail(segments=5, size=2.0, back=2.0, step=2.0, taper=0.85),
-            muzzle=Muzzle(length=1.5, width=1.5, height=1.0, cy=3.5),
+            muzzle=Muzzle(length=0.5, width=2.0, height=1.0, cy=3.0),
             outfit=CW_OUTFIT(sleeve=0.6, skirt=0.3), extras="whiskers",
             palettes=[
                 P("ocean", "Oceaniczny", skin="#35606f", skin_light="#4b808c", skin_dark="#244752",
@@ -586,4 +636,9 @@ RACES = [
             ]),
 ]
 
+# Pierwsze demo i kreator korzystaja z dokladnie tych samych pieciu ID co
+# cubeforge_game_data.json. Pozostale definicje zostaja jako szkice przyszlych
+# ras, ale nie trafiaja jeszcze do manifestu ani menu gracza.
+CORE_RACE_IDS = ("purrianie", "czlowiek", "elf", "krasnolud", "ork")
+RACES = [next(r for r in ALL_RACES if r.id == rid) for rid in CORE_RACE_IDS]
 RACES_BY_ID = {r.id: r for r in RACES}
