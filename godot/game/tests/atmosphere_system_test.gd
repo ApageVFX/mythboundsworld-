@@ -18,6 +18,10 @@ func _initialize() -> void:
 	var day_fog := environment.fog_light_color
 	var day_density := environment.fog_density
 	_check(day_density <= 0.0121, "day fog stays light until the streamed horizon")
+	_check(material.ground_horizon_color == material.ground_bottom_color,
+		"lower sky stays seamless below the distant terrain")
+	_check(material.sky_horizon_color.is_equal_approx(day_fog),
+		"terrain fog fades into the exact sky-horizon colour")
 	Atmosphere.apply_time(environment, {"minute_of_day": 23.0 * 60.0, "phase": "night"})
 	_check(material.sky_top_color != day_top, "night changes the skybox palette")
 	_check(environment.fog_light_color != day_fog, "night changes the horizon fog palette")

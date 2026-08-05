@@ -537,7 +537,7 @@ func _setup_chunk_world() -> void:
 	var village_footprint := SettlementCatalog.footprint(settlement_instance_data)
 	chunk_world = ChunkWorld.attach(self, player, seed_value, {
 		"chunk_size": 16,
-		"view_radius_chunks": 10,
+		"view_radius_chunks": 14,
 		"detail_radius_chunks": 2,
 		"decorations_per_chunk": 30,
 		"tree_model_ref": "cubeforge://models/drzewo_bazowe",

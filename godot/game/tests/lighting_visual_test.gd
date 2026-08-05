@@ -25,13 +25,13 @@ func _run() -> void:
 	var focus := Vector3(float(encoded[0]), float(encoded[1]), float(encoded[2]))
 	game.player.global_position = focus + Vector3(0.0, 0.5, 4.0)
 	game.chunk_world.update_streaming(game.player.global_position, true)
-	game.chunk_world.process_pending(220)
+	game.chunk_world.process_pending(440)
 
 	var camera := Camera3D.new()
 	camera.name = "LightingEvidenceCamera"
 	camera.position = focus + Vector3(31.0, 22.0, 34.0)
 	camera.fov = 58.0
-	camera.far = 170.0
+	camera.far = 280.0
 	game.add_child(camera)
 	camera.look_at(focus + Vector3(0.0, 2.0, 0.0), Vector3.UP)
 	camera.current = true

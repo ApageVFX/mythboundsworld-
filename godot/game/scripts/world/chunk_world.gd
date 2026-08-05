@@ -26,7 +26,7 @@ const DEFAULT_TREE_MODEL_REF := "cubeforge://models/drzewo_bazowe"
 const DEFAULT_TREE_SCALE_MIN := 1.35
 const DEFAULT_TREE_SCALE_MAX := 1.70
 const MAX_ACTIVE_CHUNKS := 9
-const MAX_VIEW_RADIUS_CHUNKS := 10
+const MAX_VIEW_RADIUS_CHUNKS := 14
 const MAX_DECORATIONS_PER_CHUNK := 48
 
 const STREAM_OFFSETS: Array[Vector2i] = [

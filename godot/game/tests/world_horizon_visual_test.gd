@@ -21,7 +21,7 @@ func _run() -> void:
 	evidence_camera.name = "HorizonEvidenceCamera"
 	evidence_camera.position = Vector3(12.0, 10.0, 22.0)
 	evidence_camera.fov = 68.0
-	evidence_camera.far = 90.0
+	evidence_camera.far = 280.0
 	game.add_child(evidence_camera)
 	evidence_camera.look_at(Vector3(0.0, 1.0, -34.0), Vector3.UP)
 	evidence_camera.current = true
@@ -29,11 +29,11 @@ func _run() -> void:
 	for _frame in range(150):
 		await process_frame
 	var stats: Dictionary = game.chunk_world.get_stats()
-	_check(int(stats.active_chunks) == 221, "visual test finishes the twenty-chunk-wide horizon")
+	_check(int(stats.active_chunks) == 421, "visual test finishes the twenty-eight-chunk-wide horizon")
 	_check(int(stats.detail_chunks) == 13, "visual test keeps the near detail budget")
 	_check(game.world_environment.environment.fog_enabled, "horizon fog is enabled in the live scene")
 	var image := root.get_texture().get_image()
-	var screenshot_path := "user://mythbounds_horizon_031.png"
+	var screenshot_path := "user://mythbounds_horizon_042.png"
 	_check(image.save_png(screenshot_path) == OK, "horizon visual evidence saves as PNG")
 	game.queue_free()
 	await process_frame
