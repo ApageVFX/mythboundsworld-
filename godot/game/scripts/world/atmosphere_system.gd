@@ -16,8 +16,8 @@ const NIGHT_GROUND := Color("#08121a")
 const NIGHT_FOG := Color("#172b40")
 const TWILIGHT := Color("#c56f58")
 const DUNGEON_TINT := Color("#25313b")
-const DAY_HORIZON_FOG_DENSITY := 0.009
-const NIGHT_HORIZON_FOG_DENSITY := 0.018
+const DAY_HORIZON_FOG_DENSITY := 0.0045
+const NIGHT_HORIZON_FOG_DENSITY := 0.012
 
 
 static func create_environment() -> Environment:
@@ -48,7 +48,7 @@ static func create_environment() -> Environment:
 	environment.tonemap_exposure = 0.86
 	environment.fog_enabled = true
 	environment.fog_light_color = DAY_FOG
-	environment.fog_light_energy = 0.68
+	environment.fog_light_energy = 0.90
 	environment.fog_density = DAY_HORIZON_FOG_DENSITY
 	environment.fog_height = 0.0
 	environment.fog_height_density = 0.0

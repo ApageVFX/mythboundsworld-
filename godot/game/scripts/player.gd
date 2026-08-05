@@ -881,7 +881,7 @@ func _build_camera() -> void:
 	var camera := Camera3D.new()
 	camera.current = true
 	camera.fov = 65.0
-	camera.far = 280.0
+	camera.far = 200.0
 	arm.add_child(camera)
 
 func _animate_sword() -> void:

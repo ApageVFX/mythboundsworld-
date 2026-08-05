@@ -537,7 +537,7 @@ func _setup_chunk_world() -> void:
 	var village_footprint := SettlementCatalog.footprint(settlement_instance_data)
 	chunk_world = ChunkWorld.attach(self, player, seed_value, {
 		"chunk_size": 16,
-		"view_radius_chunks": 14,
+		"view_radius_chunks": 10,
 		"detail_radius_chunks": 2,
 		"decorations_per_chunk": 30,
 		"tree_model_ref": "cubeforge://models/drzewo_bazowe",
@@ -946,6 +946,8 @@ func _on_world_time_changed(snapshot: Dictionary) -> void:
 	sun_light.rotation_degrees.x = lerpf(-8.0, -58.0, daylight)
 	_atmosphere_snapshot = snapshot.duplicate(true)
 	AtmosphereScript.apply_time(world_environment.environment, _atmosphere_snapshot, _atmosphere_dungeon_blend)
+	if is_instance_valid(chunk_world):
+		chunk_world.set_horizon_tint(world_environment.environment.fog_light_color)
 	if _playground_fog_override >= 0:
 		world_environment.environment.fog_enabled = _playground_fog_override == 1
 

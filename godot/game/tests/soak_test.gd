@@ -21,7 +21,7 @@ func _run() -> void:
 	if get_nodes_in_group("enemies").size() != 5:
 		failures.append("enemy count changed without combat")
 	var chunk_world := game.get_node_or_null("ChunkWorld")
-	if chunk_world == null or int(chunk_world.get_stats().active_chunks) != 421:
+	if chunk_world == null or int(chunk_world.get_stats().active_chunks) != 221:
 		failures.append("streamed chunk ground missing")
 	if chunk_world != null and int(chunk_world.get_stats().detail_chunks) != 13:
 		failures.append("near detail ring missing")

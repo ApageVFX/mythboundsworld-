@@ -25,6 +25,11 @@ const DEFAULT_BUILD_BUDGET := 2
 const DEFAULT_TREE_MODEL_REF := "cubeforge://models/drzewo_bazowe"
 const DEFAULT_TREE_SCALE_MIN := 1.35
 const DEFAULT_TREE_SCALE_MAX := 1.70
+const FAR_TERRAIN_FADE_START := 112.0
+const FAR_TERRAIN_FADE_END := 156.0
+const FAR_TERRAIN_RING_START := 7
+const FAR_TERRAIN_TINT := Color("#4b7d82")
+const GROUND_COLORS := [Color("#315f3e"), Color("#305d3d"), Color("#336240")]
 const MAX_ACTIVE_CHUNKS := 9
 const MAX_VIEW_RADIUS_CHUNKS := 14
 const MAX_DECORATIONS_PER_CHUNK := 48
@@ -61,6 +66,7 @@ var _active_chunks: Dictionary = {}
 var _pending_chunks: Array[Vector2i] = []
 var _shared_meshes: Dictionary = {}
 var _shared_ground_materials: Array[StandardMaterial3D] = []
+var _shared_far_ground_materials: Dictionary = {}
 var _terrain: RefCounted
 var _generation_serial := 0
 var _last_stats_fingerprint := ""
@@ -253,6 +259,8 @@ func get_stats() -> Dictionary:
 		"view_radius_chunks": view_radius_chunks,
 		"view_diameter_chunks": view_radius_chunks * 2,
 		"horizon_distance": float(view_radius_chunks * chunk_size),
+		"horizon_fade_start": FAR_TERRAIN_FADE_START,
+		"horizon_fade_end": FAR_TERRAIN_FADE_END,
 		"decoration_instances": decoration_count,
 		"multimesh_groups": multimesh_count,
 		"terrain_vertices": terrain_vertices,
@@ -388,6 +396,7 @@ func _reconcile_chunk_details() -> void:
 	for coord_variant in _active_chunks.keys():
 		var coord: Vector2i = coord_variant
 		var chunk: Node3D = _active_chunks[coord]
+		_set_ground_material(chunk, coord)
 		_set_ground_collision(chunk, _should_have_detail(coord))
 		if _should_have_detail(coord):
 			_add_chunk_detail(coord, chunk, int(chunk.get_meta("chunk_seed", _seed_for_chunk(coord))))
@@ -427,11 +436,11 @@ func _add_ground(chunk: Node3D, chunk_seed: int) -> void:
 	var visual := MeshInstance3D.new()
 	visual.name = "GroundVisual"
 	visual.mesh = terrain_mesh
-	visual.material_override = _shared_ground_materials[chunk_seed % _shared_ground_materials.size()]
 	# Teren odbiera cienie drzew i budynkow, ale nie musi sam przechodzic przez
 	# shadow pass. Normale scianek wystarczaja dla polmetrowych stopni.
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	chunk.add_child(visual)
+	_set_ground_material(chunk, chunk.get_meta("chunk_coord"), chunk_seed)
 	chunk.set_meta("terrain_vertices", int(terrain_data.vertices))
 	chunk.set_meta("terrain_triangles", int(terrain_data.triangles))
 	chunk.set_meta("terrain_min_height", float(terrain_data.min_height))
@@ -459,6 +468,34 @@ func _set_ground_collision(chunk: Node3D, enabled: bool) -> void:
 	elif is_instance_valid(existing):
 		chunk.remove_child(existing)
 		existing.queue_free()
+
+
+func _set_ground_material(chunk: Node3D, coord: Vector2i, chunk_seed: int = -1) -> void:
+	var visual := chunk.get_node_or_null("GroundVisual") as MeshInstance3D
+	if visual == null:
+		return
+	var resolved_seed := chunk_seed if chunk_seed >= 0 else int(chunk.get_meta("chunk_seed", 0))
+	var ring := _terrain_ring(coord)
+	var palette: Array = _shared_far_ground_materials.get(ring, _shared_ground_materials)
+	visual.material_override = palette[resolved_seed % palette.size()]
+
+
+func _is_far_terrain(coord: Vector2i) -> bool:
+	return _terrain_ring(coord) >= FAR_TERRAIN_RING_START
+
+
+func _terrain_ring(coord: Vector2i) -> int:
+	var offset := coord - _center_chunk
+	return absi(offset.x) + absi(offset.y)
+
+
+func set_horizon_tint(color: Color) -> void:
+	for ring in range(FAR_TERRAIN_RING_START, view_radius_chunks + 1):
+		var palette: Array = _shared_far_ground_materials.get(ring, [])
+		var blend := _far_ring_blend(ring)
+		for index in range(mini(palette.size(), GROUND_COLORS.size())):
+			var material := palette[index] as StandardMaterial3D
+			material.albedo_color = GROUND_COLORS[index].lerp(color, blend)
 
 
 func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) -> Dictionary:
@@ -494,19 +531,62 @@ func _make_decoration_transforms(rng: RandomNumberGenerator, coord: Vector2i) ->
 			continue
 		var scale := rng.randf_range(0.55, 1.0)
 		stones.append(Transform3D(Basis.IDENTITY.scaled(Vector3(scale, rng.randf_range(0.5, 0.85), scale)), position))
-	for _index in range(tree_count):
-		var uses_custom_tree := _shared_meshes.has("trees")
-		var position := _random_local_position(rng, coord, 0.02 if uses_custom_tree else 0.8)
-		if _is_decoration_excluded(position, coord):
-			continue
-		var tree_scale := rng.randf_range(tree_scale_min, tree_scale_max)
-		var tree_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * tree_scale)
-		if uses_custom_tree:
-			var variant := rng.randi_range(0, maxi(0, _tree_variant_count - 1))
-			tree_variants[variant].append(Transform3D(tree_basis, position))
-		else:
-			trunks.append(Transform3D(tree_basis, position))
-			crowns.append(Transform3D(tree_basis, position + Vector3(0.0, 2.05 * tree_scale, 0.0)))
+	# LAS bierze sie z tego samego szumu co rzezba terenu, a nie z RNG per chunk.
+	# Dzieki temu ma polany i zageszczenia zamiast rownomiernej sypanki, jest
+	# deterministyczny i nie zmienia sie miedzy wejsciami do gry.
+	# `tree_count` zostaje tylko jako awaryjny limit, gdyby terenu nie bylo.
+	var uses_custom_tree := _shared_meshes.has("trees")
+	var props: Array = []
+	if _terrain != null and _terrain.has_method("get_chunk_props"):
+		props = _terrain.call("get_chunk_props", coord)
+	if props.is_empty():
+		for _index in range(tree_count):
+			var fallback := _random_local_position(rng, coord, 0.02 if uses_custom_tree else 0.8)
+			if _is_decoration_excluded(fallback, coord):
+				continue
+			var fallback_scale := rng.randf_range(tree_scale_min, tree_scale_max)
+			var fallback_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) \
+				* Basis.from_scale(Vector3.ONE * fallback_scale)
+			if uses_custom_tree:
+				tree_variants[rng.randi_range(0, maxi(0, _tree_variant_count - 1))] \
+					.append(Transform3D(fallback_basis, fallback))
+			else:
+				trunks.append(Transform3D(fallback_basis, fallback))
+				crowns.append(Transform3D(fallback_basis,
+					fallback + Vector3(0.0, 2.05 * fallback_scale, 0.0)))
+	else:
+		for prop in props:
+			var kind := str(prop.get("kind", "tree_mid"))
+			var position: Vector3 = prop.get("local", Vector3.ZERO)
+			if _is_decoration_excluded(position, coord):
+				continue
+			# Obrot losujemy z pozycji, a nie z RNG chunku - inaczej to samo
+			# drzewo obracaloby sie przy kazdym przeladowaniu chunku.
+			var spin := TAU * fposmod(sin(position.x * 12.9898 + position.z * 78.233) * 43758.5453, 1.0)
+			if kind == "rock":
+				var rock_scale := clampf(float(prop.get("scale", 1.0)) * 0.5, 0.35, 1.1)
+				stones.append(Transform3D(
+					Basis(Vector3.UP, spin).scaled(Vector3(rock_scale, rock_scale * 0.8, rock_scale)),
+					position))
+				continue
+			# Drzewa maja gorowac nad postacia (1.75 m), a nie siegac jej ramion.
+			# Male ~3 m, srednie ~8 m, duze ~15 m.
+			var kind_scale := 1.2
+			if kind == "tree_big":
+				kind_scale = 2.9
+			elif kind == "tree_mid":
+				kind_scale = 1.8
+			var tree_scale := clampf(float(prop.get("scale", 1.0)) * kind_scale,
+				tree_scale_min * 0.5, tree_scale_max * 3.2)
+			var tree_basis := Basis(Vector3.UP, spin) * Basis.from_scale(Vector3.ONE * tree_scale)
+			var placed := position + Vector3(0.0, 0.02 if uses_custom_tree else 0.8, 0.0)
+			if uses_custom_tree:
+				var variant := absi(int(position.x * 7.0 + position.z * 13.0)) \
+					% maxi(1, _tree_variant_count)
+				tree_variants[variant].append(Transform3D(tree_basis, placed))
+			else:
+				trunks.append(Transform3D(tree_basis, placed))
+				crowns.append(Transform3D(tree_basis, placed + Vector3(0.0, 2.05 * tree_scale, 0.0)))
 	var result := {
 		"grass": grass,
 		"flowers": flowers,
@@ -575,6 +655,7 @@ func _add_multimesh(chunk: Node3D, group_name: String, transforms: Array[Transfo
 func _create_shared_resources() -> void:
 	_shared_meshes.clear()
 	_shared_ground_materials.clear()
+	_shared_far_ground_materials.clear()
 	_shared_meshes["grass"] = _make_box_mesh(Vector3(0.11, 0.42, 0.11), Color("#467a49"))
 	_shared_meshes["flowers"] = _make_box_mesh(Vector3(0.17, 0.17, 0.17), Color("#d9bd69"))
 	_shared_meshes["stones"] = _make_box_mesh(Vector3(0.68, 0.52, 0.62), Color("#687a76"))
@@ -598,8 +679,14 @@ func _create_shared_resources() -> void:
 		_shared_meshes["trees"] = _shared_meshes["trees_0"]
 	# Roznice na poziomie pojedynczych kratek sa w vertex colors terenu. Palety
 	# chunkow pozostaja niemal identyczne, zeby nie bylo widac kwadratowych szwow.
-	for color in [Color("#315f3e"), Color("#305d3d"), Color("#336240")]:
+	for color in GROUND_COLORS:
 		_shared_ground_materials.append(_make_material(color))
+	for ring in range(FAR_TERRAIN_RING_START, view_radius_chunks + 1):
+		var palette: Array[StandardMaterial3D] = []
+		var blend := _far_ring_blend(ring)
+		for color in GROUND_COLORS:
+			palette.append(_make_far_ground_material(color.lerp(FAR_TERRAIN_TINT, blend), ring >= 12))
+		_shared_far_ground_materials[ring] = palette
 
 
 func _make_box_mesh(size: Vector3, color: Color) -> BoxMesh:
@@ -615,6 +702,17 @@ func _make_material(color: Color) -> StandardMaterial3D:
 	material.roughness = 0.95
 	material.vertex_color_use_as_albedo = true
 	return material
+
+
+func _make_far_ground_material(color: Color, unshaded: bool) -> StandardMaterial3D:
+	var material := _make_material(color)
+	if unshaded:
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
+
+
+func _far_ring_blend(ring: int) -> float:
+	return clampf(float(ring - FAR_TERRAIN_RING_START + 1) / float(view_radius_chunks - FAR_TERRAIN_RING_START + 1), 0.0, 1.0)
 
 
 func _seed_for_chunk(coord: Vector2i) -> int:

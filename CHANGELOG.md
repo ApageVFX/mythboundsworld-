@@ -5,8 +5,8 @@
 - Przebudowano dzienne światło: ACES, cieplejsze słońce, chłodniejsze światło otoczenia, niebieska dolna półkula nieba i mniej wybielająca mgła.
 - Duże bryły wioski oraz główne sylwetki NPC rzucają cienie; drobne dekoracje i efekty pozostają poza shadow passem.
 - Teren otrzymał subtelne, deterministyczne odcienie pojedynczych kratek bez dodatkowych draw calli i widocznych granic chunków.
-- Horyzont rozszerzono do promienia 14 chunków (421 chunków / 224 m). Pełne detale i kolizje pozostają tylko w 13 bliskich chunkach, a dalszy teren tworzy tani pierścień wizualny wtapiający się w mgłę.
-- Niebieska mgła dystansowa stopniowo odbiera kontrast środkowemu planowi i całkowicie ukrywa ostatni pierścień terenu bez widocznej granicy mapy.
+- Po wprowadzeniu znacznie bogatszego generatora horyzont utrzymuje promień 10 chunków (221 chunków / 160 m). Pełne detale i kolizje pozostają tylko w 13 bliskich chunkach.
+- Niebieska poświata pozostaje subtelna przy graczu, a ostatnie pierścienie od 112 do 156 m stopniowo zrównują kolor terenu z niebem bez przezroczystości.
 
 ## Unreleased — Content Pass 0.40b
 

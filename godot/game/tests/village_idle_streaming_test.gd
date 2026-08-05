@@ -18,7 +18,7 @@ func _run() -> void:
 		str(game.chunk_world.get_active_chunk_coords()),
 		str(game.world_poi_system.get_covered_chunk_coords()),
 	])
-	# Lighting Pass pokazuje 421 chunkow terenu (promien 14), ale fizyke i
+	# Bogatszy teren pokazuje 221 chunkow (promien 10), ale fizyke i
 	# detale utrzymuje tylko w 13 bliskich chunkach. Budzet obejmuje osade i NPC
 	# nadal chroni UHD 620 przed przypadkowym zaladowaniem wioski lub wyciekiem.
 	if not loaded and nodes <= 1950:

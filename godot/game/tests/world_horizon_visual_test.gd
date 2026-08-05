@@ -21,15 +21,26 @@ func _run() -> void:
 	evidence_camera.name = "HorizonEvidenceCamera"
 	evidence_camera.position = Vector3(12.0, 10.0, 22.0)
 	evidence_camera.fov = 68.0
-	evidence_camera.far = 280.0
+	evidence_camera.far = 200.0
 	game.add_child(evidence_camera)
 	evidence_camera.look_at(Vector3(0.0, 1.0, -34.0), Vector3.UP)
 	evidence_camera.current = true
 	game.hud.visible = false
 	for _frame in range(150):
 		await process_frame
+	# Ten raport ocenia wylacznie teren i mgle. Nowe wielkie korony drzew moga
+	# losowo zaslonic caly kadr, wiec chowamy tylko dekoracje w tej scenie QA.
+	for chunk in game.chunk_world.get_children():
+		var detail: Node = chunk.get_node_or_null("Detail")
+		if detail != null:
+			detail.visible = false
+	if is_instance_valid(game.village_root):
+		game.village_root.visible = false
+	for npc in get_nodes_in_group("service_npc"):
+		npc.visible = false
+	await process_frame
 	var stats: Dictionary = game.chunk_world.get_stats()
-	_check(int(stats.active_chunks) == 421, "visual test finishes the twenty-eight-chunk-wide horizon")
+	_check(int(stats.active_chunks) == 221, "visual test finishes the twenty-chunk-wide horizon")
 	_check(int(stats.detail_chunks) == 13, "visual test keeps the near detail budget")
 	_check(game.world_environment.environment.fog_enabled, "horizon fog is enabled in the live scene")
 	var image := root.get_texture().get_image()

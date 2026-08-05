@@ -18,7 +18,8 @@ func _initialize() -> void:
 	var day_fog := environment.fog_light_color
 	var day_density := environment.fog_density
 	_check(day_density <= 0.0121, "day fog stays light until the streamed horizon")
-	_check(day_density >= 0.008, "day fog visibly hides the outer terrain ring")
+	_check(day_density >= 0.004 and day_density <= 0.005,
+		"day haze stays subtle near the player")
 	_check(material.ground_horizon_color == material.ground_bottom_color,
 		"lower sky stays seamless below the distant terrain")
 	_check(material.sky_horizon_color.is_equal_approx(day_fog),

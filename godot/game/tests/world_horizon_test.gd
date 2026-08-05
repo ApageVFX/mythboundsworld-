@@ -16,7 +16,7 @@ func _run() -> void:
 	root.add_child(host)
 	var world = ChunkWorld.attach(host, null, 70421, {
 		"chunk_size": 16,
-		"view_radius_chunks": 14,
+		"view_radius_chunks": 10,
 		"detail_radius_chunks": 2,
 		"decorations_per_chunk": 30,
 		"build_budget": 4,
@@ -25,13 +25,15 @@ func _run() -> void:
 		world.process_pending(8)
 	var stats: Dictionary = world.get_stats()
 	var coords: Array[Vector2i] = world.get_active_chunk_coords()
-	_check(stats.active_chunks == 421, "diamond radius fourteen creates 421 terrain chunks")
+	_check(stats.active_chunks == 221, "diamond radius ten creates 221 terrain chunks")
 	_check(stats.detail_chunks == 13, "diamond radius two keeps 13 detailed chunks")
 	_check(stats.collision_chunks == 13, "only nearby terrain keeps physics collision")
-	_check(stats.view_diameter_chunks == 28, "configured world is twenty-eight chunks wide")
-	_check(is_equal_approx(float(stats.horizon_distance), 224.0), "horizon reaches 224 metres from the player")
-	_check(coords.has(Vector2i(14, 0)) and coords.has(Vector2i(-14, 0)), "cardinal horizon reaches both edges")
-	_check(not coords.has(Vector2i(14, 1)), "diamond budget excludes coordinates beyond radius fourteen")
+	_check(stats.view_diameter_chunks == 20, "configured world is twenty chunks wide")
+	_check(is_equal_approx(float(stats.horizon_distance), 160.0), "horizon reaches 160 metres from the player")
+	_check(is_equal_approx(float(stats.horizon_fade_start), 112.0), "terrain fade begins only near the horizon")
+	_check(is_equal_approx(float(stats.horizon_fade_end), 156.0), "terrain fade completes before the streamed edge")
+	_check(coords.has(Vector2i(10, 0)) and coords.has(Vector2i(-10, 0)), "cardinal horizon reaches both edges")
+	_check(not coords.has(Vector2i(10, 1)), "diamond budget excludes coordinates beyond radius ten")
 
 	var resources := LooseResources.new()
 	host.add_child(resources)
@@ -43,7 +45,7 @@ func _run() -> void:
 		world.process_pending(8)
 	stats = world.get_stats()
 	_check(stats.center_chunk == Vector2i(1, 0), "horizon follows the player by chunk")
-	_check(stats.active_chunks == 421 and stats.detail_chunks == 13, "streaming preserves both terrain and detail budgets")
+	_check(stats.active_chunks == 221 and stats.detail_chunks == 13, "streaming preserves both terrain and detail budgets")
 	_check(stats.collision_chunks == 13, "streaming moves the nearby collision budget with the player")
 	_check(resources.get_resource_count() == 26, "resource budget remains constant after streaming")
 
