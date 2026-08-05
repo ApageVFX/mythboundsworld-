@@ -7,14 +7,56 @@ extends RefCounted
 
 const VoxelMaterials := preload("res://scripts/materials/voxel_material_library.gd")
 
-const LAYOUT_VERSION := 1
+const LAYOUT_VERSION := 2
 const DEFAULT_POI_ID := "first_hearth"
 const DEFAULT_NAME := "Hearthglow Hamlet"
-const DEFAULT_FOOTPRINT := Vector2(24.0, 20.0)
 const NPC_ROLES := ["trainer", "recipe_merchant", "blacksmith", "general_merchant"]
 
-
 const BUILD_SCALE := 2.0
+
+## Domy sa 4x wieksze liniowo niz w ukladzie v1.
+## Bryla bazowa 5 x 2.5 x 4.1 jednostki -> 20 x 10 x 16.4 jednostki
+## -> po BUILD_SCALE 2.0 daje 40 m x 20 m x 33 m w swiecie.
+## Jesli to za duzo, HOUSE_SCALE 2.0 da czterokrotna POWIERZCHNIE zamiast
+## czterokrotnego wymiaru liniowego.
+const HOUSE_SCALE := 4.0
+
+## Uklad wioski jest opisany DZIALKAMI, a nie recznie wpisanymi pudelkami.
+## Dzieki temu da sie dolozyc budynek klasowy albo stragan bez ruszania
+## geometrii - wystarczy dopisac wiersz.
+##
+##   kind: "house" | "stall" | "class" | "well"
+##   pos:  srodek dzialki w jednostkach lokalnych
+##   size: szerokosc x glebokosc bryly (przed HOUSE_SCALE)
+##   face: kierunek wejscia (-Z = na plac)
+const PLOTS := [
+	# --- mieszkalne, cztery rogi placu ---
+	{"id": "dom_pn_zach", "kind": "house", "pos": Vector2(-30, -28), "size": Vector2(5.0, 4.1), "face": Vector2(0, 1)},
+	{"id": "dom_pn_wsch", "kind": "house", "pos": Vector2(30, -28), "size": Vector2(5.5, 4.1), "face": Vector2(0, 1)},
+	{"id": "dom_pd_zach", "kind": "house", "pos": Vector2(-30, 28), "size": Vector2(5.0, 4.5), "face": Vector2(0, -1)},
+	{"id": "dom_pd_wsch", "kind": "house", "pos": Vector2(30, 28), "size": Vector2(5.5, 4.5), "face": Vector2(0, -1)},
+	# --- budynki klasowe, pierzeja polnocna ---
+	{"id": "gildia_wojownika", "kind": "class", "class_id": "wojownik", "pos": Vector2(-14, -52), "size": Vector2(4.6, 4.0), "face": Vector2(0, 1)},
+	{"id": "gildia_lowcy", "kind": "class", "class_id": "lowca", "pos": Vector2(0, -56), "size": Vector2(5.0, 4.2), "face": Vector2(0, 1)},
+	{"id": "gildia_maga", "kind": "class", "class_id": "mag", "pos": Vector2(14, -52), "size": Vector2(4.6, 4.0), "face": Vector2(0, 1)},
+	# --- bazar: piec straganow w rzedzie, pierzeja poludniowa ---
+	{"id": "stragan_1", "kind": "stall", "pos": Vector2(-24, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_2", "kind": "stall", "pos": Vector2(-12, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_3", "kind": "stall", "pos": Vector2(0, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_4", "kind": "stall", "pos": Vector2(12, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_5", "kind": "stall", "pos": Vector2(24, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+]
+
+## Obrys calej osady w jednostkach lokalnych - z tego wynika prostokat, ktory
+## teren ma wyrownac pod budowe.
+const LAYOUT_EXTENT := Vector2(84.0, 76.0)
+const DEFAULT_FOOTPRINT := Vector2(LAYOUT_EXTENT.x * BUILD_SCALE, LAYOUT_EXTENT.y * BUILD_SCALE)
+
+
+## Prostokat, ktory teren ma wyrownac pod ta osade (w metrach swiata).
+static func get_flatten_rect(centre: Vector2 = Vector2.ZERO) -> Rect2:
+	var size := DEFAULT_FOOTPRINT + Vector2(12.0, 12.0)
+	return Rect2(centre - size * 0.5, size)
 
 
 static func build(parent: Node3D = null, definition: Dictionary = {}) -> Node3D:
@@ -68,43 +110,46 @@ static func _build_visual_groups(seed_value: int) -> Array[Dictionary]:
 	var stone: Array[Transform3D] = []
 	var cloth: Array[Transform3D] = []
 	var glow: Array[Transform3D] = []
-	var building_centers := [Vector3(-7.2, 0.0, -5.4), Vector3(7.1, 0.0, -5.2), Vector3(-7.0, 0.0, 5.3), Vector3(7.0, 0.0, 5.4)]
-	# One grouped meadow slab prevents visual holes while streamed terrain
-	# changes chunk ownership below the POI footprint.
-	_append_box(roofs, Vector3(0, -0.14, 0), Vector3(23.5, 0.25, 23.5))
-	for index in range(building_centers.size()):
-		var center: Vector3 = building_centers[index]
-		var width := 5.0 if index % 2 == 0 else 5.5
-		var depth := 4.1 if index < 2 else 4.5
-		_append_box(timber, center + Vector3(0, 1.25, 0), Vector3(width, 2.5, depth))
-		_append_box(timber, center + Vector3(0, 2.72, 0), Vector3(width + 0.25, 0.24, depth + 0.25))
-		_append_box(roofs, center + Vector3(0, 3.02, 0), Vector3(width + 0.95, 0.38, depth + 0.95))
-		_append_box(roofs, center + Vector3(0, 3.36, 0), Vector3(width - 0.15, 0.32, depth + 0.35))
-		_append_box(stone, center + Vector3(0, 0.12, 0), Vector3(width + 0.25, 0.24, depth + 0.25))
-		var front_sign := center + Vector3(0, 1.45, -depth * 0.5 - 0.035)
-		_append_box(cloth, front_sign, Vector3(0.9, 0.78, 0.07))
-		_append_box(glow, center + Vector3(width * 0.30, 1.65, -depth * 0.5 - 0.08), Vector3(0.22, 0.30, 0.14))
 
-	# Crossroads and a compact well make the silhouette readable from the trail.
-	_append_box(stone, Vector3(0, 0.035, 0), Vector3(3.2, 0.07, 17.0))
-	_append_box(stone, Vector3(0, 0.04, 0), Vector3(19.0, 0.08, 2.6))
-	for point in [Vector3(-1.1, 0.34, -1.1), Vector3(1.1, 0.34, -1.1), Vector3(-1.1, 0.34, 1.1), Vector3(1.1, 0.34, 1.1)]:
-		_append_box(stone, point, Vector3(0.65, 0.68, 0.65))
-	for x in [-1.05, 1.05]:
-		_append_box(timber, Vector3(x, 1.55, 0), Vector3(0.18, 2.4, 0.18))
-	_append_box(timber, Vector3(0, 2.65, 0), Vector3(2.3, 0.18, 0.18))
-	_append_box(roofs, Vector3(0, 2.88, 0), Vector3(2.8, 0.25, 1.15))
+	# Plac: jedna plyta pod calym ukladem. Zapobiega dziurom, gdy strumieniowany
+	# teren zmienia wlasciciela chunku pod osada.
+	_append_box(stone, Vector3(0, -0.14, 0),
+		Vector3(LAYOUT_EXTENT.x, 0.25, LAYOUT_EXTENT.y))
+	# Krzyzujace sie drogi wyznaczaja plac targowy i pierzeje.
+	_append_box(stone, Vector3(0, 0.04, 0), Vector3(9.0, 0.08, LAYOUT_EXTENT.y - 8.0))
+	_append_box(stone, Vector3(0, 0.05, 0), Vector3(LAYOUT_EXTENT.x - 8.0, 0.08, 9.0))
 
-	# Seed changes accents, never walkable geometry or collision placement.
-	for index in range(6):
+	for plot_variant in PLOTS:
+		var plot: Dictionary = plot_variant
+		var kind := str(plot.get("kind", "house"))
+		var pos: Vector2 = plot.get("pos", Vector2.ZERO)
+		var base: Vector2 = plot.get("size", Vector2(5.0, 4.0))
+		var face: Vector2 = plot.get("face", Vector2(0, -1))
+		var centre := Vector3(pos.x, 0.0, pos.y)
+		match kind:
+			"stall":
+				_build_stall(timber, roofs, cloth, glow, centre, base, face, rng)
+			"class":
+				_build_class_hall(timber, roofs, stone, cloth, glow, centre, base, face,
+					str(plot.get("class_id", "")))
+			_:
+				_build_house(timber, roofs, stone, cloth, glow, centre, base, face)
+
+	# Studnia na srodku placu - punkt orientacyjny widoczny z kazdej pierzei.
+	for point in [Vector3(-2.2, 0.7, -2.2), Vector3(2.2, 0.7, -2.2),
+			Vector3(-2.2, 0.7, 2.2), Vector3(2.2, 0.7, 2.2)]:
+		_append_box(stone, point, Vector3(1.3, 1.4, 1.3))
+	for x in [-2.1, 2.1]:
+		_append_box(timber, Vector3(x, 3.1, 0), Vector3(0.36, 4.8, 0.36))
+	_append_box(timber, Vector3(0, 5.3, 0), Vector3(4.6, 0.36, 0.36))
+	_append_box(roofs, Vector3(0, 5.8, 0), Vector3(5.6, 0.5, 2.3))
+
+	# Latarnie wzdluz drog. Ziarno zmienia akcenty, nigdy geometrie chodzenia.
+	for index in range(10):
 		var side := -1.0 if index % 2 == 0 else 1.0
-		var z := rng.randf_range(-7.8, 7.8)
-		_append_box(timber, Vector3(side * 10.1, 0.75, z), Vector3(0.16, 1.5, 0.16))
-		_append_box(glow, Vector3(side * 10.1, 1.58, z), Vector3(0.24, 0.30, 0.24))
-	for index in range(4):
-		var banner_x := -3.2 + index * 2.15
-		var banner_z := -8.6 if posmod(index + seed_value, 2) == 0 else 8.6
-		_append_box(cloth, Vector3(banner_x, 1.35, banner_z), Vector3(0.62, 1.05, 0.08))
+		var along := rng.randf_range(-LAYOUT_EXTENT.y * 0.42, LAYOUT_EXTENT.y * 0.42)
+		_append_box(timber, Vector3(side * 6.0, 1.5, along), Vector3(0.32, 3.0, 0.32))
+		_append_box(glow, Vector3(side * 6.0, 3.2, along), Vector3(0.48, 0.6, 0.48))
 	return [
 		{"name": "Amberwood", "material": "wood", "tint": Color("#9a6842"), "transforms": timber},
 		{"name": "MossRoofs", "material": "grass", "tint": Color("#638654"), "transforms": roofs},
@@ -114,18 +159,115 @@ static func _build_visual_groups(seed_value: int) -> Array[Dictionary]:
 	]
 
 
+## Dom mieszkalny. Wymiary bryly mnozy HOUSE_SCALE, wiec zmiana wielkosci
+## domow to jedna stala, a nie przepisywanie ukladu.
+static func _build_house(timber: Array[Transform3D], roofs: Array[Transform3D],
+		stone: Array[Transform3D], cloth: Array[Transform3D], glow: Array[Transform3D],
+		centre: Vector3, base: Vector2, face: Vector2) -> void:
+	var width := base.x * HOUSE_SCALE
+	var depth := base.y * HOUSE_SCALE
+	var height := 2.5 * HOUSE_SCALE
+	_append_box(stone, centre + Vector3(0, 0.24, 0), Vector3(width + 1.0, 0.5, depth + 1.0))
+	_append_box(timber, centre + Vector3(0, height * 0.5 + 0.5, 0), Vector3(width, height, depth))
+	_append_box(timber, centre + Vector3(0, height + 0.62, 0),
+		Vector3(width + 1.0, 0.5, depth + 1.0))
+	_append_box(roofs, centre + Vector3(0, height + 1.5, 0),
+		Vector3(width + 3.8, 1.5, depth + 3.8))
+	_append_box(roofs, centre + Vector3(0, height + 2.8, 0),
+		Vector3(width - 0.6, 1.3, depth + 1.4))
+	# Drzwi i szyld od strony placu - stad `face`.
+	var front := centre + Vector3(face.x * (width * 0.5 + 0.2), 0.0,
+		face.y * (depth * 0.5 + 0.2))
+	_append_box(cloth, front + Vector3(0, height * 0.55, 0), Vector3(3.6, 3.1, 0.3))
+	_append_box(glow, front + Vector3(width * 0.22, height * 0.66, 0),
+		Vector3(0.9, 1.2, 0.56))
+
+
+## Stragan bazarowy: lada, cztery slupki i plocienny daszek.
+static func _build_stall(timber: Array[Transform3D], roofs: Array[Transform3D],
+		cloth: Array[Transform3D], glow: Array[Transform3D],
+		centre: Vector3, base: Vector2, face: Vector2,
+		rng: RandomNumberGenerator) -> void:
+	var w := base.x * HOUSE_SCALE * 0.55
+	var d := base.y * HOUSE_SCALE * 0.55
+	_append_box(timber, centre + Vector3(0, 1.6, 0), Vector3(w, 1.4, d * 0.5))
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_append_box(timber,
+				centre + Vector3(sx * w * 0.46, 2.6, sz * d * 0.46),
+				Vector3(0.3, 5.2, 0.3))
+	# Daszek celowo pochylony ku placu, zeby bazar czytal sie jako pierzeja.
+	_append_box(cloth, centre + Vector3(0, 5.4, -face.y * 0.4),
+		Vector3(w + 1.2, 0.3, d + 1.2))
+	_append_box(cloth, centre + Vector3(0, 4.9, face.y * (d * 0.55)),
+		Vector3(w + 1.2, 1.1, 0.25))
+	if rng.randf() > 0.45:
+		_append_box(glow, centre + Vector3(w * 0.3, 3.4, 0), Vector3(0.5, 0.6, 0.5))
+
+
+## Budynek klasowy - wyzszy od mieszkalnego, z wieza i barwnym sztandarem,
+## zeby gracz z daleka wiedzial, gdzie szukac trenera swojej klasy.
+static func _build_class_hall(timber: Array[Transform3D], roofs: Array[Transform3D],
+		stone: Array[Transform3D], cloth: Array[Transform3D], glow: Array[Transform3D],
+		centre: Vector3, base: Vector2, face: Vector2, class_id: String) -> void:
+	var width := base.x * HOUSE_SCALE
+	var depth := base.y * HOUSE_SCALE
+	var height := 3.4 * HOUSE_SCALE
+	_append_box(stone, centre + Vector3(0, 0.4, 0), Vector3(width + 2.0, 0.8, depth + 2.0))
+	_append_box(stone, centre + Vector3(0, height * 0.28, 0),
+		Vector3(width, height * 0.55, depth))
+	_append_box(timber, centre + Vector3(0, height * 0.78, 0),
+		Vector3(width - 0.8, height * 0.5, depth - 0.8))
+	_append_box(roofs, centre + Vector3(0, height + 1.2, 0),
+		Vector3(width + 4.2, 1.8, depth + 4.2))
+	# Wieza sygnalizacyjna po stronie wejscia.
+	var tower := centre + Vector3(-face.y * (width * 0.34), 0.0, face.x * (depth * 0.34))
+	_append_box(stone, tower + Vector3(0, height * 0.9, 0),
+		Vector3(width * 0.28, height * 1.8, depth * 0.28))
+	_append_box(roofs, tower + Vector3(0, height * 1.85, 0),
+		Vector3(width * 0.4, 1.6, depth * 0.4))
+	_append_box(glow, tower + Vector3(0, height * 1.6, 0),
+		Vector3(width * 0.16, 1.2, depth * 0.16))
+	# Sztandar klasy przy wejsciu.
+	var front := centre + Vector3(face.x * (width * 0.5 + 0.6), 0.0,
+		face.y * (depth * 0.5 + 0.6))
+	_append_box(cloth, front + Vector3(0, height * 0.6, 0), Vector3(2.6, 5.4, 0.3))
+	if not class_id.is_empty():
+		_append_box(glow, front + Vector3(0, height * 0.92, 0), Vector3(1.1, 1.1, 0.4))
+
+
 static func _add_collisions(root: Node3D) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "VillageCollision"
 	body.collision_layer = 1
 	body.collision_mask = 0
 	root.add_child(body)
-	_add_collision_box(body, Vector3(24.0, 0.25, 24.0), Vector3(0, -0.14, 0))
-	_add_collision_box(body, Vector3(5.0, 3.0, 4.1), Vector3(-7.2, 1.5, -5.4))
-	_add_collision_box(body, Vector3(5.5, 3.0, 4.1), Vector3(7.1, 1.5, -5.2))
-	_add_collision_box(body, Vector3(5.0, 3.0, 4.5), Vector3(-7.0, 1.5, 5.3))
-	_add_collision_box(body, Vector3(5.5, 3.0, 4.5), Vector3(7.0, 1.5, 5.4))
-	_add_collision_box(body, Vector3(2.8, 0.75, 2.8), Vector3(0, 0.375, 0))
+	# Plyta placu.
+	_add_collision_box(body, Vector3(LAYOUT_EXTENT.x, 0.25, LAYOUT_EXTENT.y),
+		Vector3(0, -0.14, 0))
+	# Kolizje wynikaja z TEJ SAMEJ tablicy dzialek co geometria - dzieki temu
+	# nie da sie dolozyc budynku i zapomniec o kolizji.
+	for plot_variant in PLOTS:
+		var plot: Dictionary = plot_variant
+		var kind := str(plot.get("kind", "house"))
+		var pos: Vector2 = plot.get("pos", Vector2.ZERO)
+		var base: Vector2 = plot.get("size", Vector2(5.0, 4.0))
+		var w := base.x * HOUSE_SCALE
+		var d := base.y * HOUSE_SCALE
+		match kind:
+			"stall":
+				# Sam blat - pod daszkiem gracz ma przechodzic.
+				_add_collision_box(body,
+					Vector3(w * 0.55, 1.4, d * 0.28),
+					Vector3(pos.x, 1.6, pos.y))
+			"class":
+				_add_collision_box(body, Vector3(w, 3.4 * HOUSE_SCALE, d),
+					Vector3(pos.x, 3.4 * HOUSE_SCALE * 0.5, pos.y))
+			_:
+				_add_collision_box(body, Vector3(w, 2.5 * HOUSE_SCALE + 0.5, d),
+					Vector3(pos.x, (2.5 * HOUSE_SCALE + 0.5) * 0.5, pos.y))
+	# Studnia.
+	_add_collision_box(body, Vector3(5.6, 1.5, 5.6), Vector3(0, 0.75, 0))
 	return body
 
 
@@ -133,11 +275,13 @@ static func _add_markers(root: Node3D, seed_value: int) -> void:
 	var npc_markers := Node3D.new()
 	npc_markers.name = "NpcMarkers"
 	root.add_child(npc_markers)
+	# NPC stoja PRZED odpowiednimi budynkami, a nie w losowych punktach placu.
+	# Trener przy gildii lowcy, kowal przy gildii wojownika, kupcy na bazarze.
 	var definitions := [
-		{"name": "Trainer", "role": "trainer", "position": Vector3(-4.0, 0.15, -1.7), "rotation": 1},
-		{"name": "RecipeMerchant", "role": "recipe_merchant", "position": Vector3(3.8, 0.15, -1.8), "rotation": 3},
-		{"name": "Blacksmith", "role": "blacksmith", "position": Vector3(4.6, 0.15, 2.1), "rotation": 3},
-		{"name": "GeneralMerchant", "role": "general_merchant", "position": Vector3(-4.2, 0.15, 2.0), "rotation": 1},
+		{"name": "Trainer", "role": "trainer", "position": Vector3(0.0, 0.15, -44.0), "rotation": 0},
+		{"name": "Blacksmith", "role": "blacksmith", "position": Vector3(-14.0, 0.15, -40.0), "rotation": 0},
+		{"name": "RecipeMerchant", "role": "recipe_merchant", "position": Vector3(-12.0, 0.15, 45.0), "rotation": 2},
+		{"name": "GeneralMerchant", "role": "general_merchant", "position": Vector3(12.0, 0.15, 45.0), "rotation": 2},
 	]
 	for index in range(definitions.size()):
 		var marker_data: Dictionary = definitions[index]
