@@ -7,17 +7,17 @@ extends RefCounted
 ## instancja Environment obsluguje otwarty swiat, osady, obozy i dungeon.
 
 const DAY_TOP := Color("#1b5d8a")
-const DAY_HORIZON := Color("#6b98aa")
+const DAY_HORIZON := Color("#6498b3")
 const DAY_GROUND := Color("#42646c")
-const DAY_FOG := Color("#6b98aa")
+const DAY_FOG := Color("#6498b3")
 const NIGHT_TOP := Color("#061325")
 const NIGHT_HORIZON := Color("#263c58")
 const NIGHT_GROUND := Color("#08121a")
 const NIGHT_FOG := Color("#172b40")
 const TWILIGHT := Color("#c56f58")
 const DUNGEON_TINT := Color("#25313b")
-const DAY_HORIZON_FOG_DENSITY := 0.0042
-const NIGHT_HORIZON_FOG_DENSITY := 0.012
+const DAY_HORIZON_FOG_DENSITY := 0.009
+const NIGHT_HORIZON_FOG_DENSITY := 0.018
 
 
 static func create_environment() -> Environment:
@@ -48,10 +48,10 @@ static func create_environment() -> Environment:
 	environment.tonemap_exposure = 0.86
 	environment.fog_enabled = true
 	environment.fog_light_color = DAY_FOG
-	environment.fog_light_energy = 0.58
+	environment.fog_light_energy = 0.68
 	environment.fog_density = DAY_HORIZON_FOG_DENSITY
 	environment.fog_height = 0.0
-	environment.fog_height_density = 0.008
+	environment.fog_height_density = 0.0
 	environment.fog_aerial_perspective = 0.28
 	environment.fog_sky_affect = 0.60
 	environment.fog_sun_scatter = 0.16
@@ -94,7 +94,7 @@ static func apply_time(environment: Environment, snapshot: Dictionary, dungeon_b
 	material.ground_bottom_color = horizon
 	environment.fog_light_color = fog_color
 	environment.fog_density = lerpf(NIGHT_HORIZON_FOG_DENSITY, DAY_HORIZON_FOG_DENSITY, daylight) + region * 0.012
-	environment.fog_height_density = lerpf(0.036, 0.008, daylight) + region * 0.022
+	environment.fog_height_density = lerpf(0.028, 0.0, daylight) + region * 0.022
 	environment.fog_aerial_perspective = lerpf(0.32, 0.28, daylight)
 	environment.fog_sky_affect = lerpf(0.76, 0.60, daylight)
 	environment.ambient_light_color = NIGHT_HORIZON.lightened(0.08).lerp(Color("#9ab0ab"), daylight)

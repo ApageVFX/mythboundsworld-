@@ -6,6 +6,7 @@
 - Duże bryły wioski oraz główne sylwetki NPC rzucają cienie; drobne dekoracje i efekty pozostają poza shadow passem.
 - Teren otrzymał subtelne, deterministyczne odcienie pojedynczych kratek bez dodatkowych draw calli i widocznych granic chunków.
 - Horyzont rozszerzono do promienia 14 chunków (421 chunków / 224 m). Pełne detale i kolizje pozostają tylko w 13 bliskich chunkach, a dalszy teren tworzy tani pierścień wizualny wtapiający się w mgłę.
+- Niebieska mgła dystansowa stopniowo odbiera kontrast środkowemu planowi i całkowicie ukrywa ostatni pierścień terenu bez widocznej granicy mapy.
 
 ## Unreleased — Content Pass 0.40b
 
