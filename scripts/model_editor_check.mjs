@@ -133,6 +133,11 @@ async function layout() {
   for (const [width, height] of RESOLUTIONS) {
     const page = await browser.newPage({ viewport: { width, height } });
     page.on('dialog', dialog => dialog.accept());
+    await page.addInitScript(() => {
+      const project = {format:'kostka-forge-project',meta:{name:'Test',updated:''},assets:{models:[],character_parts:[]},data:{items:[],races:[{id:'purrianie',name:'Purrianie'},{id:'czlowiek',name:'Człowiek'},{id:'elf',name:'Elf'},{id:'krasnolud',name:'Krasnolud'},{id:'ork',name:'Ork'}],building_assets:[],character_looks:[]}};
+      window.__cubeforgeWrites = [];
+      window.Neutralino = {init(){},filesystem:{readFile:async () => JSON.stringify(project),writeFile:async (target,data) => {window.__cubeforgeWrites.push({target,data});}}};
+    });
     const pageErrors = [];
     page.on('pageerror', e => pageErrors.push(e.message));
     page.on('console', m => m.type() === 'error' && pageErrors.push(m.text()));
@@ -153,6 +158,14 @@ async function layout() {
       check('preset pochodni tworzy voxele', torch.voxels > 0, torch.voxels + ' voxeli');
       check('preset pochodni trafia do dungeonu', torch.category === 'dungeon_torch' && torch.collection === 'dungeon');
       check('preset pochodni ustawia światło', torch.interaction === 'light' && torch.light === 'yes' && torch.fieldsVisible);
+      await page.locator('#publishBtn').evaluate(button => button.click());
+      await page.waitForFunction(() => window.__cubeforgeWrites.length > 0);
+      const published = await page.evaluate(() => {
+        const project = JSON.parse(window.__cubeforgeWrites.at(-1).data), module = project.data.building_assets[0];
+        return {status:document.querySelector('#status').textContent, models:project.assets.models.length, module};
+      });
+      check('publikacja zapisuje model bezpośrednio do pliku gry', published.status.includes('pliku gry') && published.models === 1);
+      check('publikacja zachowuje profil pochodni', published.module?.collection === 'dungeon' && published.module?.module_kind === 'dungeon_torch' && published.module?.light_source === 'yes' && published.module?.footprint_x > 0);
       await page.locator('#roadBtn').evaluate(button => { button.closest('details').open = true; });
       await page.click('#roadBtn');
       const road = await page.evaluate(() => ({category:document.querySelector('#assetCategory').value, collection:document.querySelector('#assetCollection').value, collision:document.querySelector('#assetCollision').value}));
