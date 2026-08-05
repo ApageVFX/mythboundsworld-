@@ -117,6 +117,12 @@
     .generator-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
     .generator-grid label { color:var(--muted); font-size:11px; }
     .generator-grid input,.generator-grid select { width:100%; margin-top:3px; }
+    .preset-group { margin:6px 0; border:1px solid var(--line); border-radius:9px; background:#141c20; overflow:hidden; }
+    .preset-group summary { padding:7px 9px; color:var(--text); cursor:pointer; font-size:11px; font-weight:750; }
+    .preset-group .tools { padding:0 7px 7px; }
+    .preset-group[open] summary { color:var(--accent-2); }
+    .module-fields { padding:7px; border:1px solid var(--line); border-radius:9px; background:#10171b; }
+    .module-fields[hidden] { display:none; }
     .toast { position:fixed; right:18px; bottom:44px; z-index:10; max-width:320px; padding:11px 14px; color:var(--text); background:#263239; border:1px solid #4a5c64; border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
     .toast.show { opacity:1; transform:translateY(0); }
     .kbd { padding:1px 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; color:#cbd6d2; background:#151d21; }
@@ -239,23 +245,42 @@
         <p class="hint">Bryła używa wybranego koloru. Ctrl+Z cofa.</p>
       </div>
       <div class="section">
-        <h2>Edytor budynków</h2>
-        <div class="tools">
-          <button id="houseBtn">Dom modułowy</button>
-          <button id="wallBtn">Ściana</button>
-          <button id="roofBtn">Dach</button>
-          <button id="doorBtn">Drzwi</button>
-          <button id="windowBtn">Okno</button>
-          <button id="lampBtn">Lampa</button>
-        </div>
-        <p class="hint">Presety tworzą osobne assety. Publikuj je do kolekcji „Budynki i moduły”.</p>
+        <h2>Konstrukcje i wyposażenie świata</h2>
+        <details class="preset-group" open><summary>Budynki i moduły</summary><div class="tools">
+          <button id="houseBtn">Dom modułowy</button><button id="wallBtn">Ściana</button>
+          <button id="roofBtn">Dach</button><button id="doorBtn">Drzwi</button>
+          <button id="windowBtn">Okno</button><button id="floorBtn">Podłoga</button>
+        </div></details>
+        <details class="preset-group"><summary>Infrastruktura miejska</summary><div class="tools">
+          <button id="roadBtn">Droga</button><button id="plazaBtn">Plac</button>
+          <button id="bridgeBtn">Most</button><button id="fenceBtn">Płot</button>
+          <button id="wellBtn">Studnia</button><button id="marketBtn">Stragan</button>
+          <button id="lampBtn">Latarnia</button><button id="signpostBtn">Drogowskaz</button>
+        </div></details>
+        <details class="preset-group"><summary>Dungeon — moduły i rekwizyty</summary><div class="tools">
+          <button id="dungeonTorchBtn">Pochodnia</button><button id="dungeonSkeletonBtn">Szkielet</button>
+          <button id="dungeonChestBtn">Skrzynia</button><button id="dungeonTableBtn">Stół</button>
+          <button id="dungeonBarrelBtn">Beczka</button><button id="dungeonAltarBtn">Ołtarz</button>
+          <button id="dungeonTrapBtn">Pułapka</button><button id="dungeonWallBtn">Ściana dungeonu</button>
+        </div></details>
+        <p class="hint">Preset jest punktem wyjścia: edytuj voxele, ustaw sockety i opublikuj gotowy moduł do Asset Studio.</p>
       </div>
       <div class="section">
         <h2>Dodaj model do gry</h2>
         <div class="publish-grid">
           <label>Nazwa modelu<input id="assetName" value="Nowy model"></label>
           <label>ID<input id="assetId" value="nowy_model" pattern="[a-z0-9_]+"></label>
-          <label>Kategoria<select id="assetCategory"><option value="weapon">Broń</option><option value="armor">Pancerz</option><option value="potion">Mikstura</option><option value="material">Materiał</option><option value="tool">Narzędzie</option><option value="item">Zwykły przedmiot</option><option value="character">Postać / element wyglądu</option><optgroup label="Przyroda"><option value="tree">Drzewo</option><option value="rock">Skała</option><option value="cloud">Chmura</option><option value="plant">Roślina</option></optgroup><optgroup label="Budynki"><option value="building">Cały budynek</option><option value="wall">Ściana</option><option value="roof">Dach</option><option value="door">Drzwi</option><option value="window">Okno</option><option value="floor">Podłoga</option><option value="furniture">Mebel</option><option value="lamp">Lampa</option><option value="road">Droga</option></optgroup><optgroup label="Świat"><option value="terrain">Element terenu</option><option value="effect">Efekt / VFX</option></optgroup></select></label>
+          <label>Kategoria<select id="assetCategory"></select></label>
+          <div id="moduleAssetFields" class="publish-grid module-fields" hidden>
+            <label>Kolekcja<input id="assetCollection" readonly></label>
+            <label>Ustawienie<select id="assetPlacement"><option value="ground">Na ziemi</option><option value="wall">Na ścianie</option><option value="ceiling">Pod sufitem</option><option value="interior">Wewnątrz</option><option value="road_edge">Przy drodze</option><option value="any">Dowolne</option></select></label>
+            <label>Interakcja<select id="assetInteraction"><option value="none">Brak</option><option value="open">Otwieranie</option><option value="loot">Łup</option><option value="gather">Pobieranie zasobu</option><option value="vendor">Handel</option><option value="sit">Siadanie</option><option value="break">Rozbijanie</option><option value="inspect">Oglądanie</option><option value="interact">Aktywowanie</option><option value="trap">Pułapka</option><option value="light">Światło</option></select></label>
+            <label>Kolizja<select id="assetCollision"><option value="solid">Pełna</option><option value="walkable">Przechodnia powierzchnia</option><option value="doorway">Przejście / drzwi</option><option value="decorative">Dekoracyjna</option></select></label>
+            <label>Sockety / łączenia<input id="assetSockets" placeholder="Np. wall_n, wall_s, door_2w"></label>
+            <label>Źródło światła<select id="assetLightSource"><option value="no">Nie</option><option value="yes">Tak</option></select></label>
+            <label>Kolor światła<input id="assetLightColor" value="#ffd76a" pattern="#[0-9a-fA-F]{6}"></label>
+            <label>Energia światła<input id="assetLightEnergy" type="number" min="0" max="16" step="0.1" value="1"></label>
+          </div>
           <div id="characterAssetFields" class="publish-grid" hidden>
             <label>Rasa<select id="assetRace"></select></label>
             <label>Element<select id="assetPart"><option value="body">Ciało postaci</option><option value="face">Twarz</option><option value="hair">Fryzura</option><option value="complete">Kompletny model postaci</option></select></label>
@@ -288,6 +313,7 @@
 </div>
 <div id="toast" class="toast"></div>
 
+<script src="asset-catalog.js"></script>
 <script>
 (() => {
   'use strict';
@@ -297,10 +323,17 @@
   const palette = ['#66c95a','#3f8f49','#8b5a35','#c89558','#e2c98b','#d65b4a','#f0e7d1','#55a8d8','#7556b8','#d57bb1','#727b82','#252b31'];
   let gridSize = 16, maxY = 32, voxelScale = .1, layer = 0, tool = 'place', selectedColor = palette[0];
   let voxels = new Map(), layerMeta = new Map([[0,{name:'Warstwa 0',visible:true,locked:false}]]), undoStack = [], redoStack = [], drawing = false, strokeBefore = null, shapeStart = null, shapeCells = [], shapeErase = false, selectionStart = null, selectionEnd = null, selectionClipboard = null;
-  const defaultModelMeta = () => ({id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1});
+  const assetCatalog = window.CubeForgeAssetCatalog;
+  const defaultModelMeta = () => ({id:'nowy_model',name:'Nowy model',category:'weapon',race_id:'',part_type:'body',gender:'all',body_type:'body_type_1',variant:1,collection:'',placement:'ground',interaction:'none',collision_mode:'solid',socket_tags:'',light_source:'no',light_color:'#ffd76a',light_energy:1});
   let modelMeta = defaultModelMeta();
-  const buildingCategories=new Set(['building','wall','roof','door','window','floor','furniture','lamp','road']);
-  const environmentCategories=new Set(['tree','rock','cloud','plant','building','wall','roof','door','window','floor','furniture','lamp','road','terrain','effect']);
+  const buildingCategories=new Set(assetCatalog.moduleCategories);
+  const environmentCategories=new Set(assetCatalog.worldCategories);
+  const categoryProfile = category => assetCatalog.byId[category]||assetCatalog.byId.item;
+  const renderAssetCategories = () => {
+    const select=$('#assetCategory');select.innerHTML='';
+    for(const group of assetCatalog.groups){const optgroup=document.createElement('optgroup');optgroup.label=group.label;for(const raw of group.entries){const option=document.createElement('option');option.value=raw[0];option.textContent=raw[1];optgroup.appendChild(option);}select.appendChild(optgroup);}
+  };
+  renderAssetCategories();
   let yaw = -3 * Math.PI / 4, pitch = .55, zoom = 1, panX = 0, panY = 0, previewDrag = null, previewHitFaces = [], hoveredPreviewFaceId = '', toastTimer, showWire = false, showGround = true, paint3d = false;
   const key = (x,y,z) => `${x},${y},${z}`;
   const parseKey = k => k.split(',').map(Number);
@@ -490,19 +523,22 @@
   const setPaint3d = (enabled,notify=true) => {paint3d=enabled;hoveredPreviewFaceId='';$('#paint3dBtn').classList.toggle('active',paint3d);$('#paint3dBtn').setAttribute('aria-pressed',String(paint3d));$('#paint3dScope').disabled=!paint3d;$('#previewWrap').classList.toggle('painting',paint3d);$('#previewHint').textContent=paint3d?'Najedź, aby podejrzeć kolor · kliknij kostkę, aby ją zastąpić · przeciągnij: obrót':'Przeciągnij, aby obracać · aktywna warstwa ma jasny obrys';renderPreview();if(notify)announce(paint3d?'Kliknij kostkę w 3D, aby zastąpić ją wybranym kolorem':'Wyłączono zastępowanie koloru w 3D');};
   const setTool = t => {tool=t;shapeStart=null;shapeCells=[];document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('#shapeHint').textContent=t==='shape'?($('#shapeSelect').value.includes('circle')?'Kliknij środek i przeciągnij promień. PPM usuwa.':'Przeciągnij od początku do końca. PPM usuwa.'):t==='select'?'Przeciągnij prostokąt, następnie użyj Kopiuj/Wklej.':'Wybierz Kształty i przeciągnij po siatce.';if(t==='paint')setPaint3d(true,false);renderGrid();};
   const download = (name,text,type='text/plain') => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
-  const modelDocument = () => ({format:'cubeforge-model',version:5,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,...(modelMeta.category==='character'?{character:{race_id:modelMeta.race_id,part_type:modelMeta.part_type,gender:modelMeta.gender,body_type:modelMeta.body_type,variant:modelMeta.variant}}:{}),gridSize,maxY,voxel_scale:voxelScale,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
+  const modelDocument = () => ({format:'cubeforge-model',version:6,id:modelMeta.id,name:modelMeta.name,category:modelMeta.category,...(modelMeta.category==='character'?{character:{race_id:modelMeta.race_id,part_type:modelMeta.part_type,gender:modelMeta.gender,body_type:modelMeta.body_type,variant:modelMeta.variant}}:{}),...(buildingCategories.has(modelMeta.category)?{asset_profile:{collection:modelMeta.collection,placement:modelMeta.placement,interaction:modelMeta.interaction,collision_mode:modelMeta.collision_mode,socket_tags:modelMeta.socket_tags,light_source:modelMeta.light_source,light_color:modelMeta.light_color,light_energy:modelMeta.light_energy}}:{}),gridSize,maxY,voxel_scale:voxelScale,layers:[...layerMeta.entries()].map(([y,meta])=>({y,...meta})),voxels:[...voxels.entries()].map(([k,color])=>({position:parseKey(k),color}))});
   const modelThumbnail = () => {try{const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=180;canvas.height=180;ctx.fillStyle='#10171b';ctx.fillRect(0,0,180,180);ctx.drawImage(previewCanvas,0,0,180,180);return canvas.toDataURL('image/webp',.72);}catch{return ''}};
   const saveJSON = () => download(`${modelMeta.id||'model'}.cubeforge.json`,JSON.stringify(modelDocument(),null,2),'application/json');
   const normalizeId = value => String(value||'model').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48)||'model';
   const refreshCharacterAssetFields = () => {
-    const isCharacter=$('#assetCategory').value==='character',part=$('#assetPart').value;
+    const category=$('#assetCategory').value,isCharacter=category==='character',part=$('#assetPart').value,isModule=buildingCategories.has(category),profile=categoryProfile(category);
     $('#characterAssetFields').hidden=!isCharacter;$('#assetVariantLabel').hidden=!isCharacter||part==='body'||part==='complete';
+    $('#moduleAssetFields').hidden=!isModule;
+    if(isModule){$('#assetCollection').value=modelMeta.collection||profile.collection;$('#assetPlacement').value=modelMeta.placement||profile.placement;$('#assetInteraction').value=modelMeta.interaction||profile.interaction;$('#assetCollision').value=modelMeta.collision_mode||profile.collision;$('#assetSockets').value=modelMeta.socket_tags||'';$('#assetLightSource').value=modelMeta.light_source|| (profile.light?'yes':'no');$('#assetLightColor').value=modelMeta.light_color||'#ffd76a';$('#assetLightEnergy').value=Number(modelMeta.light_energy??1);}
     let races=[];try{races=JSON.parse(localStorage.getItem('kostka-forge-project'))?.data?.races||[];}catch{}
     const raceSelect=$('#assetRace'),selected=modelMeta.race_id||raceSelect.value;raceSelect.innerHTML=races.length?races.map(r=>`<option value="${r.id}">${r.name||r.id}</option>`).join(''):'<option value="purrianie">Purrianie</option>';raceSelect.value=races.some(r=>r.id===selected)?selected:raceSelect.options[0].value;
     const environment=environmentCategories.has($('#assetCategory').value);$('#publishBtn').textContent=isCharacter?'＋ Dodaj do biblioteki postaci':environment?'＋ Dodaj do biblioteki świata':'＋ Dodaj do biblioteki i przedmiotów';
     $('#publishNote').textContent=isCharacter?'Model trafi do biblioteki części postaci. Ciało, twarz i fryzurę połączysz później w Generatorze postaci.':environment?'Model trafi do wizualnej biblioteki Asset Studio bez tworzenia niepotrzebnego przedmiotu.':'Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele przedmiotów może używać tego samego modelu.';
   };
-  const syncMeta = () => {modelMeta={id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category:$('#assetCategory').value,race_id:$('#assetRace').value||modelMeta.race_id||'purrianie',part_type:$('#assetPart').value||modelMeta.part_type||'body',gender:$('#assetGender').value||modelMeta.gender||'all',body_type:$('#assetBodyType').value||modelMeta.body_type||'body_type_1',variant:Math.max(1,Math.min(20,Number($('#assetVariant').value)||1))};$('#assetId').value=modelMeta.id;$('#assetVariant').value=modelMeta.variant;autosave();};
+  const syncMeta = () => {const category=$('#assetCategory').value,profile=categoryProfile(category),isModule=buildingCategories.has(category);modelMeta={...modelMeta,id:normalizeId($('#assetId').value),name:$('#assetName').value.trim()||'Nowy model',category,race_id:$('#assetRace').value||modelMeta.race_id||'purrianie',part_type:$('#assetPart').value||modelMeta.part_type||'body',gender:$('#assetGender').value||modelMeta.gender||'all',body_type:$('#assetBodyType').value||modelMeta.body_type||'body_type_1',variant:Math.max(1,Math.min(20,Number($('#assetVariant').value)||1)),collection:isModule?($('#assetCollection').value||profile.collection):'',placement:isModule?($('#assetPlacement').value||profile.placement):'ground',interaction:isModule?($('#assetInteraction').value||profile.interaction):'none',collision_mode:isModule?($('#assetCollision').value||profile.collision):'solid',socket_tags:isModule?$('#assetSockets').value.trim():'',light_source:isModule?$('#assetLightSource').value:'no',light_color:isModule?($('#assetLightColor').value||'#ffd76a'):'#ffd76a',light_energy:isModule?Math.max(0,Number($('#assetLightEnergy').value)||0):0};$('#assetId').value=modelMeta.id;$('#assetVariant').value=modelMeta.variant;autosave();};
+  const applyCategoryProfile = category => {const profile=categoryProfile(category);modelMeta={...modelMeta,category,collection:profile.collection||'',placement:profile.placement||'ground',interaction:profile.interaction||'none',collision_mode:profile.collision||'solid',socket_tags:'',light_source:profile.light?'yes':'no',light_color:'#ffd76a',light_energy:profile.light?2.2:0};};
   const syncMetaControls = () => {
     $('#assetId').value=modelMeta.id;
     $('#assetName').value=modelMeta.name;
@@ -524,6 +560,11 @@
     syncMetaControls();syncWorkspaceControls();renderSwatches();setTool('place');setPaint3d(false,false);endAction();render();autosave();
     announce('Utworzono nowy pusty model');
   };
+  const voxelBounds = () => {
+    if(!voxels.size)return {min_x:0,min_y:0,min_z:0,max_x:0,max_y:0,max_z:0,size_x:0,size_y:0,size_z:0};
+    const points=[...voxels.keys()].map(parseKey),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),zs=points.map(p=>p[2]),min_x=Math.min(...xs),min_y=Math.min(...ys),min_z=Math.min(...zs),max_x=Math.max(...xs),max_y=Math.max(...ys),max_z=Math.max(...zs);
+    return {min_x,min_y,min_z,max_x,max_y,max_z,size_x:max_x-min_x+1,size_y:max_y-min_y+1,size_z:max_z-min_z+1};
+  };
   const publishToGame = () => {
     if(!voxels.size){announce('Najpierw zbuduj model');return;}
     syncMeta();
@@ -543,7 +584,8 @@
     }else if(buildingCategories.has(modelMeta.category)){
       project.data.building_assets??=[];let module=project.data.building_assets.find(x=>x.id===modelMeta.id);
       if(!module){module={id:modelMeta.id,name:modelMeta.name};project.data.building_assets.push(module);}
-      Object.assign(module,{name:modelMeta.name,module_kind:modelMeta.category,model:ref,biomes:module.biomes||'',socket_tags:module.socket_tags||'',footprint_x:gridSize,footprint_z:gridSize,height:maxY,collision_mode:modelMeta.category==='door'?'doorway':['floor','road'].includes(modelMeta.category)?'walkable':modelMeta.category==='lamp'?'decorative':'solid',light_source:modelMeta.category==='lamp'?'yes':'no',tags:`building, ${modelMeta.category}`});
+      const bounds=voxelBounds();
+      Object.assign(module,{name:modelMeta.name,collection:modelMeta.collection,module_kind:modelMeta.category,model:ref,biomes:module.biomes||'',placement:modelMeta.placement,interaction_type:modelMeta.interaction,socket_tags:modelMeta.socket_tags,footprint_x:bounds.size_x,footprint_z:bounds.size_z,height:bounds.size_y,voxel_scale:voxelScale,bounds_min:`${bounds.min_x}, ${bounds.min_y}, ${bounds.min_z}`,bounds_max:`${bounds.max_x}, ${bounds.max_y}, ${bounds.max_z}`,collision_mode:modelMeta.collision_mode,light_source:modelMeta.light_source,light_color:modelMeta.light_color,light_energy:modelMeta.light_energy,tags:[modelMeta.collection,modelMeta.category,'voxel_asset'].filter(Boolean).join(', ')});
     }else if(!environmentCategories.has(modelMeta.category)){
       const kind={weapon:'weapon',armor:'armor',potion:'consumable',material:'material',tool:'tool',item:'misc'}[modelMeta.category]||'misc';
       let item=project.data.items.find(x=>x.id===modelMeta.id);
@@ -563,14 +605,14 @@
     download(`${modelMeta.id}.obj`,obj);setTimeout(()=>download(`${modelMeta.id}.mtl`,mtl),180);announce(`Wyeksportowano ${modelMeta.id}.obj i ${modelMeta.id}.mtl`);
   };
   const loadData = data => {
-    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(96,Number(data.gridSize)||16));maxY=Math.max(32,Math.min(192,Number(data.maxY)||32));voxelScale=Math.max(.01,Math.min(1,Number(data.voxel_scale)||.1));voxels=new Map();layerMeta=new Map();modelMeta={id:normalizeId(data.id||modelMeta.id),name:data.name||modelMeta.name,category:data.category||modelMeta.category,race_id:data.character?.race_id||'',part_type:data.character?.part_type||'body',gender:data.character?.gender||'all',body_type:data.character?.body_type||'body_type_1',variant:Number(data.character?.variant)||1};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id;
+    if(!data||!Array.isArray(data.voxels))throw new Error('Nieprawidłowy format');gridSize=Math.max(8,Math.min(96,Number(data.gridSize)||16));maxY=Math.max(32,Math.min(192,Number(data.maxY)||32));voxelScale=Math.max(.01,Math.min(1,Number(data.voxel_scale)||.1));voxels=new Map();layerMeta=new Map();const profile=data.asset_profile||{},category=data.category||modelMeta.category,categoryDefaults=categoryProfile(category);modelMeta={...defaultModelMeta(),id:normalizeId(data.id||modelMeta.id),name:data.name||modelMeta.name,category,race_id:data.character?.race_id||'',part_type:data.character?.part_type||'body',gender:data.character?.gender||'all',body_type:data.character?.body_type||'body_type_1',variant:Number(data.character?.variant)||1,collection:profile.collection||categoryDefaults.collection||'',placement:profile.placement||categoryDefaults.placement||'ground',interaction:profile.interaction||categoryDefaults.interaction||'none',collision_mode:profile.collision_mode||categoryDefaults.collision||'solid',socket_tags:profile.socket_tags||'',light_source:profile.light_source||(categoryDefaults.light?'yes':'no'),light_color:profile.light_color||'#ffd76a',light_energy:Number(profile.light_energy??(categoryDefaults.light?2.2:0))};$('#assetId').value=modelMeta.id;$('#assetName').value=modelMeta.name;$('#assetCategory').value=modelMeta.category;$('#assetPart').value=modelMeta.part_type;$('#assetGender').value=modelMeta.gender;$('#assetBodyType').value=modelMeta.body_type;$('#assetVariant').value=modelMeta.variant;refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id;
     if(Array.isArray(data.layers))for(const item of data.layers){if(Array.isArray(item)){layerMeta.set(Number(item[0]),item[1]);}else if(Number.isFinite(Number(item.y))){layerMeta.set(Number(item.y),{name:item.name||`Warstwa ${item.y}`,visible:item.visible!==false,locked:item.locked===true});}}
     for(const v of data.voxels){if(v.position&&v.position.length===3)voxels.set(key(...v.position),v.color||palette[0]);else if(Array.isArray(v)&&v.length===2)voxels.set(v[0],v[1]);}const highest=Math.max(-1,...[...voxels.keys()].map(k=>parseKey(k)[1]));maxY=Math.max(maxY,Math.min(192,highest+1));undoStack=[];redoStack=[];layer=0;ensureLayer(0);for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);syncWorkspaceControls();render();autosave();announce('Model został otwarty');
   };
   const addVoxel = (x,y,z,c) => {if(x>=0&&z>=0&&x<gridSize&&z<gridSize&&y>=0&&y<maxY)voxels.set(key(x,y,z),c);};
   const addBox = (x0,x1,y0,y1,z0,z1,c) => {for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)addVoxel(x,y,z,c);};
   const addEllipsoid = (cx,cy,cz,rx,ry,rz,c) => {for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++)for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let z=Math.floor(cz-rz);z<=Math.ceil(cz+rz);z++)if(((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2<=1)addVoxel(x,y,z,c);};
-  const setPresetMetadata = (id,name,category,targetLayer=0) => {layer=Math.max(0,Math.min(maxY-1,targetLayer));modelMeta={...modelMeta,id,name,category};$('#assetId').value=id;$('#assetName').value=name;$('#assetCategory').value=category;refreshCharacterAssetFields();syncMeta();};
+  const setPresetMetadata = (id,name,category,targetLayer=0,socketTags='') => {layer=Math.max(0,Math.min(maxY-1,targetLayer));applyCategoryProfile(category);modelMeta={...modelMeta,id,name,socket_tags:socketTags};$('#assetId').value=id;$('#assetName').value=name;$('#assetCategory').value=category;refreshCharacterAssetFields();syncMeta();};
   const addPrimitive = () => {const type=$('#primitiveType').value,r=Math.max(1,Math.min(32,Number($('#primitiveRadius').value)||4)),height=Math.max(1,Math.min(64,Number($('#primitiveHeight').value)||8)),depth=Math.max(1,Math.min(32,Number($('#primitiveDepth').value)||r)),cx=Math.floor(gridSize/2),cz=Math.floor(gridSize/2),base=layer;beginAction();if(type==='sphere'||type==='ellipsoid'){const ry=type==='sphere'?r:Math.max(1,Math.floor(height/2)),rz=type==='sphere'?r:depth;addEllipsoid(cx,base+ry,cz,r,ry,rz,selectedColor);}else if(type==='cylinder'||type==='cone'){for(let y=0;y<height;y++){const radius=type==='cone'?Math.max(0,r*(1-y/Math.max(1,height-1))):r;for(let x=Math.floor(cx-radius);x<=Math.ceil(cx+radius);x++)for(let z=Math.floor(cz-radius);z<=Math.ceil(cz+radius);z++)if((x-cx)**2+(z-cz)**2<=radius**2)addVoxel(x,base+y,z,selectedColor);}}else{for(let x=cx-r;x<=cx+r;x++)for(let y=base;y<base+height;y++)for(let z=cz-depth;z<=cz+depth;z++)if(type==='box'||x===cx-r||x===cx+r||y===base||y===base+height-1||z===cz-depth||z===cz+depth)addVoxel(x,y,z,selectedColor);}for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();render();announce(`Dodano bryłę: ${$('#primitiveType').selectedOptions[0].textContent}`);};
   const preset = name => {
     if(voxels.size&&!confirm('Zastąpić obecny model przykładowym presetem?'))return;
@@ -624,19 +666,69 @@
       for(let y=2;y<=25;y++)for(let x=12;x<=51;x++)for(let z=16;z<=47;z++)if(x===12||x===51||z===16||z===47){const door=z===16&&x>=29&&x<=34&&y<=13,window=((x===12||x===51)&&z>=28&&z<=35&&y>=10&&y<=16);if(!door&&!window)addVoxel(x,y,z,(x+y+z)%7===0?woodLight:wood);}
       addBox(28,35,2,13,16,16,stoneDark);addBox(30,33,3,12,15,15,woodLight);
       for(let step=0;step<=11;step++){addBox(10+step,53-step,26+step,26+step,14,49,roof);}
-      setPresetMetadata('dom_modulowy','Dom modułowy','building',12);
+      setPresetMetadata('dom_modulowy','Dom modułowy','building',12,'door_front, wall_n, wall_s, wall_e, wall_w');
     }else if(name==='wall'){
-      gridSize=32;maxY=64;voxelScale=.08;addBox(3,28,0,1,15,16,stoneDark);addBox(3,28,2,25,15,16,stone);for(let x=4;x<=27;x+=6)addBox(x,x,2,25,14,14,wood);setPresetMetadata('sciana_modulowa','Ściana modułowa','wall',12);
+      gridSize=32;maxY=64;voxelScale=.08;addBox(3,28,0,1,15,16,stoneDark);addBox(3,28,2,25,15,16,stone);for(let x=4;x<=27;x+=6)addBox(x,x,2,25,14,14,wood);setPresetMetadata('sciana_modulowa','Ściana modułowa','wall',12,'wall_e, wall_w');
     }else if(name==='roof'){
-      gridSize=48;maxY=64;voxelScale=.08;for(let step=0;step<=12;step++){addBox(4+step,43-step,step,step,8,39,step%3===0?'#b65e48':roof);}setPresetMetadata('dach_modulowy','Dach modułowy','roof',8);
+      gridSize=48;maxY=64;voxelScale=.08;for(let step=0;step<=12;step++){addBox(4+step,43-step,step,step,8,39,step%3===0?'#b65e48':roof);}setPresetMetadata('dach_modulowy','Dach modułowy','roof',8,'roof_e, roof_w');
     }else if(name==='door'){
-      gridSize=24;maxY=48;voxelScale=.08;addBox(6,17,0,1,11,12,stoneDark);addBox(6,7,2,22,11,12,stone);addBox(16,17,2,22,11,12,stone);addBox(8,15,21,23,11,12,stone);addBox(8,15,2,20,12,12,wood);addVoxel(14,11,11,glow);setPresetMetadata('drzwi_modulowe','Drzwi modułowe','door',10);
+      gridSize=24;maxY=48;voxelScale=.08;addBox(6,17,0,1,11,12,stoneDark);addBox(6,7,2,22,11,12,stone);addBox(16,17,2,22,11,12,stone);addBox(8,15,21,23,11,12,stone);addBox(8,15,2,20,12,12,wood);addVoxel(14,11,11,glow);setPresetMetadata('drzwi_modulowe','Drzwi modułowe','door',10,'doorway, wall_e, wall_w');
     }else if(name==='window'){
-      gridSize=24;maxY=48;voxelScale=.08;addBox(5,18,5,6,11,12,wood);addBox(5,18,17,18,11,12,wood);addBox(5,6,7,16,11,12,wood);addBox(17,18,7,16,11,12,wood);addBox(11,12,7,16,11,11,woodLight);addBox(7,16,7,16,12,12,glass);setPresetMetadata('okno_modulowe','Okno modułowe','window',11);
+      gridSize=24;maxY=48;voxelScale=.08;addBox(5,18,5,6,11,12,wood);addBox(5,18,17,18,11,12,wood);addBox(5,6,7,16,11,12,wood);addBox(17,18,7,16,11,12,wood);addBox(11,12,7,16,11,11,woodLight);addBox(7,16,7,16,12,12,glass);setPresetMetadata('okno_modulowe','Okno modułowe','window',11,'wall_mount');
+    }else if(name==='floor'){
+      gridSize=48;maxY=32;voxelScale=.08;for(let x=4;x<=43;x++)for(let z=4;z<=43;z++)addVoxel(x,0,z,(Math.floor(x/4)+Math.floor(z/4))%2?stone:stoneDark);addBox(3,44,0,1,3,3,wood);addBox(3,44,0,1,44,44,wood);addBox(3,3,0,1,4,43,wood);addBox(44,44,0,1,4,43,wood);setPresetMetadata('podloga_modulowa','Podłoga modułowa','floor',0,'floor_n, floor_s, floor_e, floor_w');
     }else{
       gridSize=16;maxY=48;voxelScale=.08;addBox(7,8,0,20,7,8,stoneDark);addBox(5,10,20,22,5,10,wood);addBox(6,9,21,25,6,9,glow);addBox(5,10,25,26,5,10,wood);setPresetMetadata('lampa_szlakowa','Lampa szlakowa','lamp',21);
     }
     for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();syncWorkspaceControls();render();announce(`Wczytano moduł budynku · ${voxels.size} voxeli`);
+  };
+
+  const infrastructurePreset = name => {
+    if(voxels.size&&!confirm('Zastąpić obecny model elementem infrastruktury?'))return;
+    beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Podstawa',visible:true,locked:false}]]);
+    const stone='#7d8585',stoneDark='#596365',stoneLight='#aab0aa',wood='#80593a',woodLight='#ad7a4d',roof='#9e4e3f',water='#55a8d8',glow='#ffd76a';
+    if(name==='road'){
+      gridSize=32;maxY=32;voxelScale=.1;for(let x=2;x<=29;x++)for(let z=7;z<=24;z++)addVoxel(x,0,z,(x+Math.floor(z/3))%5===0?stoneLight:stone);addBox(2,29,0,1,5,6,stoneDark);addBox(2,29,0,1,25,26,stoneDark);setPresetMetadata('droga_miejska_prosta','Droga miejska — prosta','road',0,'road_e, road_w');
+    }else if(name==='plaza'){
+      gridSize=32;maxY=32;voxelScale=.1;for(let x=2;x<=29;x++)for(let z=2;z<=29;z++)addVoxel(x,0,z,(Math.floor(x/3)+Math.floor(z/3))%2?stone:stoneLight);addBox(1,30,0,1,1,1,stoneDark);addBox(1,30,0,1,30,30,stoneDark);addBox(1,1,0,1,2,29,stoneDark);addBox(30,30,0,1,2,29,stoneDark);setPresetMetadata('plac_miejski','Plac miejski','plaza',0,'road_n, road_s, road_e, road_w');
+    }else if(name==='bridge'){
+      gridSize=48;maxY=48;voxelScale=.1;addBox(4,43,7,9,17,30,wood);for(let x=5;x<=42;x+=4)addBox(x,x,10,13,16,16,woodLight);for(let x=5;x<=42;x+=4)addBox(x,x,10,13,31,31,woodLight);addBox(4,43,12,13,16,16,wood);addBox(4,43,12,13,31,31,wood);for(const x of [8,37]){addBox(x,x+3,0,6,18,21,stoneDark);addBox(x,x+3,0,6,26,29,stoneDark);}setPresetMetadata('most_miejski','Most miejski','bridge',8,'bridge_e, bridge_w, road_e, road_w');
+    }else if(name==='fence'){
+      gridSize=32;maxY=48;voxelScale=.08;for(let x=3;x<=28;x+=5)addBox(x,x+1,0,17,14,16,wood);addBox(3,29,5,7,15,15,wood);addBox(3,29,12,14,15,15,woodLight);setPresetMetadata('plot_miejski','Płot miejski','fence',8,'fence_e, fence_w');
+    }else if(name==='well'){
+      gridSize=32;maxY=64;voxelScale=.08;const c=16;for(let y=0;y<=9;y++)for(let x=7;x<=25;x++)for(let z=7;z<=25;z++){const d=(x-c)**2+(z-c)**2;if(d<=90&&d>=45)addVoxel(x,y,z,(x+y+z)%5?stone:stoneLight);}addBox(8,9,9,31,14,17,wood);addBox(23,24,9,31,14,17,wood);for(let step=0;step<7;step++)addBox(6+step,26-step,32+step,32+step,11,20,step%2?roof:'#b65e48');addEllipsoid(c,3,c,5,1,5,water);setPresetMetadata('studnia_miejska','Studnia miejska','well',8,'plaza_center');
+    }else if(name==='market'){
+      gridSize=40;maxY=64;voxelScale=.08;addBox(7,32,7,10,12,27,wood);addBox(8,11,0,28,13,16,wood);addBox(28,31,0,28,13,16,wood);addBox(8,11,0,28,23,26,wood);addBox(28,31,0,28,23,26,wood);for(let x=5;x<=34;x++)for(let z=9;z<=30;z++)addVoxel(x,29,z,(Math.floor(x/4)%2)?roof:'#d9bd69');setPresetMetadata('stragan_miejski','Stragan miejski','market_stall',9,'stall_front, road_edge');
+    }else if(name==='signpost'){
+      gridSize=16;maxY=48;voxelScale=.08;addBox(7,8,0,24,7,8,wood);addBox(2,13,15,19,6,8,woodLight);addBox(9,14,21,24,7,9,woodLight);addBox(13,15,16,18,6,8,woodLight);setPresetMetadata('drogowskaz_miejski','Drogowskaz miejski','signpost',18,'road_edge');
+    }else{
+      gridSize=16;maxY=48;voxelScale=.08;addBox(7,8,0,20,7,8,stoneDark);addBox(5,10,20,22,5,10,wood);addBox(6,9,21,25,6,9,glow);addBox(5,10,25,26,5,10,wood);setPresetMetadata('latarnia_miejska','Latarnia miejska','lamp',21,'road_edge');
+    }
+    for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();syncWorkspaceControls();render();announce(`Wczytano infrastrukturę · ${voxels.size} voxeli`);
+  };
+
+  const dungeonPreset = name => {
+    if(voxels.size&&!confirm('Zastąpić obecny model assetem dungeonu?'))return;
+    beginAction();voxels.clear();layerMeta=new Map([[0,{name:'Podstawa',visible:true,locked:false}]]);
+    const stone='#697178',stoneDark='#3f474e',stoneLight='#90979b',wood='#6e4b31',woodLight='#9a6a42',bone='#d8d1b5',boneDark='#a69f86',iron='#424950',gold='#d6ad42',glow='#ffb548',cloth='#87404c';
+    if(name==='torch'){
+      gridSize=16;maxY=32;voxelScale=.06;addBox(7,8,1,17,8,9,wood);addBox(5,10,15,17,7,10,iron);addEllipsoid(7.5,21,8.5,3.5,5,3.5,glow);addBox(7,8,24,27,8,9,'#ffe07a');setPresetMetadata('pochodnia_dungeonowa','Pochodnia dungeonowa','dungeon_torch',20,'wall_mount');
+    }else if(name==='skeleton'){
+      gridSize=24;maxY=40;voxelScale=.05;const c=12;addEllipsoid(c,29,c,5,5,4,bone);addBox(c-2,c+2,24,27,c-3,c+2,boneDark);addBox(c,c+1,10,24,c,c+1,bone);for(const y of [14,18,22]){addBox(c-5,c+6,y,y,c,c+1,bone);addBox(c-5,c-4,y-1,y+1,c,c+1,bone);addBox(c+5,c+6,y-1,y+1,c,c+1,bone);}addBox(c-7,c-5,8,20,c,c+1,bone);addBox(c+6,c+8,8,20,c,c+1,bone);addBox(c-3,c-2,0,12,c,c+1,bone);addBox(c+2,c+3,0,12,c,c+1,bone);addVoxel(c-2,30,c-4,stoneDark);addVoxel(c+2,30,c-4,stoneDark);setPresetMetadata('szkielet_dungeonowy','Szkielet dungeonowy','dungeon_skeleton',18);
+    }else if(name==='chest'){
+      gridSize=24;maxY=32;voxelScale=.07;addBox(4,19,1,9,6,17,wood);addBox(3,20,2,3,5,18,iron);addBox(3,20,8,10,5,18,iron);addBox(4,19,11,14,6,17,woodLight);addBox(5,18,15,16,7,16,iron);addBox(10,13,7,12,4,5,gold);setPresetMetadata('skrzynia_dungeonowa','Skrzynia dungeonowa','dungeon_chest',8,'loot_anchor');
+    }else if(name==='table'){
+      gridSize=32;maxY=40;voxelScale=.07;addBox(4,27,13,16,7,24,woodLight);for(const [x,z] of [[5,8],[24,8],[5,21],[24,21]])addBox(x,x+2,0,12,z,z+2,wood);addBox(7,24,9,11,14,16,wood);setPresetMetadata('stol_dungeonowy','Stół dungeonowy','dungeon_table',14,'interior_prop');
+    }else if(name==='barrel'){
+      gridSize=24;maxY=40;voxelScale=.06;const c=12;for(let y=2;y<=24;y++){const r=(y<5||y>21)?6:7;for(let x=c-r;x<=c+r;x++)for(let z=c-r;z<=c+r;z++){const d=(x-c)**2+(z-c)**2;if(d<=r*r&&d>=(r-2)*(r-2))addVoxel(x,y,z,wood);}}for(const y of [3,10,17,23])for(let x=5;x<=19;x++)for(let z=5;z<=19;z++){const d=(x-c)**2+(z-c)**2;if(d<=49&&d>=36)addVoxel(x,y,z,iron);}setPresetMetadata('beczka_dungeonowa','Beczka dungeonowa','dungeon_barrel',12);
+    }else if(name==='altar'){
+      gridSize=32;maxY=48;voxelScale=.08;addBox(5,26,0,3,7,24,stoneDark);addBox(8,23,4,8,9,22,stone);addBox(10,21,9,15,11,20,stoneLight);addBox(9,22,15,17,10,21,gold);addBox(14,17,18,27,14,17,cloth);addEllipsoid(15.5,29,15.5,3,3,3,glow);setPresetMetadata('oltarz_dungeonowy','Ołtarz dungeonowy','dungeon_altar',15,'room_center, ritual_anchor');
+    }else if(name==='trap'){
+      gridSize=24;maxY=32;voxelScale=.07;addBox(3,20,0,1,3,20,stoneDark);for(const x of [6,11,16])for(const z of [6,11,16])for(let y=2;y<=9;y++){const r=Math.max(0,Math.floor((9-y)/3));addBox(x-r,x+r,y,y,z-r,z+r,iron);}setPresetMetadata('pulapka_kolce','Pułapka — kolce','dungeon_trap',4,'floor_trap');
+    }else{
+      gridSize=32;maxY=48;voxelScale=.08;addBox(3,28,0,2,14,17,stoneDark);for(let x=3;x<=28;x++)for(let y=3;y<=31;y++)for(let z=14;z<=17;z++)addVoxel(x,y,z,(x*3+y*5)%11===0?stoneLight:stone);addBox(3,28,32,34,13,18,stoneDark);setPresetMetadata('sciana_dungeonowa','Ściana dungeonowa','dungeon_wall',16,'wall_e, wall_w');
+    }
+    for(const k of voxels.keys())ensureLayer(parseKey(k)[1]);endAction();syncWorkspaceControls();render();announce(`Wczytano asset dungeonu · ${voxels.size} voxeli`);
   };
 
   document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
@@ -663,10 +755,12 @@
   $('#deleteLayerBtn').onclick=()=>{const count=layerVoxelCount(layer);if(count&&!confirm(`Usunąć warstwę „${layerInfo(layer).name}” i ${count} voxeli?`))return;beginAction();for(const k of [...voxels.keys()])if(parseKey(k)[1]===layer)voxels.delete(k);layerMeta.delete(layer);layer=Math.max(0,layer-1);endAction();render();announce('Warstwa została usunięta');};
   $('#newBtn').onclick=newModel;
   $('#saveBtn').onclick=saveJSON;$('#exportBtn').onclick=exportOBJ;$('#openBtn').onclick=()=>$('#fileInput').click();
-  $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{syncMeta();refreshCharacterAssetFields();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant'])$(id).onchange=()=>{syncMeta();refreshCharacterAssetFields();};$('#publishBtn').onclick=publishToGame;
+  $('#assetId').onchange=syncMeta;$('#assetName').onchange=syncMeta;$('#assetCategory').onchange=()=>{applyCategoryProfile($('#assetCategory').value);refreshCharacterAssetFields();syncMeta();};for(const id of ['#assetRace','#assetPart','#assetGender','#assetBodyType','#assetVariant','#assetPlacement','#assetInteraction','#assetCollision','#assetSockets','#assetLightSource','#assetLightColor','#assetLightEnergy'])$(id).onchange=()=>{syncMeta();refreshCharacterAssetFields();};$('#publishBtn').onclick=publishToGame;
   $('#fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{loadData(JSON.parse(reader.result));}catch(err){announce('Nie udało się otworzyć pliku: '+err.message);}};reader.readAsText(f);e.target.value='';};
   $('#humanoidBtn').onclick=()=>preset('humanoid');$('#purrianBtn').onclick=()=>preset('purrian');$('#treeBtn').onclick=()=>preset('tree');$('#rockBtn').onclick=()=>preset('rock');$('#cloudBtn').onclick=()=>preset('cloud');$('#platformBtn').onclick=()=>preset('platform');$('#addPrimitiveBtn').onclick=addPrimitive;
-  $('#houseBtn').onclick=()=>buildingPreset('house');$('#wallBtn').onclick=()=>buildingPreset('wall');$('#roofBtn').onclick=()=>buildingPreset('roof');$('#doorBtn').onclick=()=>buildingPreset('door');$('#windowBtn').onclick=()=>buildingPreset('window');$('#lampBtn').onclick=()=>buildingPreset('lamp');
+  $('#houseBtn').onclick=()=>buildingPreset('house');$('#wallBtn').onclick=()=>buildingPreset('wall');$('#roofBtn').onclick=()=>buildingPreset('roof');$('#doorBtn').onclick=()=>buildingPreset('door');$('#windowBtn').onclick=()=>buildingPreset('window');$('#floorBtn').onclick=()=>buildingPreset('floor');
+  $('#roadBtn').onclick=()=>infrastructurePreset('road');$('#plazaBtn').onclick=()=>infrastructurePreset('plaza');$('#bridgeBtn').onclick=()=>infrastructurePreset('bridge');$('#fenceBtn').onclick=()=>infrastructurePreset('fence');$('#wellBtn').onclick=()=>infrastructurePreset('well');$('#marketBtn').onclick=()=>infrastructurePreset('market');$('#lampBtn').onclick=()=>infrastructurePreset('lamp');$('#signpostBtn').onclick=()=>infrastructurePreset('signpost');
+  $('#dungeonTorchBtn').onclick=()=>dungeonPreset('torch');$('#dungeonSkeletonBtn').onclick=()=>dungeonPreset('skeleton');$('#dungeonChestBtn').onclick=()=>dungeonPreset('chest');$('#dungeonTableBtn').onclick=()=>dungeonPreset('table');$('#dungeonBarrelBtn').onclick=()=>dungeonPreset('barrel');$('#dungeonAltarBtn').onclick=()=>dungeonPreset('altar');$('#dungeonTrapBtn').onclick=()=>dungeonPreset('trap');$('#dungeonWallBtn').onclick=()=>dungeonPreset('wall');
   const setView=(name,newYaw,newPitch)=>{yaw=newYaw;pitch=newPitch;panX=panY=0;document.querySelectorAll('#viewIsoBtn,#viewTopBtn,#viewFrontBtn,#viewSideBtn').forEach(b=>b.classList.toggle('active',b.id===`view${name}Btn`));renderPreview();};
   $('#viewIsoBtn').onclick=()=>setView('Iso',-3*Math.PI/4,.55);$('#viewTopBtn').onclick=()=>setView('Top',0,Math.PI/2-.01);$('#viewFrontBtn').onclick=()=>setView('Front',Math.PI,.01);$('#viewSideBtn').onclick=()=>setView('Side',Math.PI/2,.01);
   $('#wireBtn').onclick=e=>{showWire=!showWire;e.currentTarget.classList.toggle('active',showWire);renderPreview();};$('#groundBtn').onclick=e=>{showGround=!showGround;e.currentTarget.classList.toggle('active',showGround);renderPreview();};

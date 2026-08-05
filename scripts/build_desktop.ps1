@@ -17,6 +17,7 @@ if (Test-Path -LiteralPath $BuildRoot) {
 New-Item -ItemType Directory -Force (Join-Path $Resources "tools/model-editor"), (Join-Path $Resources "icons"), (Join-Path $Resources "js"), (Join-Path $BuildRoot "bin") | Out-Null
 Copy-Item -LiteralPath (Join-Path $RepoRoot "index.html") -Destination (Join-Path $Resources "index.html")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/model-editor/index.html") -Destination (Join-Path $Resources "tools/model-editor/index.html")
+Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/model-editor/asset-catalog.js") -Destination (Join-Path $Resources "tools/model-editor/asset-catalog.js")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/appIcon.png") -Destination (Join-Path $Resources "icons/appIcon.png")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/neutralino.js") -Destination (Join-Path $Resources "js/neutralino.js")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/runtime/neutralino-win_x64.exe") -Destination (Join-Path $BuildRoot "bin/neutralino-win_x64.exe")

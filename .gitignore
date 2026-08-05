@@ -13,6 +13,7 @@ work-desktop/
 work-game/
 work-ai-bridge/
 work/
+screenshots/model_editor_[0-9]*.png
 
 # Local secrets and credentials - never commit real tokens.
 .env

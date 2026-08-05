@@ -13,7 +13,7 @@
 */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(REPO, 'tools', 'model-editor', 'index.html');
@@ -56,7 +56,7 @@ async function smoke() {
 
   const errors = [];
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', pretendToBeVisual: true, url: 'file:///m/index.html',
+    runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file:///' + FILE.replace(/\\/g, '/'),
     beforeParse(win) {
       win.HTMLCanvasElement.prototype.getContext = () => ctx2d;
       win.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
@@ -92,6 +92,11 @@ async function smoke() {
   for (const id of ['addLayerBtn', 'duplicateLayerBtn', 'renameLayerBtn', 'deleteLayerBtn', 'isolateLayerBtn'])
     check('warstwy: #' + id + ' ma handler', typeof $('#' + id).onclick === 'function');
 
+  for (const id of ['dungeonTorchBtn', 'dungeonSkeletonBtn', 'dungeonChestBtn', 'dungeonTableBtn', 'roadBtn', 'bridgeBtn', 'wellBtn', 'marketBtn'])
+    check('preset świata: #' + id + ' ma handler', typeof $('#' + id).onclick === 'function');
+  check('kategorie dungeonów są dostępne', ['dungeon_torch','dungeon_skeleton','dungeon_chest','dungeon_table'].every(value => $(`#assetCategory option[value="${value}"]`)));
+  check('kategorie infrastruktury są dostępne', ['road','plaza','bridge','fence','well','market_stall'].every(value => $(`#assetCategory option[value="${value}"]`)));
+
   $('#assetName').value = 'BRUD'; $('#assetId').value = 'brud';
   $('#newBtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await new Promise(r => setTimeout(r, 120));
@@ -108,7 +113,13 @@ async function smoke() {
 async function layout() {
   let chromium;
   try { ({ chromium } = await import('playwright')); }
-  catch { console.log('\n(pomijam pomiary layoutu — brak pakietu playwright)'); return; }
+  catch {
+    const pnpmRoot = path.join(REPO, 'node_modules', '.pnpm');
+    const folder = fs.existsSync(pnpmRoot) ? fs.readdirSync(pnpmRoot).find(name => name.startsWith('playwright@')) : null;
+    try { if (folder) ({ chromium } = await import(pathToFileURL(path.join(pnpmRoot, folder, 'node_modules', 'playwright', 'index.mjs')).href)); }
+    catch { /* komunikat poniżej */ }
+  }
+  if (!chromium) { console.log('\n(pomijam pomiary layoutu — brak pakietu playwright)'); return; }
 
   let browser;
   for (const channel of ['msedge', 'chrome', undefined]) {
@@ -121,11 +132,50 @@ async function layout() {
 
   for (const [width, height] of RESOLUTIONS) {
     const page = await browser.newPage({ viewport: { width, height } });
+    page.on('dialog', dialog => dialog.accept());
     const pageErrors = [];
     page.on('pageerror', e => pageErrors.push(e.message));
     page.on('console', m => m.type() === 'error' && pageErrors.push(m.text()));
     await page.goto('file://' + FILE.replace(/\\/g, '/'));
     await page.waitForTimeout(400);
+
+    if (width === RESOLUTIONS[0][0] && height === RESOLUTIONS[0][1]) {
+      await page.locator('#dungeonTorchBtn').evaluate(button => { button.closest('details').open = true; });
+      await page.click('#dungeonTorchBtn');
+      const torch = await page.evaluate(() => ({
+        category: document.querySelector('#assetCategory').value,
+        voxels: Number(document.querySelector('#stats').textContent.match(/Voxele:\s*(\d+)/)?.[1] || 0),
+        collection: document.querySelector('#assetCollection').value,
+        interaction: document.querySelector('#assetInteraction').value,
+        light: document.querySelector('#assetLightSource').value,
+        fieldsVisible: !document.querySelector('#moduleAssetFields').hidden
+      }));
+      check('preset pochodni tworzy voxele', torch.voxels > 0, torch.voxels + ' voxeli');
+      check('preset pochodni trafia do dungeonu', torch.category === 'dungeon_torch' && torch.collection === 'dungeon');
+      check('preset pochodni ustawia światło', torch.interaction === 'light' && torch.light === 'yes' && torch.fieldsVisible);
+      await page.locator('#roadBtn').evaluate(button => { button.closest('details').open = true; });
+      await page.click('#roadBtn');
+      const road = await page.evaluate(() => ({category:document.querySelector('#assetCategory').value, collection:document.querySelector('#assetCollection').value, collision:document.querySelector('#assetCollision').value}));
+      check('preset drogi jest przechodnią infrastrukturą', road.category === 'road' && road.collection === 'infrastructure' && road.collision === 'walkable');
+      const presetCases = [
+        ['floorBtn','floor','building'],['plazaBtn','plaza','infrastructure'],['bridgeBtn','bridge','infrastructure'],
+        ['fenceBtn','fence','infrastructure'],['wellBtn','well','infrastructure'],['marketBtn','market_stall','infrastructure'],
+        ['lampBtn','lamp','infrastructure'],['signpostBtn','signpost','infrastructure'],
+        ['dungeonSkeletonBtn','dungeon_skeleton','dungeon'],['dungeonChestBtn','dungeon_chest','dungeon'],
+        ['dungeonTableBtn','dungeon_table','dungeon'],['dungeonBarrelBtn','dungeon_barrel','dungeon'],
+        ['dungeonAltarBtn','dungeon_altar','dungeon'],['dungeonTrapBtn','dungeon_trap','dungeon'],
+        ['dungeonWallBtn','dungeon_wall','dungeon']
+      ];
+      for (const [id, category, collection] of presetCases) {
+        await page.locator('#' + id).evaluate(button => { button.closest('details').open = true; button.click(); });
+        const result = await page.evaluate(() => ({
+          category: document.querySelector('#assetCategory').value,
+          collection: document.querySelector('#assetCollection').value,
+          voxels: Number(document.querySelector('#stats').textContent.match(/Voxele:\s*(\d+)/)?.[1] || 0)
+        }));
+        check(`preset #${id} buduje poprawny asset`, result.category === category && result.collection === collection && result.voxels > 0, `${result.category}/${result.collection}, ${result.voxels} voxeli`);
+      }
+    }
 
     const m = await page.evaluate(() => {
       const r = el => el.getBoundingClientRect();
