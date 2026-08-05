@@ -12,6 +12,8 @@ func _initialize() -> void:
 	_check(environment.sky != null and Atmosphere.sky_material(environment) != null, "sky has a procedural material")
 	_check(environment.sky.radiance_size == Sky.RADIANCE_SIZE_128, "sky keeps the lightweight 128 radiance budget")
 	_check(environment.fog_enabled and environment.fog_density > 0.0, "distance fog is enabled")
+	_check(environment.ambient_light_energy >= 0.62, "day profile keeps voxel shadows readable")
+	_check(environment.tonemap_exposure >= 0.96, "day exposure no longer crushes dark midtones")
 	Atmosphere.apply_time(environment, {"minute_of_day": 12.0 * 60.0, "phase": "day"})
 	var material := Atmosphere.sky_material(environment)
 	var day_top := material.sky_top_color
@@ -24,6 +26,7 @@ func _initialize() -> void:
 		"lower sky stays seamless below the distant terrain")
 	_check(material.sky_horizon_color.is_equal_approx(day_fog),
 		"terrain fog fades into the exact sky-horizon colour")
+	_check(environment.ambient_light_energy >= 0.62, "dynamic noon keeps the brighter ambient profile")
 	Atmosphere.apply_time(environment, {"minute_of_day": 23.0 * 60.0, "phase": "night"})
 	_check(material.sky_top_color != day_top, "night changes the skybox palette")
 	_check(environment.fog_light_color != day_fog, "night changes the horizon fog palette")

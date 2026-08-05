@@ -1,5 +1,7 @@
 extends RefCounted
 
+const ToonProfile = preload("res://scripts/materials/toon_material_profile.gd")
+
 ## Lekka biblioteka proceduralnych materialow pixel-art dla swiata voxelowego.
 ## Tekstury sa deterministyczne, maja 8/16 px i filtr nearest. Cache zapobiega
 ## tworzeniu osobnej kopii tekstury dla kazdego modelu.
@@ -45,9 +47,8 @@ static func create_material(kind: String, tint: Color = Color.WHITE, requested_s
 	material.resource_name = "CubeForge_%s_material" % normalized_kind
 	material.albedo_texture = create_texture(normalized_kind, requested_size)
 	material.albedo_color = tint
-	material.roughness = 0.92
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	return material
+	return ToonProfile.apply(material)
 
 static func palette_color(kind: String, index: int = 0) -> Color:
 	var palette: Array = _PALETTES[_normalize_kind(kind)]

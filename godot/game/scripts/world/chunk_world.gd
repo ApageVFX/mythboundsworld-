@@ -1,6 +1,8 @@
 class_name CubeForgeChunkWorld
 extends Node3D
 
+const ToonProfile = preload("res://scripts/materials/toon_material_profile.gd")
+
 const SteppedTerrain := preload("res://scripts/world/stepped_terrain.gd")
 
 ## Lekki streamer dekoracyjnych chunkow dla pierwszego otwartego obszaru.
@@ -699,9 +701,7 @@ func _make_box_mesh(size: Vector3, color: Color) -> BoxMesh:
 func _make_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.95
-	material.vertex_color_use_as_albedo = true
-	return material
+	return ToonProfile.apply(material, true)
 
 
 func _make_far_ground_material(color: Color, unshaded: bool) -> StandardMaterial3D:

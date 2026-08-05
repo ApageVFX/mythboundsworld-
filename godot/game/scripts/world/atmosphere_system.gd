@@ -18,6 +18,8 @@ const TWILIGHT := Color("#c56f58")
 const DUNGEON_TINT := Color("#25313b")
 const DAY_HORIZON_FOG_DENSITY := 0.0045
 const NIGHT_HORIZON_FOG_DENSITY := 0.012
+const DAY_AMBIENT_ENERGY := 0.64
+const NIGHT_AMBIENT_ENERGY := 0.22
 
 
 static func create_environment() -> Environment:
@@ -39,13 +41,13 @@ static func create_environment() -> Environment:
 	environment.sky = sky
 	environment.background_energy_multiplier = 1.0
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#9ab0ab")
-	environment.ambient_light_energy = 0.42
+	environment.ambient_light_color = Color("#b4c3bc")
+	environment.ambient_light_energy = DAY_AMBIENT_ENERGY
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	# ACES chroni jasna trawe i dachy przed wypaleniem do prawie bialego,
 	# zachowujac nasycone kolory voxelowego swiata.
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	environment.tonemap_exposure = 0.86
+	environment.tonemap_exposure = 0.98
 	environment.fog_enabled = true
 	environment.fog_light_color = DAY_FOG
 	environment.fog_light_energy = 0.90
@@ -97,9 +99,9 @@ static func apply_time(environment: Environment, snapshot: Dictionary, dungeon_b
 	environment.fog_height_density = lerpf(0.028, 0.0, daylight) + region * 0.022
 	environment.fog_aerial_perspective = lerpf(0.32, 0.28, daylight)
 	environment.fog_sky_affect = lerpf(0.76, 0.60, daylight)
-	environment.ambient_light_color = NIGHT_HORIZON.lightened(0.08).lerp(Color("#9ab0ab"), daylight)
-	environment.ambient_light_energy = lerpf(0.16, 0.42, daylight) * lerpf(1.0, 0.72, region)
-	environment.background_energy_multiplier = lerpf(0.34, 0.90, daylight) * lerpf(1.0, 0.68, region)
+	environment.ambient_light_color = NIGHT_HORIZON.lightened(0.12).lerp(Color("#b4c3bc"), daylight)
+	environment.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY, DAY_AMBIENT_ENERGY, daylight) * lerpf(1.0, 0.72, region)
+	environment.background_energy_multiplier = lerpf(0.38, 0.95, daylight) * lerpf(1.0, 0.68, region)
 
 
 static func dungeon_blend_for_position(position: Vector3, dungeon_origin: Vector3) -> float:

@@ -36,6 +36,7 @@ func _test_materials() -> void:
 		var material := VoxelMaterials.create_material(kind, Color.WHITE, 8)
 		_check(material.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "%s material uses nearest filtering" % kind)
 		_check(material.albedo_texture.get_width() == 8, "%s supports an 8 px variant" % kind)
+		_check(material.diffuse_mode == BaseMaterial3D.DIFFUSE_TOON, "%s material uses lightweight toon shading" % kind)
 	_check(VoxelMaterials.create_texture("stone", 16) == VoxelMaterials.create_texture("stone", 16), "texture cache reuses resources")
 
 func _test_visual() -> void:
