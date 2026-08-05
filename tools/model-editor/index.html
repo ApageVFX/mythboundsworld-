@@ -313,6 +313,7 @@
 </div>
 <div id="toast" class="toast"></div>
 
+<script>if(location.protocol!=='file:')document.write('<script src="../../js/neutralino.js"><\\/script>');</script>
 <script src="asset-catalog.js"></script>
 <script>
 (() => {
@@ -329,6 +330,24 @@
   const buildingCategories=new Set(assetCatalog.moduleCategories);
   const environmentCategories=new Set(assetCatalog.worldCategories);
   const categoryProfile = category => assetCatalog.byId[category]||assetCatalog.byId.item;
+  const GAME_DATA_CANDIDATES = [
+    'C:\\Users\\Lenovo\\Desktop\\CubeForge\\03_Source_Code\\CubeForge\\godot\\game\\data\\cubeforge_game_data.json',
+    (typeof NL_PATH!=='undefined'?NL_PATH:'.')+'/../../03_Source_Code/CubeForge/godot/game/data/cubeforge_game_data.json',
+    '.\\03_Source_Code\\CubeForge\\godot\\game\\data\\cubeforge_game_data.json',
+    './../../03_Source_Code/CubeForge/godot/game/data/cubeforge_game_data.json'
+  ];
+  let gameProjectCache=null,gameProjectPath='',neutralinoStarted=false;
+  const loadGameProject = async (fresh=false) => {
+    if(gameProjectCache&&!fresh)return gameProjectCache;
+    if(window.Neutralino?.filesystem){try{if(!neutralinoStarted){Neutralino.init();neutralinoStarted=true;}}catch{}for(const candidate of GAME_DATA_CANDIDATES){try{const value=JSON.parse(await Neutralino.filesystem.readFile(candidate));if(value?.format==='kostka-forge-project'){gameProjectPath=candidate;gameProjectCache=value;return value;}}catch{}}}
+    try{const value=JSON.parse(localStorage.getItem('kostka-forge-project'));if(value?.format==='kostka-forge-project'){gameProjectCache=value;return value;}}catch{}
+    return null;
+  };
+  const saveGameProject = async project => {
+    project.meta.updated=new Date().toISOString();
+    if(gameProjectPath&&window.Neutralino?.filesystem){await Neutralino.filesystem.writeFile(gameProjectPath,JSON.stringify(project,null,2));gameProjectCache=project;return 'file';}
+    localStorage.setItem('kostka-forge-project',JSON.stringify(project));gameProjectCache=project;return 'local';
+  };
   const renderAssetCategories = () => {
     const select=$('#assetCategory');select.innerHTML='';
     for(const group of assetCatalog.groups){const optgroup=document.createElement('optgroup');optgroup.label=group.label;for(const raw of group.entries){const option=document.createElement('option');option.value=raw[0];option.textContent=raw[1];optgroup.appendChild(option);}select.appendChild(optgroup);}
@@ -532,7 +551,7 @@
     $('#characterAssetFields').hidden=!isCharacter;$('#assetVariantLabel').hidden=!isCharacter||part==='body'||part==='complete';
     $('#moduleAssetFields').hidden=!isModule;
     if(isModule){$('#assetCollection').value=modelMeta.collection||profile.collection;$('#assetPlacement').value=modelMeta.placement||profile.placement;$('#assetInteraction').value=modelMeta.interaction||profile.interaction;$('#assetCollision').value=modelMeta.collision_mode||profile.collision;$('#assetSockets').value=modelMeta.socket_tags||'';$('#assetLightSource').value=modelMeta.light_source|| (profile.light?'yes':'no');$('#assetLightColor').value=modelMeta.light_color||'#ffd76a';$('#assetLightEnergy').value=Number(modelMeta.light_energy??1);}
-    let races=[];try{races=JSON.parse(localStorage.getItem('kostka-forge-project'))?.data?.races||[];}catch{}
+    let races=gameProjectCache?.data?.races||[];if(!races.length)try{races=JSON.parse(localStorage.getItem('kostka-forge-project'))?.data?.races||[];}catch{}
     const raceSelect=$('#assetRace'),selected=modelMeta.race_id||raceSelect.value;raceSelect.innerHTML=races.length?races.map(r=>`<option value="${r.id}">${r.name||r.id}</option>`).join(''):'<option value="purrianie">Purrianie</option>';raceSelect.value=races.some(r=>r.id===selected)?selected:raceSelect.options[0].value;
     const environment=environmentCategories.has($('#assetCategory').value);$('#publishBtn').textContent=isCharacter?'＋ Dodaj do biblioteki postaci':environment?'＋ Dodaj do biblioteki świata':'＋ Dodaj do biblioteki i przedmiotów';
     $('#publishNote').textContent=isCharacter?'Model trafi do biblioteki części postaci. Ciało, twarz i fryzurę połączysz później w Generatorze postaci.':environment?'Model trafi do wizualnej biblioteki Asset Studio bez tworzenia niepotrzebnego przedmiotu.':'Model zostanie osadzony w projekcie i powiązany z przedmiotem. Wiele przedmiotów może używać tego samego modelu.';
@@ -565,11 +584,10 @@
     const points=[...voxels.keys()].map(parseKey),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),zs=points.map(p=>p[2]),min_x=Math.min(...xs),min_y=Math.min(...ys),min_z=Math.min(...zs),max_x=Math.max(...xs),max_y=Math.max(...ys),max_z=Math.max(...zs);
     return {min_x,min_y,min_z,max_x,max_y,max_z,size_x:max_x-min_x+1,size_y:max_y-min_y+1,size_z:max_z-min_z+1};
   };
-  const publishToGame = () => {
+  const publishToGame = async () => {
     if(!voxels.size){announce('Najpierw zbuduj model');return;}
     syncMeta();
-    let project;
-    try {project=JSON.parse(localStorage.getItem('kostka-forge-project'));} catch {}
+    const project=await loadGameProject(true);
     if(!project?.data?.items){announce('Najpierw utwórz projekt w CubeForge');return;}
     project.assets??={models:[]};project.assets.models??=[];
     const ref=`cubeforge://models/${modelMeta.id}`,asset={...modelDocument(),ref,voxel_count:voxels.size,thumbnail:modelThumbnail(),updated_at:new Date().toISOString()};
@@ -593,8 +611,7 @@
       item.name=modelMeta.name;item.kind=kind;item.model=ref;item.tags=String(item.tags||modelMeta.category);
       if(modelMeta.category==='potion')Object.assign(item,{consumable_type:'potion',use_time:Number(item.use_time??10),can_move_while_using:item.can_move_while_using??'yes',interrupt_on_damage:item.interrupt_on_damage??'yes',effect_duration:Number(item.effect_duration??3600),cooldown:Number(item.cooldown??0),effect_stat:item.effect_stat||'haste_rating',effect_operation:item.effect_operation||'add',effect_value:Number(item.effect_value??10)});
     }
-    project.meta.updated=new Date().toISOString();
-    try {localStorage.setItem('kostka-forge-project',JSON.stringify(project));announce(modelMeta.category==='character'?`Dodano „${modelMeta.name}” do biblioteki postaci.`:environmentCategories.has(modelMeta.category)?`Dodano „${modelMeta.name}” do biblioteki świata.`:`Dodano „${modelMeta.name}” jako ${modelMeta.category}.`);$('#status').textContent='Model jest gotowy do użycia w grze';} catch {announce('Projekt jest za duży dla pamięci lokalnej — zapisz model JSON');}
+    try {const destination=await saveGameProject(project);announce(modelMeta.category==='character'?`Dodano „${modelMeta.name}” do biblioteki postaci.`:environmentCategories.has(modelMeta.category)?`Dodano „${modelMeta.name}” do biblioteki świata.`:`Dodano „${modelMeta.name}” jako ${modelMeta.category}.`);$('#status').textContent=destination==='file'?'Zapisano bezpośrednio do pliku gry':'Zapisano lokalnie — tryb przeglądarki';} catch(error) {announce('Nie udało się zapisać modelu: '+(error?.message||error));}
   };
   const exportOBJ = () => {
     if(!voxels.size){announce('Model jest pusty');return;}
@@ -778,6 +795,7 @@
   refreshCharacterAssetFields();$('#assetRace').value=modelMeta.race_id||$('#assetRace').value;
   syncWorkspaceControls();
   render();
+  loadGameProject(true).then(project=>{if(!project)return;refreshCharacterAssetFields();if(modelMeta.race_id&&[...$('#assetRace').options].some(option=>option.value===modelMeta.race_id))$('#assetRace').value=modelMeta.race_id;$('#status').textContent=gameProjectPath?'Połączono z plikiem gry':'Projekt dostępny lokalnie';}).catch(()=>{});
 })();
 </script>
 </body>
