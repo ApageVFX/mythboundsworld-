@@ -44,13 +44,18 @@ const ServiceContractBuilder = preload("res://scripts/npcs/service_contract_buil
 const CoopSessionScript = preload("res://scripts/network/coop_session.gd")
 const CoopLobbyScript = preload("res://scripts/network/coop_lobby.gd")
 
-const GAME_VERSION := "0.40"
+const GAME_VERSION := "0.41"
 const WORLD_SEED := 70421
 const SHRINE_ID := "stare_sanktuarium"
 const DUNGEON_ID := "zapomniany_gaj"
 const DUNGEON_BOSS_ID := "pradawny_straznik"
 const DUNGEON_ORIGIN := Vector3(38.0, 0.0, -14.0)
-const DUNGEON_DECORATION_EXCLUSION := Rect2(Vector2(29.0, -29.0), Vector2(18.0, 32.0))
+## Loch v2 jest 2x wiekszy liniowo i siega 9 m pod ziemie, wiec obrys musial
+## urosnac z 18 x 32 m na 48 x 80 m - inaczej las rosnie nad komorami lochu.
+const DUNGEON_DECORATION_EXCLUSION := Rect2(Vector2(14.0, -42.0), Vector2(48.0, 80.0))
+## Loch jest PODZIEMNY, wiec terenu nad nim NIE wyrownujemy - to zrobiloby
+## z lasu kwadratowy plaskowyz. Wyrownujemy tylko placyk przed wejsciem.
+const DUNGEON_ENTRANCE_PAD := Rect2(Vector2(29.0, 26.0), Vector2(18.0, 18.0))
 const DUNGEON_GOLD_REWARD := 40
 const FIRST_SETTLEMENT_ID := "first_hearth"
 
@@ -554,7 +559,7 @@ func _setup_chunk_world() -> void:
 		"tree_scale_max": 3.4,
 		"build_budget": 4,
 		"decoration_exclusions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
-		"terrain_flatten_regions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
+		"terrain_flatten_regions": [DUNGEON_ENTRANCE_PAD, village_footprint],
 	})
 	if not settlement_instance_data.is_empty():
 		var encoded_position: Array = settlement_instance_data.get("world_position", settlement_instance_data.get("position", [0.0, 0.0, 0.0]))
@@ -736,7 +741,7 @@ func _update_danger_region_notice() -> void:
 	if region_id.is_empty() or region_id == _current_danger_region_id:
 		return
 	_current_danger_region_id = region_id
-	GameState.message_requested.emit("%s — enemy levels %d–%d" % [str(region.get("display_name", region_id)), int(region.get("level_min", 1)), int(region.get("level_max", 1))])
+	GameState.message_requested.emit("%s â€” enemy levels %dâ€“%d" % [str(region.get("display_name", region_id)), int(region.get("level_min", 1)), int(region.get("level_max", 1))])
 
 
 func _danger_level_for(position: Vector3, creature_id: String = "") -> int:
@@ -814,7 +819,7 @@ func _begin_gathering(actor: Node3D, resource: Node3D) -> bool:
 			GameState.message_requested.emit("Required: %s skill %d" % [str(requirement.get("profession", "profession")).capitalize(), int(requirement.get("required_skill", 1))])
 		elif str(requirement.get("reason", "")) == "required_item":
 			var item: Dictionary = KostkaDB.get_entry("items", str(requirement.get("item_id", "")))
-			GameState.message_requested.emit("Required: %s ×%d" % [str(item.get("name", requirement.get("item_id", "container"))), int(requirement.get("required_count", 1))])
+			GameState.message_requested.emit("Required: %s Ă—%d" % [str(item.get("name", requirement.get("item_id", "container"))), int(requirement.get("required_count", 1))])
 		else:
 			GameState.message_requested.emit("This resource cannot be gathered right now")
 		return true
@@ -835,7 +840,7 @@ func _complete_gathering(actor: Node3D, resource: Node3D) -> void:
 	if not is_instance_valid(actor) or actor.global_position.distance_to(resource.global_position) > float(resource.interaction_radius) + 0.4:
 		resource.cancel_harvest()
 		_active_harvest = null
-		GameState.message_requested.emit("Gathering interrupted — move closer")
+		GameState.message_requested.emit("Gathering interrupted â€” move closer")
 		return
 	var yields: Array[Dictionary] = resource.complete_harvest(GameState.inventory)
 	if yields.is_empty():
@@ -1544,7 +1549,7 @@ func _on_quest_chain_completed() -> void:
 func _on_quest_chapter_completed(chain_id: String) -> void:
 	_sync_quest_state()
 	if chain_id == "first_hearth_preparations":
-		GameState.message_requested.emit("First Hearth preparations completed — the Purrian Trail is open!")
+		GameState.message_requested.emit("First Hearth preparations completed â€” the Purrian Trail is open!")
 	elif chain_id == "scouts_trail":
 		GameState.message_requested.emit("Scout's Trail completed!")
 
@@ -1646,7 +1651,7 @@ func _handle_enemy_defeated(enemy_id: String, position: Vector3, loot_table: Str
 
 
 func _on_player_died() -> void:
-	GameState.message_requested.emit("You were defeated — returning to the trailhead")
+	GameState.message_requested.emit("You were defeated â€” returning to the trailhead")
 	await get_tree().create_timer(1.0).timeout
 	if is_instance_valid(player):
 		player.respawn(spawn_point)

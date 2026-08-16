@@ -1,0 +1,18 @@
+{
+  "schema": "cubeforge.race-manifest.v1",
+  "default_race": "warrior_base",
+  "races": [
+    {
+      "id": "warrior_base",
+      "name": "Warrior (baza)",
+      "spec": "res://data/races/warrior_base.json",
+      "height_m": 1.438,
+      "body_parts": 376,
+      "note": "Sylwetka Rayman: dlonie, stopy i glowa plywaja osobno. Brak ramion i nog oznacza brak stawow - animacja to przesuwanie pieciu bryl.",
+      "palettes": [
+        "warrior",
+        "purrian"
+      ]
+    }
+  ]
+}

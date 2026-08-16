@@ -19,6 +19,8 @@ func _initialize() -> void:
 	_test_spawn_area()
 	_test_chunk_mesh()
 	_test_forest()
+	_test_settlement_site()
+	_test_flatten_keeps_height()
 
 	if failures.is_empty():
 		print("TERRAIN_GENERATOR_TEST_OK")
@@ -236,3 +238,61 @@ func _check(condition: bool, label: String) -> void:
 		print("  ok  %s" % label)
 	else:
 		failures.append(label)
+
+
+## Osada nie moze stanac na gorze ani na szczycie kolumny.
+func _test_settlement_site() -> void:
+	var t := Terrain.new(70421, 16)
+	var footprint := Vector2(180.0, 164.0)
+	var site: Dictionary = t.find_flat_site(Vector2.ZERO, footprint, 160.0)
+	_check(bool(site.get("found", false)), "znaleziono plaska dzialke pod osade")
+	if not bool(site.get("found", false)):
+		return
+	_check(int(site["spread"]) <= Terrain.SETTLEMENT_MAX_SPREAD,
+		"rozrzut wysokosci dzialki miesci sie w limicie (%d)" % int(site["spread"]))
+	_check(float(site["height"]) <= Terrain.SETTLEMENT_MAX_HEIGHT,
+		"dzialka lezy ponizej linii gor (%.1f m)" % float(site["height"]))
+
+	# Odwrotny przypadek: szczyt gory musi zostac ODRZUCONY.
+	var peak := Vector2.ZERO
+	var best := -999.0
+	for z in range(-140, 140, 6):
+		for x in range(-140, 140, 6):
+			var h := t.get_height_for_cell(Vector2i(x, z))
+			if h > best:
+				best = h
+				peak = Vector2(float(x) * t.cell_size, float(z) * t.cell_size)
+	if best > Terrain.SETTLEMENT_MAX_HEIGHT:
+		var bad: Dictionary = t.evaluate_site(Rect2(peak - footprint * 0.5, footprint))
+		_check(not bool(bad["ok"]),
+			"szczyt gory (%.1f m) jest odrzucany jako dzialka" % best)
+
+
+## Wyrownanie terenu pod osade ma zrobic PLASKOWYZ na naturalnej wysokosci,
+## a nie dol do poziomu zera.
+func _test_flatten_keeps_height() -> void:
+	var t := Terrain.new(70421, 16)
+	# Szukamy miejsca wyraznie ponad zerem.
+	var spot := Vector2(240.0, -180.0)
+	var natural := t.get_height_at_world(Vector3(spot.x, 0.0, spot.y))
+	var rect := Rect2(spot - Vector2(40, 40), Vector2(80, 80))
+	t.set_flatten_regions([rect])
+	var flat := t.get_height_at_world(Vector3(spot.x, 0.0, spot.y))
+	_check(absf(flat - natural) < 4.0,
+		"plac trzyma sie naturalnej wysokosci (%.1f m zamiast %.1f m)" % [flat, natural])
+
+	# Plaskowyz musi byc PLASKI.
+	var lo := 9999.0
+	var hi := -9999.0
+	for dz in range(-3, 4):
+		for dx in range(-3, 4):
+			var h := t.get_height_at_world(Vector3(spot.x + dx * 6.0, 0.0, spot.y + dz * 6.0))
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	_check(absf(hi - lo) < 0.01, "plac jest idealnie plaski (rozrzut %.2f m)" % (hi - lo))
+
+	# Poza obwodka teren wraca do naturalnego - plac nie moze konczyc sie klifem.
+	var far := t.get_height_at_world(Vector3(spot.x + 120.0, 0.0, spot.y))
+	var far_natural := Terrain.new(70421, 16).get_height_at_world(
+		Vector3(spot.x + 120.0, 0.0, spot.y))
+	_check(absf(far - far_natural) < 0.01, "poza obwodka teren jest nietkniety")

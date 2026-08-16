@@ -381,9 +381,9 @@ func find_flat_site(preferred_centre: Vector2, footprint: Vector2,
 ## Prog 0.42 z gainem 0.16 dawal 1 drzewo na 164 m2 - to byl rzadki zagajnik,
 ## a nie las. Odwrotny skrajny przypadek (1 na 22 m2) zakrywal kolumny
 ## i pagorki, czyli to, po co ten teren w ogole powstal.
-const TREE_DENSITY_THRESHOLD := 0.36
-const TREE_DENSITY_GAIN := 0.34
-const TREE_DENSITY_CAP := 0.14
+const TREE_DENSITY_THRESHOLD := 0.32
+const TREE_DENSITY_GAIN := 0.30
+const TREE_DENSITY_CAP := 0.125
 const TREE_MAX_SLOPE_STEPS := 2
 
 
@@ -471,11 +471,16 @@ const ROCK_DARK := Color(0.38, 0.37, 0.35)
 const SNOW := Color(0.91, 0.93, 0.96)
 const DIRT := Color(0.48, 0.36, 0.24)
 const GRASS_SIDE := Color(0.28, 0.48, 0.21)
+const LITTER := Color(0.31, 0.27, 0.16)   # sciolka pod koronami drzew
 
 
 ## Progi liczymy w METRACH uskoku, nie w stopniach tarasu - inaczej zmiana
 ## wysokosci kroku wywraca cala kolorystyke swiata.
-func _surface_color(height: float, slope: int) -> Color:
+##
+## `tint` to powolny szum lamiacy jednolita zielen na plamy, `litter` to
+## sciolka pod gestymi koronami. Bez tego laka jest jedna plama koloru
+## i teren wyglada plasko mimo rzezby.
+func _surface_color(height: float, slope: int, tint: float, litter: float) -> Color:
 	var drop_m := float(slope) * STEP_HEIGHT
 	if height > 34.0:
 		return SNOW
@@ -483,23 +488,25 @@ func _surface_color(height: float, slope: int) -> Color:
 		return ROCK_DARK
 	if drop_m > 2.5 or height > 26.0:
 		return ROCK
+	var base := GRASS
 	if height > 16.0:
-		return GRASS_HI
-	if height < 1.0:
-		return GRASS_LOW
-	return GRASS
+		base = GRASS_HI
+	elif height < 1.0:
+		base = GRASS_LOW
+	base = base * (0.86 + 0.28 * tint)
+	return base.lerp(LITTER, litter)
 
 
 ## Sciana boczna zalezy od WYSOKOSCI USKOKU, nie od nachylenia okolicy.
 ## Male uskoki dostaja ciemniejsza trawe - inaczej kazdy taras obrysowuje sie
 ## brazowa kreska i teren czyta sie jak mapa poziomicowa.
-func _wall_color(height: float, drop_steps: int) -> Color:
+func _wall_color(height: float, drop_steps: int, tint: float) -> Color:
 	var drop_m := float(drop_steps) * STEP_HEIGHT
 	if height > 30.0 or drop_m >= 3.0:
 		return ROCK_DARK
 	if drop_m >= 1.5:
 		return DIRT
-	return GRASS_SIDE
+	return GRASS_SIDE * (0.88 + 0.24 * tint)
 
 
 func build_chunk(chunk_coord: Vector2i) -> Dictionary:
@@ -524,7 +531,14 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 			var global_cell := chunk_coord * CELLS_PER_CHUNK + Vector2i(local_x, local_z)
 			var slope := get_slope_steps(global_cell)
 			var jitter := _cell_jitter(global_cell)
-			var top_tint: Color = _surface_color(height, slope) * jitter
+			var wx := (global_cell.x + 0.5) * cell_size
+			var wz := (global_cell.y + 0.5) * cell_size
+			var tint := _fbm(wx, wz, world_seed + 401, 0.03, 2)
+			# Sciolka bierze sie z TEGO SAMEGO szumu co gestosc lasu, wiec
+			# ciemna ziemia jest dokladnie tam, gdzie stoja drzewa.
+			var litter := clampf((_fbm(wx, wz, world_seed + 211, 0.006, 2) - 0.34) * 2.4,
+				0.0, 0.55)
+			var top_tint: Color = _surface_color(height, slope, tint, litter) * jitter
 			_append_quad(
 				vertices, normals, colors, indices,
 				Vector3(x0, height, z0), Vector3(x0, height, z1),
@@ -533,7 +547,7 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 			)
 			for direction in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 				_add_step_wall(vertices, normals, colors, indices, global_cell,
-					direction, x0, x1, z0, z1, height, level, jitter)
+					direction, x0, x1, z0, z1, height, level, jitter, tint)
 
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -562,33 +576,33 @@ func _add_step_wall(
 	global_cell: Vector2i,
 	direction: Vector2i,
 	x0: float, x1: float, z0: float, z1: float,
-	height: float, level: int, jitter: float
+	height: float, level: int, jitter: float, tint: float
 ) -> void:
 	var neighbor_level := get_level_for_cell(global_cell + direction)
 	if neighbor_level >= level:
 		return
 	var neighbor_height := float(neighbor_level) * STEP_HEIGHT
-	var tint: Color = _wall_color(height, level - neighbor_level) * jitter
+	var wall: Color = _wall_color(height, level - neighbor_level, tint) * jitter
 	if direction == Vector2i(-1, 0):
 		_append_quad(vertices, normals, colors, indices,
 			Vector3(x0, height, z0), Vector3(x0, neighbor_height, z0),
 			Vector3(x0, neighbor_height, z1), Vector3(x0, height, z1),
-			Vector3.LEFT, tint.darkened(0.10))
+			Vector3.LEFT, wall.darkened(0.10))
 	elif direction == Vector2i(1, 0):
 		_append_quad(vertices, normals, colors, indices,
 			Vector3(x1, height, z1), Vector3(x1, neighbor_height, z1),
 			Vector3(x1, neighbor_height, z0), Vector3(x1, height, z0),
-			Vector3.RIGHT, tint.darkened(0.10))
+			Vector3.RIGHT, wall.darkened(0.10))
 	elif direction == Vector2i(0, -1):
 		_append_quad(vertices, normals, colors, indices,
 			Vector3(x1, height, z0), Vector3(x1, neighbor_height, z0),
 			Vector3(x0, neighbor_height, z0), Vector3(x0, height, z0),
-			Vector3.FORWARD, tint.darkened(0.14))
+			Vector3.FORWARD, wall.darkened(0.14))
 	else:
 		_append_quad(vertices, normals, colors, indices,
 			Vector3(x0, height, z1), Vector3(x0, neighbor_height, z1),
 			Vector3(x1, neighbor_height, z1), Vector3(x1, height, z1),
-			Vector3.BACK, tint.darkened(0.14))
+			Vector3.BACK, wall.darkened(0.14))
 
 
 func _append_quad(

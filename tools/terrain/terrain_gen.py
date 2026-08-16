@@ -224,8 +224,8 @@ class ForestRegion:
         # a nie las. Odwrotny skrajny przypadek (1 na 22 m2) zakrywal kolumny
         # i pagorki, czyli to, po co ten teren w ogole powstal.
         # Nachylenie do 2 stopni (1 m) pozwala lasowi wchodzic na zbocza.
-        tree_ok = (slope <= 2.0) & (dens > 0.36)
-        p_tree = np.clip((dens - 0.36) * 0.34, 0.0, 0.14)
+        tree_ok = (slope <= 2.0) & (dens > 0.32)
+        p_tree = np.clip((dens - 0.32) * 0.30, 0.0, 0.125)
         take = tree_ok & (jitter < p_tree)
         ti, tj = np.nonzero(take)
         for j, i in zip(ti, tj):

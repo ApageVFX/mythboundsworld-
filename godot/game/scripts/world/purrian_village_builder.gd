@@ -14,12 +14,11 @@ const NPC_ROLES := ["trainer", "recipe_merchant", "blacksmith", "general_merchan
 
 const BUILD_SCALE := 2.0
 
-## Domy sa 4x wieksze liniowo niz w ukladzie v1.
-## Bryla bazowa 5 x 2.5 x 4.1 jednostki -> 20 x 10 x 16.4 jednostki
-## -> po BUILD_SCALE 2.0 daje 40 m x 20 m x 33 m w swiecie.
-## Jesli to za duzo, HOUSE_SCALE 2.0 da czterokrotna POWIERZCHNIE zamiast
-## czterokrotnego wymiaru liniowego.
-const HOUSE_SCALE := 4.0
+## Skala domow. 4x liniowo (40 x 20 x 33 m) okazalo sie za duze - to byly
+## katedry, nie domy. 2x daje 20 m x 10 m x 16 m, czyli CZTEROKROTNA
+## powierzchnie wzgledem ukladu v1 przy sensownej wysokosci (10 m to
+## okolo 5.5 wzrostu postaci).
+const HOUSE_SCALE := 2.0
 
 ## Uklad wioski jest opisany DZIALKAMI, a nie recznie wpisanymi pudelkami.
 ## Dzieki temu da sie dolozyc budynek klasowy albo stragan bez ruszania
@@ -31,25 +30,25 @@ const HOUSE_SCALE := 4.0
 ##   face: kierunek wejscia (-Z = na plac)
 const PLOTS := [
 	# --- mieszkalne, cztery rogi placu ---
-	{"id": "dom_pn_zach", "kind": "house", "pos": Vector2(-30, -28), "size": Vector2(5.0, 4.1), "face": Vector2(0, 1)},
-	{"id": "dom_pn_wsch", "kind": "house", "pos": Vector2(30, -28), "size": Vector2(5.5, 4.1), "face": Vector2(0, 1)},
-	{"id": "dom_pd_zach", "kind": "house", "pos": Vector2(-30, 28), "size": Vector2(5.0, 4.5), "face": Vector2(0, -1)},
-	{"id": "dom_pd_wsch", "kind": "house", "pos": Vector2(30, 28), "size": Vector2(5.5, 4.5), "face": Vector2(0, -1)},
+	{"id": "dom_pn_zach", "kind": "house", "pos": Vector2(-19, -18), "size": Vector2(5.0, 4.1), "face": Vector2(0, 1)},
+	{"id": "dom_pn_wsch", "kind": "house", "pos": Vector2(19, -18), "size": Vector2(5.5, 4.1), "face": Vector2(0, 1)},
+	{"id": "dom_pd_zach", "kind": "house", "pos": Vector2(-19, 18), "size": Vector2(5.0, 4.5), "face": Vector2(0, -1)},
+	{"id": "dom_pd_wsch", "kind": "house", "pos": Vector2(19, 18), "size": Vector2(5.5, 4.5), "face": Vector2(0, -1)},
 	# --- budynki klasowe, pierzeja polnocna ---
-	{"id": "gildia_wojownika", "kind": "class", "class_id": "wojownik", "pos": Vector2(-14, -52), "size": Vector2(4.6, 4.0), "face": Vector2(0, 1)},
-	{"id": "gildia_lowcy", "kind": "class", "class_id": "lowca", "pos": Vector2(0, -56), "size": Vector2(5.0, 4.2), "face": Vector2(0, 1)},
-	{"id": "gildia_maga", "kind": "class", "class_id": "mag", "pos": Vector2(14, -52), "size": Vector2(4.6, 4.0), "face": Vector2(0, 1)},
+	{"id": "gildia_wojownika", "kind": "class", "class_id": "wojownik", "pos": Vector2(-15, -33), "size": Vector2(4.6, 4.0), "face": Vector2(0, 1)},
+	{"id": "gildia_lowcy", "kind": "class", "class_id": "lowca", "pos": Vector2(0, -36), "size": Vector2(5.0, 4.2), "face": Vector2(0, 1)},
+	{"id": "gildia_maga", "kind": "class", "class_id": "mag", "pos": Vector2(15, -33), "size": Vector2(4.6, 4.0), "face": Vector2(0, 1)},
 	# --- bazar: piec straganow w rzedzie, pierzeja poludniowa ---
-	{"id": "stragan_1", "kind": "stall", "pos": Vector2(-24, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
-	{"id": "stragan_2", "kind": "stall", "pos": Vector2(-12, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
-	{"id": "stragan_3", "kind": "stall", "pos": Vector2(0, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
-	{"id": "stragan_4", "kind": "stall", "pos": Vector2(12, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
-	{"id": "stragan_5", "kind": "stall", "pos": Vector2(24, 52), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_1", "kind": "stall", "pos": Vector2(-16, 33), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_2", "kind": "stall", "pos": Vector2(-8, 33), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_3", "kind": "stall", "pos": Vector2(0, 33), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_4", "kind": "stall", "pos": Vector2(8, 33), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
+	{"id": "stragan_5", "kind": "stall", "pos": Vector2(16, 33), "size": Vector2(2.6, 2.2), "face": Vector2(0, -1)},
 ]
 
 ## Obrys calej osady w jednostkach lokalnych - z tego wynika prostokat, ktory
 ## teren ma wyrownac pod budowe.
-const LAYOUT_EXTENT := Vector2(84.0, 76.0)
+const LAYOUT_EXTENT := Vector2(56.0, 50.0)
 const DEFAULT_FOOTPRINT := Vector2(LAYOUT_EXTENT.x * BUILD_SCALE, LAYOUT_EXTENT.y * BUILD_SCALE)
 
 
@@ -278,10 +277,10 @@ static func _add_markers(root: Node3D, seed_value: int) -> void:
 	# NPC stoja PRZED odpowiednimi budynkami, a nie w losowych punktach placu.
 	# Trener przy gildii lowcy, kowal przy gildii wojownika, kupcy na bazarze.
 	var definitions := [
-		{"name": "Trainer", "role": "trainer", "position": Vector3(0.0, 0.15, -44.0), "rotation": 0},
-		{"name": "Blacksmith", "role": "blacksmith", "position": Vector3(-14.0, 0.15, -40.0), "rotation": 0},
-		{"name": "RecipeMerchant", "role": "recipe_merchant", "position": Vector3(-12.0, 0.15, 45.0), "rotation": 2},
-		{"name": "GeneralMerchant", "role": "general_merchant", "position": Vector3(12.0, 0.15, 45.0), "rotation": 2},
+		{"name": "Trainer", "role": "trainer", "position": Vector3(0.0, 0.15, -28.0), "rotation": 0},
+		{"name": "Blacksmith", "role": "blacksmith", "position": Vector3(-15.0, 0.15, -25.0), "rotation": 0},
+		{"name": "RecipeMerchant", "role": "recipe_merchant", "position": Vector3(-8.0, 0.15, 28.0), "rotation": 2},
+		{"name": "GeneralMerchant", "role": "general_merchant", "position": Vector3(8.0, 0.15, 28.0), "rotation": 2},
 	]
 	for index in range(definitions.size()):
 		var marker_data: Dictionary = definitions[index]

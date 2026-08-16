@@ -1,5 +1,7 @@
 extends Node3D
 
+const MenuSkyScript = preload("res://scripts/ui/menu_sky.gd")
+
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS_PATH := "user://mythbounds_settings.cfg"
 const RESOLUTION_OPTIONS := [
@@ -9,7 +11,7 @@ const RESOLUTION_OPTIONS := [
 	{"label": "1920 x 1080", "size": Vector2i(1920, 1080)},
 ]
 
-var _world_art: Node3D
+var _sky: CanvasLayer
 var _menu_panel: PanelContainer
 var _settings_panel: PanelContainer
 var _continue_button: Button
@@ -43,11 +45,6 @@ func _ready() -> void:
 	_build_interface()
 
 
-func _process(delta: float) -> void:
-	if is_instance_valid(_world_art):
-		_world_art.rotation.y += delta * 0.035
-
-
 func _should_bypass_menu() -> bool:
 	var args := OS.get_cmdline_user_args()
 	if "--coop-host" in args or "--test-build" in args or "--playground" in args:
@@ -59,81 +56,12 @@ func _should_bypass_menu() -> bool:
 
 
 func _build_background() -> void:
-	var environment_node := WorldEnvironment.new()
-	environment_node.name = "MenuEnvironment"
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#335d72")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#a9d8df")
-	environment.ambient_light_energy = 0.72
-	environment.fog_enabled = true
-	environment.fog_light_color = Color("#86b7bd")
-	environment.fog_density = 0.018
-	environment.fog_sky_affect = 0.45
-	environment_node.environment = environment
-	add_child(environment_node)
-
-	var sun := DirectionalLight3D.new()
-	sun.name = "MenuSun"
-	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	sun.light_color = Color("#ffe3ae")
-	sun.light_energy = 1.15
-	sun.shadow_enabled = true
-	add_child(sun)
-
-	var camera := Camera3D.new()
-	camera.name = "MenuCamera"
-	add_child(camera)
-	camera.position = Vector3(11.0, 8.0, 15.0)
-	camera.look_at(Vector3(0.0, 2.1, 0.0))
-	camera.fov = 48.0
-
-	_world_art = Node3D.new()
-	_world_art.name = "VoxelMenuWorld"
-	add_child(_world_art)
-	_build_island(Vector3(0.0, 0.0, 0.0), Vector3(10.0, 1.2, 8.0), Color("#69c65e"), true)
-	_build_island(Vector3(-8.0, -1.6, -5.0), Vector3(5.5, 0.8, 4.0), Color("#62b65a"), false)
-	_build_island(Vector3(8.0, -2.0, -7.0), Vector3(6.0, 0.9, 4.5), Color("#7ac765"), false)
-	_box(_world_art, Vector3(2.0, 0.5, 1.4), Vector3(1.6, 1.0, -0.8), Color("#9b7048"), "WaystoneBase")
-	_box(_world_art, Vector3(0.65, 2.4, 0.65), Vector3(1.6, 2.35, -0.8), Color("#7596a1"), "Waystone")
-	_box(_world_art, Vector3(0.32, 0.9, 0.72), Vector3(1.6, 2.55, -1.12), Color("#82f4d0"), "WaystoneRune", true)
-
-
-func _build_island(origin: Vector3, size: Vector3, grass_color: Color, with_trees: bool) -> void:
-	_box(_world_art, Vector3(size.x, size.y, size.z), origin + Vector3(0.0, -0.35, 0.0), Color("#6f533d"), "VoxelSoil")
-	_box(_world_art, Vector3(size.x, 0.38, size.z), origin + Vector3(0.0, size.y * 0.5 - 0.2, 0.0), grass_color, "VoxelGrass")
-	if not with_trees:
-		return
-	_build_tree(origin + Vector3(-2.8, 1.25, -1.6), 1.0)
-	_build_tree(origin + Vector3(3.1, 1.15, 1.7), 0.82)
-	_build_tree(origin + Vector3(-0.5, 1.2, 2.2), 0.7)
-
-
-func _build_tree(origin: Vector3, scale_value: float) -> void:
-	_box(_world_art, Vector3(0.7, 3.0, 0.7) * scale_value, origin + Vector3.UP * 1.1 * scale_value, Color("#6c4632"), "TreeTrunk")
-	_box(_world_art, Vector3(2.5, 1.4, 2.2) * scale_value, origin + Vector3.UP * 3.0 * scale_value, Color("#318f54"), "TreeCrown")
-	_box(_world_art, Vector3(1.7, 1.2, 2.8) * scale_value, origin + Vector3.UP * 3.65 * scale_value, Color("#45ad5a"), "TreeCrownTop")
-
-
-func _box(parent: Node3D, size: Vector3, position: Vector3, color: Color, node_name: String, emissive := false) -> MeshInstance3D:
-	var box := MeshInstance3D.new()
-	box.name = node_name
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	box.mesh = mesh
-	box.position = position
-	box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.92
-	if emissive:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = 2.2
-	box.material_override = material
-	parent.add_child(box)
-	return box
+	# Zamiast obracanej dioramy 3D: animowane tlo 2D z cyklem dnia i nocy.
+	# Tansze na UHD 620 (brak geometrii, swiatla i mgly) i daje pore dnia
+	# jako czesc prezentacji, a nie tylko dekoracje.
+	_sky = MenuSkyScript.new()
+	_sky.name = "MenuSky"
+	add_child(_sky)
 
 
 func _build_interface() -> void:
@@ -145,7 +73,7 @@ func _build_interface() -> void:
 	var shade := ColorRect.new()
 	shade.name = "ScreenShade"
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.025, 0.055, 0.065, 0.28)
+	shade.color = Color(0.025, 0.055, 0.065, 0.10)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(shade)
 

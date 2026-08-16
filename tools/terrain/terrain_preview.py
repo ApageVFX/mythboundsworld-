@@ -13,7 +13,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-from terrain_gen import ForestRegion, STEP, CELL, WALK_STEPS, CLIMB_STEPS
+from terrain_gen import ForestRegion, STEP, CELL, WALK_STEPS, CLIMB_STEPS, fbm
 
 SS = 2                      # supersampling
 YAW = np.deg2rad(45.0)
@@ -48,9 +48,23 @@ DIRT = (122, 92, 62)
 SNOW = (232, 238, 244)
 
 
-def surface_color(h, slope):
-    """Kolor wierzchu. Progi liczymy w METRACH uskoku, nie w stopniach tarasu -
-    inaczej zmiana wysokosci kroku wywraca cala kolorystyke swiata."""
+LITTER = (78, 68, 42)          # sciolka pod koronami drzew
+
+
+def _mix(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(int(a[i] * (1.0 - t) + b[i] * t) for i in range(3))
+
+
+def surface_color(h, slope, tint=0.5, litter=0.0):
+    """Kolor wierzchu.
+
+    Progi liczymy w METRACH uskoku, nie w stopniach tarasu - inaczej zmiana
+    wysokosci kroku wywraca cala kolorystyke swiata.
+
+    `tint`   - powolny szum lamiacy jednolita zielen na plamy
+    `litter` - ile sciolki: pod gestymi koronami ziemia jest ciemna i brunatna
+    """
     drop_m = slope * STEP
     if h > 34.0:
         return SNOW
@@ -58,17 +72,17 @@ def surface_color(h, slope):
         return ROCK_DARK
     if drop_m > 2.5 or h > 26.0:
         return ROCK
-    if h > 16.0:
-        return GRASS_HI
-    if h < 1.0:
-        return GRASS_LOW
-    return GRASS
+    base = GRASS_HI if h > 16.0 else (GRASS_LOW if h < 1.0 else GRASS)
+    # Plamy jasniejszej i ciemniejszej trawy - bez tego laka jest jednolita
+    # plama koloru i teren wyglada plasko mimo rzezby.
+    base = shade(base, 0.86 + 0.28 * tint)
+    return _mix(base, LITTER, litter)
 
 
 GRASS_SIDE = (72, 122, 54)
 
 
-def side_color(h, drop_steps):
+def side_color(h, drop_steps, tint=0.5):
     """Sciana boczna zalezy od WYSOKOSCI USKOKU, nie od nachylenia okolicy.
 
     Male uskoki dostaja ciemniejsza trawe - inaczej kazdy taras obrysowuje sie
@@ -126,6 +140,9 @@ def render_patch(region, cx, cz, span=110, size=(1100, 700), zoom=7.0,
     x0, z0 = cx - span // 2, cz - span // 2
     hg, wx, wz = region.grid(x0, z0, span, span)
     slope = region.slope_steps(hg)
+    tint = fbm(wx, wz, region.seed + 401, 0.03, octaves=2)
+    litter = np.clip((fbm(wx, wz, region.seed + 211, 0.006, octaves=2) - 0.34) * 2.4,
+                     0.0, 0.55)
     zoom_px = zoom * SS
     # Kamera musi sledzic wysokosc wycinka - inaczej gory wyjezdzaja poza kadr,
     # a doliny zostaja pod dolna krawedzia.
@@ -158,7 +175,7 @@ def render_patch(region, cx, cz, span=110, size=(1100, 700), zoom=7.0,
             for dx, dz in ((0, 0), (CELL, 0), (CELL, CELL), (0, CELL)):
                 sx_, sy_, _ = project(x + dx, h, z + dz, zoom_px)
                 pts.append(put(sx_, sy_))
-            dr.polygon(pts, fill=surface_color(h, sl))
+            dr.polygon(pts, fill=surface_color(h, sl, tint[j, i], litter[j, i]))
             # sciany boczne tam, gdzie sasiad jest nizej (tylko dwie widoczne)
             for (di, dj, corner) in ((1, 0, "x"), (0, 1, "z")):
                 ni, nj = i + di, j + dj
@@ -178,7 +195,7 @@ def render_patch(region, cx, cz, span=110, size=(1100, 700), zoom=7.0,
                     sx_, sy_, _ = project(qx, qy, qz, zoom_px)
                     sp.append(put(sx_, sy_))
                 drop = int(round((h - nh) / STEP))
-                dr.polygon(sp, fill=shade(side_color(h, drop), f))
+                dr.polygon(sp, fill=shade(side_color(h, drop, tint[j, i]), f))
             # rekwizyty stojace na tej komorce
             for kind, px, pz, py, sc in prop_at.get((i, j), []):
                 boxes = rock_boxes(px, pz, py, sc) if kind == "rock" \
