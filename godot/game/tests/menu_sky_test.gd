@@ -12,9 +12,14 @@ var failures: Array[String] = []
 
 
 func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	var started := Time.get_ticks_msec()
 	var sky = MenuSky.new()
 	get_root().add_child(sky)
+	await process_frame
 	var build_ms := Time.get_ticks_msec() - started
 
 	# Wypalanie tekstur nie moze zatrzymac wejscia do menu. Faktura trawy
@@ -71,6 +76,7 @@ func _initialize() -> void:
 	_check(sky._flocks.size() < 12, "stada ptakow nie kumuluja sie (%d)" % sky._flocks.size())
 
 	sky.queue_free()
+	await process_frame
 
 	if failures.is_empty():
 		print("MENU_SKY_TEST_OK")

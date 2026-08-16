@@ -20,7 +20,7 @@ var checked := 0
 func _initialize() -> void:
 	for tier in TIERS:
 		for i in range(SEEDS):
-			var layout_seed := 100000 + i * 7919 + tier * 13
+			var layout_seed: int = 100000 + i * 7919 + tier * 13
 			var result: Dictionary = Layout.generate(layout_seed, tier)
 			_check(result, layout_seed, tier)
 	_check_determinism()

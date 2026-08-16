@@ -55,7 +55,7 @@ static func from_layout(layout: Dictionary) -> Dictionary:
 
 ## Sprawdzenie przejezdnosci: czy z komorki startowej da sie dojsc wszedzie.
 ## Uzywane przez testy i przez krok 4, zanim postawi propsy blokujace.
-static func is_connected(cells: Dictionary, start: Vector2i) -> bool:
+static func layout_is_connected(cells: Dictionary, start: Vector2i) -> bool:
 	return reachable(cells, start).size() == cells.size()
 
 

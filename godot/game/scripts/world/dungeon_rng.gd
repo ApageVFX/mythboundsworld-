@@ -11,12 +11,18 @@ extends RefCounted
 ## referencje bez tworzenia obiektu na kazde losowanie.
 
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+## Te dwie stale maja ustawiony najstarszy bit. Zapis szesnastkowy wywoluje
+## w Godot 4.7 blad konwersji do signed int64, dlatego uzywamy rownowaznych
+## wartosci ze znakiem. Arytmetyka int64 zachowuje ten sam wzorzec bitow.
+const SEED_MIX_A: int = -7046029254386353131 # 0x9E3779B97F4A7C15
+const SEED_MIX_B: int = -4658895280553007687 # 0xBF58476D1CE4E5B9
+const XORSHIFT_MULTIPLIER: int = 2685821657736338717 # 0x2545F4914F6CDD1D
 
 
 static func state(layout_seed: int, salt: int) -> Array:
-	var value := layout_seed * 0x9E3779B97F4A7C15 + salt * 0xBF58476D1CE4E5B9
+	var value := layout_seed * SEED_MIX_A + salt * SEED_MIX_B
 	if value == 0:
-		value = 0x2545F4914F6CDD1D
+		value = XORSHIFT_MULTIPLIER
 	return [value]
 
 
@@ -26,7 +32,7 @@ static func next(rng: Array) -> int:
 	x ^= x << 25
 	x ^= x >> 27
 	rng[0] = x
-	return x * 0x2545F4914F6CDD1D
+	return x * XORSHIFT_MULTIPLIER
 
 
 ## Zakres domkniety obustronnie. absi() jest konieczne, bo % w GDScript

@@ -25,7 +25,7 @@ var worst_instances := 0
 func _initialize() -> void:
 	for tier in TIERS:
 		for i in range(SEEDS):
-			var layout_seed := 100000 + i * 7919 + tier * 13
+			var layout_seed: int = 100000 + i * 7919 + tier * 13
 			_check_layout(Layout.generate(layout_seed, tier), layout_seed, tier)
 
 	print("Najciezszy zmierzony loch: %d instancji (podloga + sufit + sciany)" % worst_instances)
