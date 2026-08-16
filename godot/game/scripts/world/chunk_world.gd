@@ -123,11 +123,14 @@ func configure(seed_value: int = DEFAULT_WORLD_SEED, options: Dictionary = {}) -
 			if exclusion is Rect2:
 				decoration_exclusion_rects.append(exclusion)
 	_terrain = SteppedTerrain.new(world_seed, chunk_size)
-	var flatten_regions: Array[Rect2] = []
+	# SteppedTerrain przyjmuje zarowno prosty Rect2 (poziom mediany), jak i
+	# slownik z jawnym `level`/`apron`. Nie wolno gubic tego kontraktu tutaj,
+	# bo wejscie do lochu wymaga poziomu 0, a wioska mediany terenu.
+	var flatten_regions: Array = []
 	var flatten_options: Variant = options.get("terrain_flatten_regions", [])
 	if flatten_options is Array:
 		for region in flatten_options:
-			if region is Rect2:
+			if region is Rect2 or region is Dictionary:
 				flatten_regions.append(region)
 	_terrain.set_flatten_regions(flatten_regions)
 	_create_shared_resources()

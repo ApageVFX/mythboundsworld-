@@ -26,7 +26,7 @@ func _run() -> void:
 
 	_check(is_instance_valid(game.dungeon_root), "main scene builds the first dungeon")
 	_check(game.dungeon_root.get_meta("dungeon_id", "") == "zapomniany_gaj", "dungeon exposes its stable location ID")
-	_check(_count_nodes(game.dungeon_root) == 17, "integrated empty dungeon stays at the 17-node total budget")
+	_check(_count_nodes(game.dungeon_root) <= 125, "integrated enclosed dungeon stays within the merged-collision node budget")
 	_check(not is_instance_valid(game.dungeon_boss), "boss remains lazy before discovery")
 
 	game._on_dungeon_entered(game.player)

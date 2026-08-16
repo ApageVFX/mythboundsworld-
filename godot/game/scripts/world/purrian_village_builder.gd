@@ -278,7 +278,9 @@ static func _add_markers(root: Node3D, seed_value: int) -> void:
 	# Trener przy gildii lowcy, kowal przy gildii wojownika, kupcy na bazarze.
 	var definitions := [
 		{"name": "Trainer", "role": "trainer", "position": Vector3(0.0, 0.15, -28.0), "rotation": 0},
-		{"name": "Blacksmith", "role": "blacksmith", "position": Vector3(-15.0, 0.15, -25.0), "rotation": 0},
+		# Kowal pracuje przy fizycznym kowadle. Dzieki temu rozmowa i przycisk
+		# "Use forge" otwieraja ten sam obiekt, bez zdalnego craftingu.
+		{"name": "Blacksmith", "role": "blacksmith", "position": Vector3(5.5, 0.15, 1.3), "rotation": 90},
 		{"name": "RecipeMerchant", "role": "recipe_merchant", "position": Vector3(-8.0, 0.15, 28.0), "rotation": 2},
 		{"name": "GeneralMerchant", "role": "general_merchant", "position": Vector3(8.0, 0.15, 28.0), "rotation": 2},
 	]

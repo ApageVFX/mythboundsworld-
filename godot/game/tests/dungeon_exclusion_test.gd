@@ -19,7 +19,7 @@ func _run() -> void:
 		"decorations_per_chunk": 30,
 		"build_budget": 1,
 		"decoration_exclusions": [excluded_chunk],
-		"terrain_flatten_regions": [excluded_chunk],
+		"terrain_flatten_regions": [{"rect": excluded_chunk, "level": 0, "apron": 0.0}],
 	})
 	world.update_streaming(Vector3(38.0, 0.0, -14.0), true)
 	_check(world.process_pending(1) == 1, "dungeon chunk builds with an exclusion region")

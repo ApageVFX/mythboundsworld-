@@ -10,10 +10,10 @@ func _initialize() -> void:
 	var first := Catalog.resolve(definition, 70421)
 	var second := Catalog.resolve(definition, 70421)
 	_check(first == second, "same world seed resolves the same settlement instance")
-	_check(int(first.variant_seed) == Catalog.stable_seed(["70421", "first_hearth", "-3", "2", "251", "1"]), "resolver uses stable FNV seed")
-	_check((first.position as Array).size() == 3 and int((first.anchor_chunk as Array)[0]) == -3, "fixed placement resolves an anchor and world position")
+	_check(int(first.variant_seed) == Catalog.stable_seed(["70421", "first_hearth", "-7", "5", "251", "2"]), "resolver uses stable FNV seed")
+	_check((first.position as Array).size() == 3 and int((first.anchor_chunk as Array)[0]) == -7, "fixed placement resolves an anchor and world position")
 	var footprint := Catalog.footprint(first)
-	_check(footprint.size == Vector2(48.0, 48.0), "settlement footprint follows bounds radius at village build scale 2.0")
+	_check(footprint.size == Vector2(112.0, 100.0), "settlement footprint follows the explicit large-village build size")
 	var saved := first.duplicate(true)
 	saved.position = [-31.0, 2.0, 47.0]
 	saved.rotation_quarters = 3

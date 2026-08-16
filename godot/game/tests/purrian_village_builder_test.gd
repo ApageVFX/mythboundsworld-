@@ -30,8 +30,10 @@ func _run() -> void:
 	_check(int(village.get_meta("draw_group_count", 99)) <= 6, "village uses no more than six MultiMesh groups")
 	_check(_count_type(village, "MultiMeshInstance3D") == int(village.get_meta("draw_group_count", -1)), "draw group metadata matches rendered MultiMeshes")
 	_check(int(village.get_meta("visual_instance_count", 0)) >= 40, "village has a readable grouped voxel silhouette")
-	_check(int(village.get_meta("collision_shape_count", 99)) <= 6, "village uses a small set of coarse static collisions")
-	_check(_count_nodes(village) <= 24, "complete static village stays within a compact node budget")
+	# Jedna zgrubna bryla na dzialke jest nadal tania, ale nowy uklad v2 ma
+	# cztery domy, trzy gildie, piec straganow, studnie i plyte placu.
+	_check(int(village.get_meta("collision_shape_count", 99)) <= 14, "village uses one coarse collision per authored plot")
+	_check(_count_nodes(village) <= 40, "complete static village stays within the v2 compact node budget")
 
 	var discovery := village.get_node_or_null("DiscoveryArea") as Area3D
 	_check(discovery != null and discovery.get_child_count() == 1, "village exposes one lightweight discovery area")

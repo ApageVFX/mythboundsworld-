@@ -40,7 +40,7 @@ func _run() -> void:
 	_check(menu.find_child("MusicVolumeSlider", true, false) != null, "settings exposes a real music volume slider")
 	_check(menu.find_child("SFXVolumeSlider", true, false) != null, "settings exposes a real SFX volume slider")
 	_check(menu.find_child("ResolutionOption", true, false) != null, "settings exposes a resolution selector")
-	_check(menu.get_node_or_null("VoxelMenuWorld") != null, "menu builds a lightweight voxel background")
+	_check(menu.get_node_or_null("MenuSky") != null, "menu builds the lightweight animated sky background")
 	var panel_rect: Rect2 = menu.get_menu_panel_rect()
 	_check(panel_rect.position.x >= 0.0 and panel_rect.position.y >= 0.0 and panel_rect.end.x <= 1280.0 and panel_rect.end.y <= 720.0, "Main Menu fits the base 1280x720 viewport")
 

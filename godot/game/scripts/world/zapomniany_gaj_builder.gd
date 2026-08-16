@@ -87,7 +87,7 @@ static func build(parent: Node3D, seed_value: int = DEFAULT_SEED) -> Node3D:
 		moss_transforms)
 
 	var floor_body := _add_floor_collision(root, cells)
-	var shell_body := _add_shell_collision(root, wall_transforms, ceiling_transforms)
+	var shell_body := _add_shell_collision(root, cells, ceiling_transforms)
 	var ruins_body := _add_ruins_collision(root, stone_transforms)
 	_add_public_markers(root)
 	_add_discovery_area(root)
@@ -272,16 +272,18 @@ static func _add_floor_collision(root: Node3D, cells: Dictionary) -> StaticBody3
 	return body
 
 
-static func _add_shell_collision(root: Node3D, walls: Array[Transform3D],
+static func _add_shell_collision(root: Node3D, cells: Dictionary,
 		ceilings: Array[Transform3D]) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "DungeonShellCollision"
 	body.collision_layer = 1
 	body.collision_mask = 0
 	root.add_child(body)
-	# Sciany maja kolizje co do kostki - to one trzymaja gracza w srodku.
-	for t in walls:
-		_add_box(body, Vector3(WALL_THICKNESS, ROOM_HEIGHT, WALL_THICKNESS), t.origin)
+	# Wizualne kostki zostaja w MultiMesh, natomiast fizyka dostaje scalone
+	# poziome i pionowe odcinki obrysu. Koszt zalezy od liczby zakretow, nie od
+	# liczby wszystkich komorek lochu.
+	for run in _wall_collision_runs(cells):
+		_add_box(body, run["size"], run["position"])
 	# Sufit wystarczy jako dwie plyty - gracz i tak w nie tylko uderza z dolu.
 	if not ceilings.is_empty():
 		var y := _floor_y() + ROOM_HEIGHT + CEILING_THICKNESS * 0.5
@@ -290,6 +292,66 @@ static func _add_shell_collision(root: Node3D, walls: Array[Transform3D],
 		_add_box(body, Vector3(float(CORRIDOR_HALF) * 2.0 + 8.0, CEILING_THICKNESS,
 			float(CORRIDOR_END)), Vector3(0.0, y, float(CORRIDOR_END) * 0.5))
 	return body
+
+
+static func _wall_collision_runs(cells: Dictionary) -> Array[Dictionary]:
+	var horizontal := {}
+	var vertical := {}
+	for key in _sorted_cells(cells):
+		var cell: Vector2i = key
+		for dir in SIDE_DIRS:
+			if cells.has(cell + dir) or _is_portal(cell, dir):
+				continue
+			if dir.y != 0:
+				var z := cell.y + dir.y
+				if not horizontal.has(z):
+					horizontal[z] = []
+				(horizontal[z] as Array).append(cell.x)
+			else:
+				var x := cell.x + dir.x
+				if not vertical.has(x):
+					vertical[x] = []
+				(vertical[x] as Array).append(cell.y)
+
+	var runs: Array[Dictionary] = []
+	var horizontal_keys: Array = horizontal.keys()
+	horizontal_keys.sort()
+	for z_variant in horizontal_keys:
+		_append_wall_runs(runs, horizontal[z_variant], int(z_variant), true)
+	var vertical_keys: Array = vertical.keys()
+	vertical_keys.sort()
+	for x_variant in vertical_keys:
+		_append_wall_runs(runs, vertical[x_variant], int(x_variant), false)
+	return runs
+
+
+static func _append_wall_runs(out: Array[Dictionary], coordinates: Array,
+		fixed_coordinate: int, horizontal: bool) -> void:
+	if coordinates.is_empty():
+		return
+	coordinates.sort()
+	var start := int(coordinates[0])
+	var previous := start
+	for index in range(1, coordinates.size() + 1):
+		var current := int(coordinates[index]) if index < coordinates.size() else previous + 2
+		if current == previous + 1:
+			previous = current
+			continue
+		var length := previous - start + 1
+		var midpoint := (float(start) + float(previous)) * 0.5 * CELL
+		var y := _floor_y() + ROOM_HEIGHT * 0.5
+		if horizontal:
+			out.append({
+				"size": Vector3(float(length) * CELL, ROOM_HEIGHT, WALL_THICKNESS),
+				"position": Vector3(midpoint, y, float(fixed_coordinate) * CELL),
+			})
+		else:
+			out.append({
+				"size": Vector3(WALL_THICKNESS, ROOM_HEIGHT, float(length) * CELL),
+				"position": Vector3(float(fixed_coordinate) * CELL, y, midpoint),
+			})
+		start = current
+		previous = current
 
 
 static func _add_ruins_collision(root: Node3D, props: Array[Transform3D]) -> StaticBody3D:

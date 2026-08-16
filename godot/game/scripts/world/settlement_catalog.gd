@@ -15,11 +15,12 @@ const FALLBACK_SETTLEMENT := {
 	"resident_race_weights": "purrianie, 100",
 	"population_min": 5,
 	"population_max": 5,
-	"fixed_chunk_x": -3,
-	"fixed_chunk_z": 2,
-	"bounds_radius": 12,
+	"fixed_chunk_x": -7,
+	"fixed_chunk_z": 5,
+	"bounds_radius": 56,
+	"footprint_size": [112.0, 100.0],
 	"seed_salt": 251,
-	"generation_version": 1,
+	"generation_version": 2,
 	"visual_set": "purrian_amberwood_v1",
 	"enabled": "yes",
 }
@@ -80,11 +81,14 @@ static func stable_seed(parts: Array[String]) -> int:
 
 static func footprint(instance: Dictionary) -> Rect2:
 	var position := _decode_position(instance.get("position", [0.0, 0.0, 0.0]))
-	var radius := maxf(4.0, float(instance.get("bounds_radius", 10.0))) * 2.0  # wioska budowana w BUILD_SCALE 2.0
-	return Rect2(Vector2(position.x - radius, position.z - radius), Vector2(radius * 2.0, radius * 2.0))
+	var size := _decode_size(instance.get("footprint_size", []),
+		Vector2.ONE * maxf(8.0, float(instance.get("bounds_radius", 10.0))) * 2.0)
+	return Rect2(Vector2(position.x, position.z) - size * 0.5, size)
 
 
 static func _make_instance(definition: Dictionary, position: Vector3, chunk_x: int, chunk_z: int, rotation_quarters: int, seed: int, generation_version: int) -> Dictionary:
+	var fallback_size := Vector2.ONE * maxf(8.0, float(definition.get("bounds_radius", 10.0))) * 2.0
+	var footprint_size := _decode_size(definition.get("footprint_size", []), fallback_size)
 	return {
 		"id": str(definition.get("id", "")),
 		"settlement_id": str(definition.get("id", "")),
@@ -96,7 +100,7 @@ static func _make_instance(definition: Dictionary, position: Vector3, chunk_x: i
 		"variant_seed": seed,
 		"generation_version": generation_version,
 		"bounds_radius": maxf(4.0, float(definition.get("bounds_radius", 10.0))),
-		"footprint_size": [maxf(8.0, float(definition.get("bounds_radius", 10.0))) * 2.0, maxf(8.0, float(definition.get("bounds_radius", 10.0))) * 2.0],
+		"footprint_size": [footprint_size.x, footprint_size.y],
 		"discovered": false,
 	}
 
@@ -106,7 +110,12 @@ static func _normalize_saved(definition: Dictionary, saved: Dictionary, chunk_si
 	var chunk_x := int(anchor[0]) if anchor.size() >= 2 else int(definition.get("fixed_chunk_x", -3))
 	var chunk_z := int(anchor[1]) if anchor.size() >= 2 else int(definition.get("fixed_chunk_z", 2))
 	var fallback_position := Vector3((chunk_x + 0.5) * chunk_size, 0.0, (chunk_z + 0.5) * chunk_size)
-	var position := _decode_position(saved.get("position", [fallback_position.x, fallback_position.y, fallback_position.z]))
+	var definition_version := maxi(1, int(definition.get("generation_version", 1)))
+	var saved_version := maxi(1, int(saved.get("generation_version", 1)))
+	# Zmiana rozmiaru i polozenia osady jest migracja generacji. Stary zapis
+	# zachowuje odkrycie, ale nie moze kotwiczyc ogromnej wioski na spawnie.
+	var position := fallback_position if saved_version < definition_version else _decode_position(
+		saved.get("position", [fallback_position.x, fallback_position.y, fallback_position.z]))
 	var normalized := _make_instance(
 		definition,
 		position,
@@ -118,6 +127,14 @@ static func _normalize_saved(definition: Dictionary, saved: Dictionary, chunk_si
 	)
 	normalized["discovered"] = bool(saved.get("discovered", false))
 	return normalized
+
+
+static func _decode_size(value: Variant, fallback: Vector2) -> Vector2:
+	if value is Vector2:
+		return Vector2(maxf(0.25, value.x), maxf(0.25, value.y))
+	if value is Array and value.size() >= 2:
+		return Vector2(maxf(0.25, float(value[0])), maxf(0.25, float(value[1])))
+	return fallback
 
 
 static func _decode_position(value: Variant) -> Vector3:

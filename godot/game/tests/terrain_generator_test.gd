@@ -243,7 +243,10 @@ func _check(condition: bool, label: String) -> void:
 ## Osada nie moze stanac na gorze ani na szczycie kolumny.
 func _test_settlement_site() -> void:
 	var t := Terrain.new(70421, 16)
-	var footprint := Vector2(180.0, 164.0)
+	# Naturalnie plaskiego miejsca szukamy dla malej proceduralnej osady.
+	# Duze, recznie zaprojektowane First Hearth ma utrwalona pozycje i wlasny
+	# plateau z obwodka, wiec nie udaje naturalnie plaskiego prostokata 112x100 m.
+	var footprint := Vector2(32.0, 28.0)
 	var site: Dictionary = t.find_flat_site(Vector2.ZERO, footprint, 160.0)
 	_check(bool(site.get("found", false)), "znaleziono plaska dzialke pod osade")
 	if not bool(site.get("found", false)):
