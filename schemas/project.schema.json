@@ -53,6 +53,7 @@
         "professions": { "$ref": "#/$defs/entities" },
         "affixes": { "$ref": "#/$defs/entities" },
         "affix_pools": { "$ref": "#/$defs/entities" },
+        "item_palettes": { "$ref": "#/$defs/entities" },
         "items": { "$ref": "#/$defs/entities" },
         "creatures": { "$ref": "#/$defs/entities" },
         "biomes": { "$ref": "#/$defs/entities" },

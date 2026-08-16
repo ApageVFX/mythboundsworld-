@@ -286,13 +286,31 @@ func create_item_model(item_id: String, voxel_scale: float = -1.0) -> MeshInstan
 	instance.name = str(item.get("name", item_id))
 	var asset := get_model_asset(str(item.get("model", "")))
 	if not asset.is_empty():
-		instance.mesh = build_voxel_mesh(asset, voxel_scale)
+		var color_overrides := parse_item_color_map(item.get("color_map", {}))
+		instance.mesh = build_voxel_mesh(asset, voxel_scale, color_overrides)
+		instance.set_meta("base_item", str(item.get("base_item", item_id)))
+		instance.set_meta("palette", str(item.get("palette", "")))
 	return instance
 
-func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh:
+func parse_item_color_map(value: Variant) -> Dictionary:
+	var source: Variant = value
+	if value is String and not str(value).strip_edges().is_empty():
+		source = JSON.parse_string(str(value))
+	if not source is Dictionary:
+		return {}
+	var result: Dictionary = {}
+	for raw_color in source:
+		var from_color := str(raw_color).strip_edges().to_lower()
+		var to_color := str(source[raw_color]).strip_edges().to_lower()
+		if from_color.is_empty() or to_color.is_empty():
+			continue
+		result[from_color] = to_color
+	return result
+
+func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0, color_overrides: Dictionary = {}) -> ArrayMesh:
 	var asset_id := str(asset.get("id", asset.get("ref", "")))
 	var requested_scale := voxel_scale if voxel_scale > 0.0 else maxf(0.001, float(asset.get("voxel_scale", 0.1)))
-	var cache_key := "%s@%.6f" % [asset_id, requested_scale]
+	var cache_key := "%s@%.6f|%s" % [asset_id, requested_scale, _color_map_cache_key(color_overrides)]
 	if not asset_id.is_empty() and _model_mesh_cache.has(cache_key):
 		return _model_mesh_cache[cache_key]
 	var mesh := ArrayMesh.new()
@@ -313,7 +331,7 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh
 				if raw_quad is Array and raw_quad.size() >= 7 and not colors.has(str(raw_quad[6])):
 					colors.append(str(raw_quad[6]))
 			var origin := Vector3((minimum.x + maximum.x + 1) * 0.5, minimum.y, (minimum.z + maximum.z + 1) * 0.5)
-			_build_precomputed_voxel_mesh(mesh, precomputed_quads, colors, origin, effective_voxel_scale)
+			_build_precomputed_voxel_mesh(mesh, precomputed_quads, colors, origin, effective_voxel_scale, color_overrides)
 			if not asset_id.is_empty():
 				_model_mesh_cache[cache_key] = mesh
 			return mesh
@@ -344,7 +362,7 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var added_vertices := 0
 		var material := StandardMaterial3D.new()
-		material.albedo_color = _vivid_color(color)
+		material.albedo_color = _vivid_color(_mapped_voxel_color(str(color), color_overrides))
 		material.vertex_color_use_as_albedo = true
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		surface.set_material(material)
@@ -355,12 +373,25 @@ func build_voxel_mesh(asset: Dictionary, voxel_scale: float = -1.0) -> ArrayMesh
 		_model_mesh_cache[cache_key] = mesh
 	return mesh
 
-func _build_precomputed_voxel_mesh(mesh: ArrayMesh, quads: Array, colors: PackedStringArray, origin: Vector3, scale: float) -> void:
+func _mapped_voxel_color(color: String, color_overrides: Dictionary) -> String:
+	var normalized := color.strip_edges().to_lower()
+	return str(color_overrides.get(normalized, color))
+
+func _color_map_cache_key(color_overrides: Dictionary) -> String:
+	if color_overrides.is_empty():
+		return "base"
+	var pairs := PackedStringArray()
+	for source_color in color_overrides:
+		pairs.append("%s>%s" % [str(source_color).to_lower(), str(color_overrides[source_color]).to_lower()])
+	pairs.sort()
+	return ";".join(pairs)
+
+func _build_precomputed_voxel_mesh(mesh: ArrayMesh, quads: Array, colors: PackedStringArray, origin: Vector3, scale: float, color_overrides: Dictionary = {}) -> void:
 	for color in colors:
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = _vivid_color(color)
+		material.albedo_color = _vivid_color(_mapped_voxel_color(str(color), color_overrides))
 		material.vertex_color_use_as_albedo = true
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		surface.set_material(material)
