@@ -24,7 +24,11 @@ func _run() -> void:
 	var game := (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	var player = game.player
-	player.global_position = Vector3(-4.0, 0.0, 3.0)
+	# Izolowana plyta nad najwyzszym terenem usuwa losowe drzewa, uskoki i
+	# streaming z testu sterowania. Testujemy kontroler gracza, nie seed mapy.
+	_add_static_box(game, "MovementTestFloor", Vector3(32.0, 0.2, 32.0), Vector3(80.0, 50.0, 80.0))
+	var movement_origin := Vector3(74.0, 50.1, 80.0)
+	player.global_position = movement_origin
 	for _frame in range(8):
 		await physics_frame
 
@@ -39,7 +43,7 @@ func _run() -> void:
 	Input.action_release("sprint")
 	Input.action_release("move_right")
 
-	player.respawn(Vector3(-4.0, 0.0, 3.0))
+	player.respawn(movement_origin)
 	for _frame in range(4):
 		await physics_frame
 	Input.action_press("jump")
@@ -65,16 +69,18 @@ func _run() -> void:
 	for _frame in range(25):
 		await physics_frame
 
-	_add_static_box(game, "OneVoxelStep", Vector3(3.0, 0.5, 2.0), Vector3(0.0, 0.25, 3.0))
-	player.respawn(Vector3(0.0, 0.0, 5.0))
+	var step_origin := Vector3(120.0, 50.0, 120.0)
+	_add_static_box(game, "StepTestFloor", Vector3(12.0, 0.2, 12.0), step_origin)
+	_add_static_box(game, "OneVoxelStep", Vector3(3.0, 0.5, 2.0), step_origin + Vector3(0.0, 0.35, -2.0))
+	player.respawn(step_origin + Vector3(0.0, 0.1, 0.0))
 	for _frame in range(5):
 		await physics_frame
 	Input.action_press("move_forward")
 	for _frame in range(30):
 		await physics_frame
 	Input.action_release("move_forward")
-	_check(player.global_position.z < 3.5, "player crosses the face of a one-voxel step")
-	_check(player.global_position.y > 0.42, "automatic step-up places the player on the voxel top")
+	_check(player.global_position.z < step_origin.z - 1.5, "player crosses the face of a one-voxel step")
+	_check(player.global_position.y > step_origin.y + 0.42, "automatic step-up places the player on the voxel top")
 
 	_add_static_box(game, "ClimbTestFloor", Vector3(4.0, 0.2, 4.0), Vector3(8.0, 11.9, 4.0))
 	_add_static_box(game, "ClimbTestWall", Vector3(3.0, 4.0, 0.4), Vector3(8.0, 14.0, 2.2))

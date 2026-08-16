@@ -94,12 +94,13 @@ func _run() -> void:
 	_check(float(equipped.move_speed) > float(baseline.move_speed) and float(equipped.damage) > float(baseline.damage), "Agility and class-weighted core stats change runtime movement and damage")
 	_check(is_equal_approx(float(equipped.armor), float(baseline.armor) + 2.0), "amulet armor is included exactly once")
 	_check(float(equipped.versatility) > 0.0 and is_equal_approx(float(equipped.health_regen), 0.25), "Versatility and Spirit expose active universal effects")
-	var amulet_visual := player.get_node_or_null("GuardianAmulet") as Node3D
+	var amulet_visual := player.find_child("GuardianAmulet", true, false) as Node3D
 	_check(is_instance_valid(amulet_visual) and amulet_visual.visible, "equipped guardian amulet has a visible voxel model on the Purrian")
 	game_state.add_item("nogawice_zielonego_szlaku", 1)
 	await process_frame
 	_check(str(game_state.equipped.get("legs", "")) == "nogawice_zielonego_szlaku", "first dropped leggings auto-equip into the empty legs slot")
-	_check(player.get_node_or_null("EquipmentWearables/GreenTrailBelt") != null and player.get_node_or_null("EquipmentWearables/LeftGreenTrailLeg") != null and player.get_node_or_null("EquipmentWearables/RightGreenTrailLeg") != null, "equipped leggings build a readable three-part voxel wearable")
+	var live_avatar := player.get_node_or_null("PurrianAvatar") as Node3D
+	_check(_find_equipped_slot(live_avatar, "belt") != null and _find_equipped_slot(live_avatar, "legs_l") != null and _find_equipped_slot(live_avatar, "legs_r") != null, "equipped leggings build a readable fitted three-part voxel wearable")
 	_check(game_state.save_game(player.global_position), "equipment save includes the newly filled legs slot")
 	game_state.unequip_slot("legs", false, false)
 	_check(game_state.load_game() and str(game_state.equipped.get("legs", "")) == "nogawice_zielonego_szlaku", "loading restores the saved leggings assignment")
@@ -206,6 +207,18 @@ func _restore_state(game_state: Node, previous_state: Dictionary, previous_save_
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://cubeforge_equipment_legacy_test.json"))
 	paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _find_equipped_slot(node: Node, slot_id: String) -> Node:
+	if not is_instance_valid(node):
+		return null
+	if str(node.get_meta("slot_id", node.get_meta("equipment_slot", ""))) == slot_id:
+		return node
+	for child in node.get_children():
+		var found := _find_equipped_slot(child, slot_id)
+		if found != null:
+			return found
+	return null
 
 
 func _check(condition: bool, label: String) -> void:

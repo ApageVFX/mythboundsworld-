@@ -1,7 +1,7 @@
 class_name MythboundsRemotePlayerProxy
 extends Node3D
 
-const PurrianBuilder = preload("res://scripts/purrian_avatar_builder.gd")
+const AvatarFactory = preload("res://scripts/avatar/character_avatar_factory.gd")
 
 var peer_id := 0
 var display_name := "Adventurer"
@@ -54,14 +54,15 @@ func _process(delta: float) -> void:
 func _build_visual() -> void:
 	if is_instance_valid(_avatar):
 		return
-	_avatar = PurrianBuilder.build_avatar({
+	_avatar = AvatarFactory.build_avatar({
 		"name": "RemotePurrianAvatar",
+		"race": "purrianie",
 		"body_type": 2 if peer_id % 2 == 0 else 1,
 		"face_index": posmod(peer_id * 3, 20),
 		"hair_index": posmod(peer_id * 7, 20),
 		"show_chest": true,
 		"show_sword": true,
-	})
+	}, get_node_or_null("/root/KostkaDB"))
 	add_child(_avatar)
 	_name_label = Label3D.new()
 	_name_label.name = "PlayerName"

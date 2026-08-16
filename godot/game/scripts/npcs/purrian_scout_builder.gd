@@ -4,7 +4,7 @@ extends RefCounted
 ## Lekki, proceduralny NPC questowy. Model korzysta z tego samego zestawu
 ## wariantow co grywalny Purrianin, dlatego zachowuje wspolna skale i styl.
 
-const AvatarBuilder = preload("res://scripts/purrian_avatar_builder.gd")
+const AvatarFactory = preload("res://scripts/avatar/character_avatar_factory.gd")
 
 const NPC_ID := "zwiadowczyni_mira"
 const DISPLAY_NAME := "Scout Mira"
@@ -39,6 +39,7 @@ static func build(parent: Node3D = null, world_position: Vector3 = Vector3.ZERO,
 
 	var avatar_options := {
 		"name": "Avatar",
+		"race": "purrianie",
 		"body_type": int(options.get("body_type", 2)),
 		"face_index": int(options.get("face_index", 7)),
 		"hair_index": int(options.get("hair_index", 13)),
@@ -51,7 +52,8 @@ static func build(parent: Node3D = null, world_position: Vector3 = Vector3.ZERO,
 		"show_sword": false,
 		"show_shield": false,
 	}
-	var avatar: Node3D = AvatarBuilder.build_avatar(avatar_options)
+	var database := npc.get_node_or_null("/root/KostkaDB") if npc.is_inside_tree() else null
+	var avatar: Node3D = AvatarFactory.build_avatar(avatar_options, database)
 	npc.add_child(avatar)
 	_add_scout_accessories(npc)
 	_add_nameplate(npc)

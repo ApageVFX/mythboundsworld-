@@ -61,7 +61,8 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(str(game_state.equipped.head) == "kaptur_zwiadowcy_miry", "equip request reaches persistent GameState")
-	_check(game.player.get_node("EquipmentWearables").get_node_or_null("MiraHoodTop") != null, "equipped hood appears on the live Purrian")
+	var live_avatar := game.player.get_node_or_null("PurrianAvatar") as Node3D
+	_check(_find_equipped_item(live_avatar, "kaptur_zwiadowcy_miry") != null, "equipped hood appears on the live Purrian")
 	_check(menu.request_selected_unequip(), "selected slot can be unequipped")
 	await process_frame
 	await process_frame
@@ -87,7 +88,7 @@ func _run() -> void:
 	if is_instance_valid(game.chunk_world):
 		game.chunk_world.process_pending(400)
 	var equipped_closed_nodes := _count_nodes(game)
-	_check(menu.get_child_count() == 0 and equipped_closed_nodes <= baseline_nodes + 4, "closing frees the complete menu tree and retains only active wearable nodes")
+	_check(menu.get_child_count() == 0 and equipped_closed_nodes <= baseline_nodes + 24, "closing frees the complete menu tree and retains only active wearable nodes")
 	for _cycle in range(4):
 		game._open_equipment_menu()
 		await process_frame
@@ -119,6 +120,18 @@ func _count_nodes(node: Node) -> int:
 	for child in node.get_children():
 		result += _count_nodes(child)
 	return result
+
+
+func _find_equipped_item(node: Node, item_id: String) -> Node:
+	if not is_instance_valid(node):
+		return null
+	if str(node.get_meta("gear_id", node.get_meta("item_id", ""))) == item_id:
+		return node
+	for child in node.get_children():
+		var found := _find_equipped_item(child, item_id)
+		if found != null:
+			return found
+	return null
 
 
 func _send_inventory_key(pressed: bool) -> void:

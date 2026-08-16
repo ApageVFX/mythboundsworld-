@@ -122,6 +122,19 @@ static func guard_boot(side: String) -> Dictionary:
 	}
 
 
+static func guard_leggings(side: String) -> Dictionary:
+	return {
+		"id": "guard_leggings_%s" % side, "slot": "legs_%s" % side,
+		"name": "Nogawica Strazy",
+		"palette": {"primary": "leather", "secondary": "metal_dark", "trim": "accent"},
+		"segments": [
+			seg("ThighWrap", [0.0, 1.0], [0.0, 1.0], [0.0, 1.0], "primary", 0.0, 0.25, 3, true),
+			seg("TopRim", [-0.04, 1.04], [0.80, 1.0], [-0.04, 1.04], "secondary"),
+			seg("KneeMark", [0.18, 0.82], [0.0, 0.25], [0.86, 1.04], "trim"),
+		],
+	}
+
+
 static func guard_cloak() -> Dictionary:
 	return {
 		"id": "guard_cloak", "slot": "back", "name": "Plaszcz Strazy",

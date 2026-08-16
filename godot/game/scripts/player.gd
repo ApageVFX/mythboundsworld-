@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const PressureComboScript = preload("res://scripts/combat/pressure_combo.gd")
 const PurrianBuilder = preload("res://scripts/purrian_avatar_builder.gd")
+const AvatarFactory = preload("res://scripts/avatar/character_avatar_factory.gd")
 const WarriorAbilities = preload("res://scripts/warrior_abilities.gd")
 const ShamanAbilities = preload("res://scripts/shaman_abilities.gd")
 const VulpinAbilities = preload("res://scripts/vulpin_abilities.gd")
@@ -153,8 +154,12 @@ func _physics_process(delta: float) -> void:
 		velocity.z = direction.z * CLIMB_FORWARD_SPEED
 	else:
 		var target_speed := move_speed * (SPRINT_MULTIPLIER if _sprinting else 1.0)
-		velocity.x = move_toward(velocity.x, direction.x * target_speed, 24.0 * delta)
-		velocity.z = move_toward(velocity.z, direction.z * target_speed, 24.0 * delta)
+		# Sprint ma wejsc szybko i czytelnie jak w zwinnym action RPG. Zwykly
+		# ruch zachowuje lagodniejsze przyspieszenie, ale Shift nie potrzebuje
+		# niemal pol sekundy, zeby faktycznie stac sie biegiem.
+		var acceleration := maxf(36.0, target_speed * 8.0) if _sprinting else 24.0
+		velocity.x = move_toward(velocity.x, direction.x * target_speed, acceleration * delta)
+		velocity.z = move_toward(velocity.z, direction.z * target_speed, acceleration * delta)
 	if not camp_preview_active and Input.is_action_just_pressed("attack"):
 		attack()
 	if gameplay_input_active and not camp_preview_active and Input.is_action_just_pressed("class_power"):
@@ -703,24 +708,33 @@ func _on_equipment_changed(_slot_id: String, _item_id: String) -> void:
 	stats_changed.emit(health, max_health, stamina, max_stamina)
 
 func _build_character_visual() -> void:
+	var race_id := "purrianie"
 	if is_instance_valid(KostkaDB) and not KostkaDB.project.is_empty():
-		var race_id := str(KostkaDB.project.get("settings", {}).get("player_race", "purrianie"))
-		var rig: Dictionary = KostkaDB.find_character_rig(race_id, "male", "body_type_1")
-		if not rig.is_empty():
-			_visual = KostkaDB.create_character_rig_model(str(rig.get("id", "")))
-			var body_visual := _visual.get_node_or_null("body/Visual")
-			var head_visual := _visual.get_node_or_null("head/Visual")
-			if body_visual is MeshInstance3D and head_visual is MeshInstance3D:
-				_visual.name = "PurrianAvatar"
-				_visual.set_meta("runtime_character_source", "cubeforge_rig")
-				add_child(_visual)
-				_authored_rig_active = true
-				_sword = _visual.get_node_or_null("weapon") as Node3D
-				_update_equipment_visual()
-				return
-			_visual.free()
-			_visual = null
-	_build_purrian_placeholder()
+		race_id = str(KostkaDB.project.get("settings", {}).get("player_race", race_id))
+	_visual = AvatarFactory.build_avatar({
+		"name": "PurrianAvatar",
+		"race": race_id,
+		"gender": "male",
+		"body_type": 1,
+		"face_index": 3,
+		"hair_index": 6,
+	}, KostkaDB)
+	add_child(_visual)
+	_authored_rig_active = str(_visual.get_meta("runtime_character_source", "")) in [
+		AvatarFactory.SOURCE_CUBEFORGE, AvatarFactory.SOURCE_V3,
+	]
+	if _authored_rig_active:
+		_wearables = Node3D.new()
+		_wearables.name = "EquipmentWearables"
+		add_child(_wearables)
+		_update_equipment_visual()
+		return
+	_build_shaman_staff()
+	_build_guardian_amulet()
+	_wearables = Node3D.new()
+	_wearables.name = "EquipmentWearables"
+	add_child(_wearables)
+	_update_class_visual()
 
 func _build_collision() -> void:
 	var shape_node := CollisionShape3D.new()
@@ -823,28 +837,8 @@ func _update_equipment_visual() -> void:
 func _rebuild_authored_rig_equipment() -> void:
 	if not is_instance_valid(_visual) or not is_instance_valid(KostkaDB):
 		return
-	for socket_name in KostkaDB.EQUIPMENT_SOCKET_PARENTS.keys():
-		var socket := _visual.find_child(str(socket_name), true, false) as Node3D
-		if socket == null:
-			continue
-		for child in socket.get_children():
-			if child.has_meta("equipment_slot"):
-				socket.remove_child(child)
-				child.queue_free()
-	_sword = _visual.get_node_or_null("weapon") as Node3D
-	for game_slot in GameState.EQUIPMENT_SLOTS:
-		var item_id := str(GameState.equipped.get(game_slot, ""))
-		if item_id.is_empty():
-			continue
-		var item: Dictionary = KostkaDB.get_entry("items", item_id)
-		if item.is_empty():
-			continue
-		var authored_slot := str(item.get("slot", ""))
-		if game_slot == "weapon" and authored_slot not in ["main_hand", "two_hand"]:
-			authored_slot = "main_hand"
-		elif game_slot in ["ring_1", "ring_2"]:
-			authored_slot = "ring"
-		KostkaDB.attach_item_to_character_rig(_visual, item_id, authored_slot)
+	AvatarFactory.sync_equipment(_visual, KostkaDB, GameState.equipped)
+	_sword = _visual.find_child("Equipped_weapon_main", true, false) as Node3D
 
 
 func _rebuild_wearables() -> void:
