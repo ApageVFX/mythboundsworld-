@@ -1,13 +1,21 @@
-# Struktura folderu Pulpitu
+# Struktura folderu CubeForge na Pulpicie
 
-- `00_Getting_Started` — dwa główne launchery i skrócona instrukcja;
+## Główny folder
+
+Główny katalog jest pulpitem projektu, a nie magazynem wszystkich możliwych poleceń. Zawiera trzy numerowane launchery oraz dziewięć stałych folderów projektu.
+
+Rozszerzone działania są zebrane w `3_NARZEDZIA_I_TESTY.cmd`. Menu obejmuje playground, szybkie i pełne testy, testy lochów, terenu i Purriana, budowanie paczki oraz panel AI Matrix.
+
+## Stałe foldery
+
+- `00_Getting_Started` — krótkie instrukcje;
 - `01_Tools` — CubeForge, Godot i narzędzia pomocnicze;
-- `02_Game_Builds/Current` — działająca paczka oraz ZIP do wysłania;
-- `03_Source_Code/CubeForge` — aktualna kopia kodu i dokumentacji dla przyszłych AI;
-- `04_Assets` — modele użytkownika i pliki `.cubeforge-model.json`;
-- `05_Documentation` — najważniejsze instrukcje, raporty i handoff;
-- `06_Tracker` — Excel produkcyjny;
-- `07_Screenshots` — dowody wizualne bieżących wersji;
-- `90_Archive` — stare buildy, raporty, screeny i poprzednia kopia projektu.
+- `02_Game_Builds` — bieżące oraz gotowe do wysłania paczki gry;
+- `03_Source_Code` — repozytorium Git;
+- `04_Assets` — modele i assety twórcy;
+- `05_Documentation` — dokumentacja do czytania;
+- `06_Tracker` — arkusze produkcyjne;
+- `07_Screenshots` — zrzuty testowe;
+- `90_Archive` — stare i wycofane pliki, których jeszcze nie usuwamy.
 
-Porządkowanie jest niedestrukcyjne. `90_Archive` można później ręcznie przenieść na dysk zewnętrzny, ale nie należy go usuwać przed potwierdzeniem, że bieżąca paczka i źródła działają.
+Folderów głównych nie należy zmieniać nazw. Tymczasowe katalogi buildów pozostają wewnątrz repozytorium i są ignorowane przez Git.

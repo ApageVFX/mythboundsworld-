@@ -81,11 +81,7 @@ W repo są gotowe launchery:
 - `launchers/windows/AI Bridge PROMPT ONCE.cmd` — generuje prompt dla pierwszego pending taska;
 - `launchers/windows/AI Bridge WATCH 15min.cmd` — sprawdza kolejkę co 15 minut.
 
-W paczce desktopowej odpowiedniki są w `packaging/desktop`:
-
-- `AI_BRIDGE_STATUS.cmd`
-- `AI_BRIDGE_PROMPT_ONCE.cmd`
-- `AI_BRIDGE_WATCH_15MIN.cmd`
+Zaawansowane launchery pozostają w `launchers/windows`. Na Pulpicie panel użytkownika uruchamia opcja `AI Matrix` w `3_NARZEDZIA_I_TESTY.cmd`; dzięki temu osobne tryby Bridge nie zaśmiecają katalogu głównego.
 
 ## Lokalna konfiguracja
 

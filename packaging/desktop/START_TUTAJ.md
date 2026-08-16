@@ -1,25 +1,22 @@
-# CubeForge / Mythbounds — START TUTAJ
+# CubeForge / Mythbounds — zacznij tutaj
 
-Folder Pulpitu został uporządkowany bez usuwania wcześniejszych plików.
+W głównym folderze na Pulpicie są tylko trzy pliki do codziennego używania:
 
-## Chcę zagrać z drugą osobą
+1. `1_URUCHOM_CUBEFORGE.cmd` — uruchamia najnowszą dostępną aplikację CubeForge.
+2. `2_GRAJ_MYTHBOUNDS.cmd` — znajduje i uruchamia najnowszą gotową paczkę gry.
+3. `3_NARZEDZIA_I_TESTY.cmd` — pokazuje jedno menu playgroundu, testów, budowania paczki i panelu AI Matrix.
 
-1. Otwórz `00_Getting_Started/GRAJ_MYTHBOUNDS.cmd`.
-2. Ty wybierasz `HOST CO-OP`.
-3. Dziewczyna rozpakowuje otrzymany ZIP, otwiera `START_MYTHBOUNDS.cmd` i wybiera `JOIN BY IP`.
-4. W Hamachi podaje Twój wirtualny IPv4 (zwykle `25.x.x.x`), nie `localhost`.
+Nie trzeba już wybierać spośród kilkunastu osobnych plików `.cmd`.
 
-ZIP do wysłania znajduje się w `02_Game_Builds/Current/Mythbounds_Coop_0.36_Windows.zip`.
+## Najważniejsze foldery
 
-## Chcę tworzyć modele i dane
+- `01_Tools` — aplikacja CubeForge i przenośny Godot;
+- `02_Game_Builds/Current` — aktualne paczki gry i ZIP-y dla testerów;
+- `03_Source_Code/CubeForge` — jedyne repozytorium Git i źródło prawdy;
+- `04_Assets` — modele oraz assety użytkownika;
+- `05_Documentation` — dokumentacja do czytania;
+- `06_Tracker` — tracker projektu;
+- `07_Screenshots` — zrzuty i raporty wizualne;
+- `90_Archive` — stare wersje i poprzednie launchery.
 
-Uruchom `00_Getting_Started/URUCHOM_CUBEFORGE.cmd`. Aktualny program jest w `01_Tools/CubeForge`, assety użytkownika w `04_Assets`, a tracker Excel w `06_Tracker`.
-
-## Gdzie jest kod i dokumentacja
-
-- bieżąca kopia źródeł: `03_Source_Code/CubeForge`;
-- instrukcje gracza i AI: `05_Documentation`;
-- zrzuty bieżącego wydania: `07_Screenshots/0.36`;
-- wcześniejsze wydania i raporty: `90_Archive`.
-
-Aktualne repo robocze Codexa pozostaje w `C:\Users\Lenovo\Documents\Codex\2026-07-12\c\outputs\CubeForge`. Kopia na Pulpicie służy do wygodnego przeglądania i przekazywania.
+Porządkowanie jest niedestrukcyjne. Poprzednie pliki rozruchowe znajdują się w datowanym katalogu wewnątrz `90_Archive`.
