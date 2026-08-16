@@ -3,6 +3,43 @@ extends Node
 ## Runtime database for data exported by CubeForge.
 const DEFAULT_DATA_PATH := "res://data/cubeforge_game_data.json"
 const LEGACY_DATA_PATH := "res://data/kostka_forge_game_data.json"
+const HUMANOID_RIG_PARTS: Array[String] = [
+	"body", "head", "arm_l", "arm_r", "hand_l", "hand_r", "leg_l", "leg_r",
+	"weapon", "shield", "tail", "sheath_back", "sheath_hip"
+]
+const EQUIPMENT_SOCKET_PARENTS := {
+	"equipment_head": "head",
+	"equipment_scarf": "body",
+	"equipment_back": "body",
+	"equipment_chest": "body",
+	"equipment_waist": "body",
+	"equipment_hands": "body",
+	"equipment_legs": "body",
+	"equipment_feet": "body",
+	"equipment_ring": "body",
+	"equipment_amulet": "body",
+	"equipment_trinket": "body",
+	"equipment_main_hand": "weapon",
+	"equipment_off_hand": "shield",
+	"equipment_sheath_back": "sheath_back",
+	"equipment_sheath_hip": "sheath_hip"
+}
+const ITEM_SLOT_SOCKETS := {
+	"head": "equipment_head",
+	"scarf": "equipment_scarf",
+	"back": "equipment_back",
+	"chest": "equipment_chest",
+	"waist": "equipment_waist",
+	"hands": "equipment_hands",
+	"legs": "equipment_legs",
+	"feet": "equipment_feet",
+	"ring": "equipment_ring",
+	"amulet": "equipment_amulet",
+	"trinket": "equipment_trinket",
+	"main_hand": "equipment_main_hand",
+	"off_hand": "equipment_off_hand",
+	"two_hand": "equipment_main_hand"
+}
 
 var project: Dictionary = {}
 var indexes: Dictionary = {}
@@ -215,6 +252,152 @@ func get_character_part(race_id: String, part_type: String, variant: int = 1, ge
 			return part
 	return {}
 
+func find_character_rig(race_id: String, gender: String, body_type: String, rig_profile: String = "humanoid") -> Dictionary:
+	var best_match: Dictionary = {}
+	var best_score := -1
+	for value in get_all("character_rigs"):
+		if not value is Dictionary:
+			continue
+		var rig: Dictionary = value
+		if str(rig.get("race_id", "")) != race_id or str(rig.get("rig_profile", "humanoid")) != rig_profile:
+			continue
+		var rig_gender := str(rig.get("gender", "all"))
+		var rig_body_type := str(rig.get("body_type", "all"))
+		if rig_gender != gender and rig_gender != "all":
+			continue
+		if rig_body_type != body_type and rig_body_type != "all":
+			continue
+		var score := (2 if rig_gender == gender else 0) + (1 if rig_body_type == body_type else 0)
+		if score > best_score:
+			best_match = rig
+			best_score = score
+	return best_match
+
+func create_character_rig_model(rig_id: String, voxel_scale: float = -1.0) -> Node3D:
+	var root := Node3D.new()
+	var rig := get_entry("character_rigs", rig_id)
+	root.name = str(rig.get("name", rig_id))
+	if rig.is_empty():
+		return root
+	var rig_profile := str(rig.get("rig_profile", "humanoid"))
+	var rig_scale := clampf(float(rig.get("scale", 1.0)), 0.1, 4.0)
+	var parts_value: Variant = rig.get("parts", {})
+	var parts: Dictionary = parts_value if parts_value is Dictionary else {}
+	var effective_voxel_scale := _resolve_rig_voxel_scale(parts, voxel_scale)
+	root.scale = Vector3.ONE * rig_scale
+	root.set_meta("character_rig", rig_id)
+	root.set_meta("rig_profile", rig_profile)
+	root.set_meta("race_id", str(rig.get("race_id", "")))
+	root.set_meta("gender", str(rig.get("gender", "all")))
+	root.set_meta("body_type", str(rig.get("body_type", "all")))
+	root.set_meta("voxel_scale", effective_voxel_scale)
+	if rig_profile == "humanoid":
+		for part_name in HUMANOID_RIG_PARTS:
+			_ensure_rig_anchor(root, part_name)
+	for raw_part_name in parts:
+		var part_name := str(raw_part_name)
+		var config_value: Variant = parts[raw_part_name]
+		var config: Dictionary = config_value if config_value is Dictionary else {}
+		var anchor := _ensure_rig_anchor(root, part_name)
+		anchor.position = _vector3_value(config.get("offset", []), Vector3.ZERO) * effective_voxel_scale
+		anchor.rotation_degrees = _vector3_value(config.get("rotation", []), Vector3.ZERO)
+		anchor.scale = _safe_part_scale(_vector3_value(config.get("scale", []), Vector3.ONE))
+		var model_ref := str(config.get("model", ""))
+		if model_ref.is_empty():
+			continue
+		var instance := MeshInstance3D.new()
+		instance.name = "Visual"
+		var asset := get_model_asset(model_ref)
+		if not asset.is_empty():
+			instance.mesh = build_voxel_mesh(asset, effective_voxel_scale)
+		else:
+			var resource_path := model_ref if model_ref.begins_with("res://") else "res://" + model_ref
+			if ResourceLoader.exists(resource_path):
+				var resource := load(resource_path)
+				if resource is Mesh:
+					instance.mesh = resource
+		if instance.mesh != null:
+			anchor.add_child(instance)
+	_ensure_equipment_sockets(root)
+	return root
+
+func create_character_rig_for(race_id: String, gender: String, body_type: String, voxel_scale: float = -1.0) -> Node3D:
+	var rig := find_character_rig(race_id, gender, body_type)
+	return create_character_rig_model(str(rig.get("id", "")), voxel_scale)
+
+func attach_item_to_character_rig(rig_root: Node3D, item_id: String, slot_override: String = "") -> MeshInstance3D:
+	var item := get_entry("items", item_id)
+	if item.is_empty():
+		return null
+	var slot := slot_override if not slot_override.is_empty() else str(item.get("slot", "none"))
+	var socket_name := str(ITEM_SLOT_SOCKETS.get(slot, ""))
+	if socket_name.is_empty():
+		return null
+	var socket := rig_root.find_child(socket_name, true, false) as Node3D
+	if socket == null:
+		return null
+	var effective_voxel_scale := float(rig_root.get_meta("voxel_scale", -1.0))
+	var instance := create_item_model(item_id, effective_voxel_scale)
+	if instance.mesh == null:
+		return null
+	instance.name = "Equipped_%s" % slot
+	instance.set_meta("equipment_slot", slot)
+	socket.add_child(instance)
+	return instance
+
+func _ensure_rig_anchor(root: Node3D, part_name: String) -> Node3D:
+	var existing := root.get_node_or_null(NodePath(part_name))
+	if existing is Node3D:
+		return existing
+	var anchor := Node3D.new()
+	anchor.name = part_name
+	anchor.set_meta("rig_part", part_name)
+	root.add_child(anchor)
+	return anchor
+
+func _ensure_equipment_sockets(root: Node3D) -> void:
+	for raw_socket_name in EQUIPMENT_SOCKET_PARENTS:
+		var socket_name := str(raw_socket_name)
+		if root.find_child(socket_name, true, false) != null:
+			continue
+		var parent_name := str(EQUIPMENT_SOCKET_PARENTS[raw_socket_name])
+		var parent := _ensure_rig_anchor(root, parent_name)
+		var socket := Node3D.new()
+		socket.name = socket_name
+		socket.set_meta("equipment_socket", socket_name)
+		parent.add_child(socket)
+
+func _resolve_rig_voxel_scale(parts: Dictionary, requested_scale: float) -> float:
+	if requested_scale > 0.0:
+		return maxf(0.001, requested_scale)
+	var ordered_parts: Array[String] = ["body"]
+	for raw_part_name in parts:
+		var part_name := str(raw_part_name)
+		if part_name != "body":
+			ordered_parts.append(part_name)
+	for part_name in ordered_parts:
+		var config_value: Variant = parts.get(part_name, {})
+		if not config_value is Dictionary:
+			continue
+		var asset := get_model_asset(str(config_value.get("model", "")))
+		if not asset.is_empty():
+			return maxf(0.001, float(asset.get("voxel_scale", 0.1)))
+	return 0.1
+
+func _vector3_value(value: Variant, fallback: Vector3) -> Vector3:
+	if value is Array and value.size() >= 3:
+		return Vector3(float(value[0]), float(value[1]), float(value[2]))
+	if value is Dictionary:
+		return Vector3(float(value.get("x", fallback.x)), float(value.get("y", fallback.y)), float(value.get("z", fallback.z)))
+	return fallback
+
+func _safe_part_scale(value: Vector3) -> Vector3:
+	return Vector3(
+		maxf(0.001, absf(value.x)),
+		maxf(0.001, absf(value.y)),
+		maxf(0.001, absf(value.z))
+	)
+
 func resolve_character_look(look_id: String) -> Dictionary:
 	var look := get_entry("character_looks", look_id)
 	if look.is_empty():
@@ -229,6 +412,9 @@ func resolve_character_look(look_id: String) -> Dictionary:
 		result.face_model = str(get_character_part(race_id, "face", int(look.get("face_slot", 1))).get("model_ref", ""))
 	if str(result.get("hair_model", "")).is_empty():
 		result.hair_model = str(get_character_part(race_id, "hair", int(look.get("hair_slot", 1))).get("model_ref", ""))
+	if str(result.get("character_rig", "")).is_empty():
+		var rig := find_character_rig(race_id, gender, body_type)
+		result.character_rig = str(rig.get("id", ""))
 	return result
 
 func create_character_look_model(look_id: String, voxel_scale: float = -1.0) -> Node3D:
@@ -236,6 +422,13 @@ func create_character_look_model(look_id: String, voxel_scale: float = -1.0) -> 
 	var look := resolve_character_look(look_id)
 	root.name = str(look.get("name", look_id))
 	var complete_ref := str(look.get("complete_model", ""))
+	var rig_id := str(look.get("character_rig", ""))
+	if complete_ref.is_empty() and not rig_id.is_empty() and has_entry("character_rigs", rig_id):
+		root.free()
+		root = create_character_rig_model(rig_id, voxel_scale)
+		root.name = str(look.get("name", look_id))
+		root.set_meta("character_look", look_id)
+		return root
 	var refs := [{"name": "Complete", "ref": complete_ref}] if not complete_ref.is_empty() else [
 		{"name": "Body", "ref": str(look.get("body_model", ""))},
 		{"name": "Face", "ref": str(look.get("face_model", ""))},

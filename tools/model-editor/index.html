@@ -830,9 +830,11 @@
     if(!assembler){toast('Kreator rasy nie zaladowal sie');return;}
     const project = await loadGameProject(true);
     assembler.setModels(project?.assets?.models || []);
+    assembler.setRigs(project?.data?.character_rigs || []);
+    if((project?.data?.character_rigs || []).length && !project.data.character_rigs.some(record=>record.id===assembler.state.id))assembler.load(project.data.character_rigs[0]);
     $('#rigOverlay').hidden=false;
-    assembler.render($('#rigHost'));
-    $('#rigHost').querySelector('#rigSave').onclick=async()=>{
+    const rigHost=$('#rigHost');
+    rigHost.onclick=async event=>{if(event.target?.id!=='rigSave')return;
       const record=assembler.toRecord();
       if(!record.race_id){toast('Podaj rase');return;}
       const target=await loadGameProject();
@@ -842,8 +844,12 @@
       const at=target.data.character_rigs.findIndex(entry=>entry.id===record.id);
       if(at>=0)target.data.character_rigs[at]=record; else target.data.character_rigs.push(record);
       const where=await saveGameProject(target);
+      assembler.setRigs(target.data.character_rigs);
+      assembler.load(record);
+      assembler.render(rigHost);
       toast(where==='file'?'Zestaw zapisany w pliku gry':'Zestaw zapisany lokalnie');
     };
+    assembler.render(rigHost);
   };
   $('#rigBtn').onclick=openRigAssembler;
   $('#rigClose').onclick=()=>{$('#rigOverlay').hidden=true;};

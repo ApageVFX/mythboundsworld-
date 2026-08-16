@@ -23,6 +23,7 @@
   };
   /* Miecz w dloni to czesc `weapon`. Te dwie sa dodatkowe: bron schowana. */
   const STOW = ['sheath_back', 'sheath_hip'];
+  const ATTACHMENTS = ['weapon', 'shield', ...STOW];
 
   const LABELS = {
     root: 'Punkt zerowy', body: 'Tułów', head: 'Głowa',
@@ -40,6 +41,7 @@
     race_id: '', gender: 'male', body_type: 'body_type_1', scale: 1,
     parts: {},          // part -> { model, offset:[x,y,z] }
     models: [],         // biblioteka z pliku gry
+    rigs: [],           // zapisane zestawy z data.character_rigs
   };
 
   const bbox = model => {
@@ -162,6 +164,7 @@
   function render(host) {
     host.innerHTML = `
       <div class="rig-head">
+        <label>Zapisany zestaw<select id="rigExisting"><option value="">— nowy zestaw —</option>${state.rigs.map(rig=>`<option value="${rig.id}"${rig.id===state.id?' selected':''}>${rig.name||rig.id}</option>`).join('')}</select></label>
         <label>Rasa<input id="rigRace" value="${state.race_id}"></label>
         <label>Wariant<select id="rigGender"><option value="male">male</option><option value="female">female</option></select></label>
         <label>Typ ciała<select id="rigBody"><option value="body_type_1">body type 1</option><option value="body_type_2">body type 2</option></select></label>
@@ -194,6 +197,12 @@
   }
 
   function wire(host) {
+    host.querySelector('#rigExisting').addEventListener('change', event => {
+      const record = state.rigs.find(rig => rig.id === event.target.value);
+      if (record) window.CubeForgeRigAssembler.load(record);
+      else Object.assign(state, { id: `${state.race_id || 'nowa_rasa'}_${state.gender}_${state.body_type}`, parts: {} });
+      render(host);
+    });
     host.querySelector('#rigRows').addEventListener('change', event => {
       const row = event.target.closest('tr[data-part]');
       if (!row) return;
@@ -222,7 +231,7 @@
     const parts = {};
     for (const part of activeParts()) {
       const cfg = state.parts[part];
-      if (cfg && cfg.model) parts[part] = { model: cfg.model, offset: cfg.offset || [0, 0, 0] };
+      if ((cfg && cfg.model) || ATTACHMENTS.includes(part)) parts[part] = { model: cfg?.model || '', offset: cfg?.offset || [0, 0, 0] };
     }
     return {
       id: state.id, rig_profile: state.profile, race_id: state.race_id,
@@ -231,10 +240,11 @@
   }
 
   window.CubeForgeRigAssembler = Object.freeze({
-    RIG, STOW, LABELS,
+    RIG, STOW, ATTACHMENTS, LABELS,
     state,
     bbox, originOf, parityNote, toRecord,
     setModels(models) { state.models = Array.isArray(models) ? models : []; },
+    setRigs(rigs) { state.rigs = Array.isArray(rigs) ? rigs : []; },
     load(record) {
       if (!record) return;
       Object.assign(state, {

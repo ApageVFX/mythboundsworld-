@@ -112,8 +112,10 @@ async function smoke() {
 
 async function layout() {
   let chromium;
-  try { ({ chromium } = await import('playwright')); }
-  catch {
+  for (const spec of ['playwright', process.env.PLAYWRIGHT_PATH].filter(Boolean)) {
+    try { ({ chromium } = await import(spec)); break; } catch { /* następny kandydat */ }
+  }
+  if (!chromium) {
     const pnpmRoot = path.join(REPO, 'node_modules', '.pnpm');
     const folder = fs.existsSync(pnpmRoot) ? fs.readdirSync(pnpmRoot).find(name => name.startsWith('playwright@')) : null;
     try { if (folder) ({ chromium } = await import(pathToFileURL(path.join(pnpmRoot, folder, 'node_modules', 'playwright', 'index.mjs')).href)); }
@@ -134,7 +136,9 @@ async function layout() {
     const page = await browser.newPage({ viewport: { width, height } });
     page.on('dialog', dialog => dialog.accept());
     await page.addInitScript(() => {
-      const project = {format:'kostka-forge-project',meta:{name:'Test',updated:''},assets:{models:[],character_parts:[]},data:{items:[],races:[{id:'purrianie',name:'Purrianie'},{id:'czlowiek',name:'Człowiek'},{id:'elf',name:'Elf'},{id:'krasnolud',name:'Krasnolud'},{id:'ork',name:'Ork'}],building_assets:[],character_looks:[]}};
+      const body={id:'purrian_body_test',name:'Purrian body',voxels:[{position:[0,0,0],color:'#333333'},{position:[1,0,0],color:'#777777'}]};
+      const head={id:'purrian_head_test',name:'Purrian head',voxels:[{position:[0,0,0],color:'#555555'}]};
+      const project = {format:'kostka-forge-project',meta:{name:'Test',updated:''},assets:{models:[body,head],character_parts:[]},data:{items:[],races:[{id:'purrianie',name:'Purrianie'},{id:'czlowiek',name:'Człowiek'},{id:'elf',name:'Elf'},{id:'krasnolud',name:'Krasnolud'},{id:'ork',name:'Ork'}],building_assets:[],character_looks:[],character_rigs:[{id:'purrianie_male_body_type_1',name:'Purrian male 1',rig_profile:'humanoid',race_id:'purrianie',gender:'male',body_type:'body_type_1',scale:1,parts:{body:{model:'purrian_body_test',offset:[0,0,0]},head:{model:'purrian_head_test',offset:[0.5,5,0]},weapon:{model:'',offset:[2,3,0]}}}]}};
       window.__cubeforgeWrites = [];
       window.Neutralino = {init(){},filesystem:{readFile:async () => JSON.stringify(project),writeFile:async (target,data) => {window.__cubeforgeWrites.push({target,data});}}};
     });
@@ -164,7 +168,7 @@ async function layout() {
         const project = JSON.parse(window.__cubeforgeWrites.at(-1).data), module = project.data.building_assets[0];
         return {status:document.querySelector('#status').textContent, models:project.assets.models.length, module};
       });
-      check('publikacja zapisuje model bezpośrednio do pliku gry', published.status.includes('pliku gry') && published.models === 1);
+      check('publikacja zapisuje model bezpośrednio do pliku gry', published.status.includes('pliku gry') && published.models === 3);
       check('publikacja zachowuje profil pochodni', published.module?.collection === 'dungeon' && published.module?.module_kind === 'dungeon_torch' && published.module?.light_source === 'yes' && published.module?.footprint_x > 0);
       await page.locator('#roadBtn').evaluate(button => { button.closest('details').open = true; });
       await page.click('#roadBtn');
@@ -219,6 +223,24 @@ async function layout() {
     console.log(`  ${tag}: font ${m.fontPx}px · pasek 3D ${m.toolbarH}px/${m.toolbarRows} rz. · podgląd ${m.preview}px`);
 
     await page.screenshot({ path: path.join(shotDir, `model_editor_${tag}.png`) });
+    if (width === 1366 && height === 768) {
+      await page.click('#rigBtn');
+      await page.locator('#rigOverlay:not([hidden])').waitFor();
+      const rigMetrics = await page.evaluate(() => ({
+        saved: document.querySelectorAll('#rigExisting option').length,
+        selected: document.querySelector('#rigExisting').value,
+        rows: document.querySelectorAll('#rigRows tr[data-part]').length,
+        attachments: ['weapon','shield','sheath_back','sheath_hip'].every(part=>document.querySelector(`#rigRows tr[data-part="${part}"]`)),
+        body: document.querySelector('#rigRows tr[data-part="body"] .rp-model').value,
+        scroll: document.querySelector('#rigHost').scrollWidth-document.querySelector('#rigHost').clientWidth
+      }));
+      check('Kreator rasy wczytuje zapisany rig', rigMetrics.saved === 2 && rigMetrics.selected === 'purrianie_male_body_type_1');
+      check('Kreator rasy pokazuje komplet czesci humanoida', rigMetrics.rows === 13, rigMetrics.rows + ' wierszy');
+      check('Kreator rasy zachowuje cztery kotwice wyposazenia', rigMetrics.attachments);
+      check('Kreator rasy przypisuje zapisany model ciala', rigMetrics.body === 'purrian_body_test');
+      check('Kreator rasy nie rozpycha okna poziomo', rigMetrics.scroll <= 1, rigMetrics.scroll + 'px');
+      await page.screenshot({ path: path.join(shotDir, 'rig_assembler_1366x768.png') });
+    }
     await page.close();
   }
   await browser.close();

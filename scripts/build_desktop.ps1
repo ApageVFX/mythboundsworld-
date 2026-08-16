@@ -18,6 +18,7 @@ New-Item -ItemType Directory -Force (Join-Path $Resources "tools/model-editor"),
 Copy-Item -LiteralPath (Join-Path $RepoRoot "index.html") -Destination (Join-Path $Resources "index.html")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/model-editor/index.html") -Destination (Join-Path $Resources "tools/model-editor/index.html")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/model-editor/asset-catalog.js") -Destination (Join-Path $Resources "tools/model-editor/asset-catalog.js")
+Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/model-editor/rig-assembler.js") -Destination (Join-Path $Resources "tools/model-editor/rig-assembler.js")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/item-generator/item-generator.js") -Destination (Join-Path $Resources "tools/item-generator/item-generator.js")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "tools/item-generator/item-generator.css") -Destination (Join-Path $Resources "tools/item-generator/item-generator.css")
 Copy-Item -LiteralPath (Join-Path $RepoRoot "desktop/appIcon.png") -Destination (Join-Path $Resources "icons/appIcon.png")

@@ -42,6 +42,7 @@
       "properties": {
         "races": { "$ref": "#/$defs/entities" },
         "character_looks": { "$ref": "#/$defs/entities" },
+        "character_rigs": { "type": "array", "items": { "$ref": "#/$defs/character_rig" } },
         "classes": { "type": "array", "items": { "$ref": "#/$defs/class" } },
         "stat_definitions": { "$ref": "#/$defs/entities" },
         "stat_profiles": { "$ref": "#/$defs/entities" },
@@ -104,6 +105,34 @@
         "variant": { "type": "integer", "minimum": 1, "maximum": 20 },
         "model_ref": { "type": "string" },
         "status": { "enum": ["empty", "ready"] }
+      },
+      "additionalProperties": true
+    },
+    "character_rig": {
+      "type": "object",
+      "required": ["id", "rig_profile", "race_id", "gender", "body_type", "scale", "parts"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string" },
+        "rig_profile": { "enum": ["humanoid", "creature"] },
+        "race_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "gender": { "enum": ["all", "male", "female"] },
+        "body_type": { "enum": ["all", "body_type_1", "body_type_2"] },
+        "scale": { "type": "number", "minimum": 0.1, "maximum": 4 },
+        "parts": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/rig_part" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "rig_part": {
+      "type": "object",
+      "properties": {
+        "model": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vector3_array" },
+        "rotation": { "$ref": "#/$defs/vector3_array" },
+        "scale": { "$ref": "#/$defs/vector3_array" }
       },
       "additionalProperties": true
     },

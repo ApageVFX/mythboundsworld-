@@ -57,6 +57,7 @@ var _sword: Node3D
 var _staff: Node3D
 var _amulet_visual: Node3D
 var _wearables: Node3D
+var _authored_rig_active := false
 var ability_controller: Node
 var _gravity := 9.8
 
@@ -71,13 +72,12 @@ func _ready() -> void:
 	floor_snap_length = MAX_STEP_HEIGHT + 0.08
 	floor_max_angle = deg_to_rad(48.0)
 	_build_collision()
-	_build_purrian_placeholder()
+	_build_character_visual()
 	_build_camera()
 	if not GameState.equipment_changed.is_connected(_on_equipment_changed):
 		GameState.equipment_changed.connect(_on_equipment_changed)
 	_apply_database_stats()
 	_setup_abilities()
-	_try_use_published_purrian()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	stats_changed.emit(health, max_health, stamina, max_stamina)
 
@@ -702,36 +702,25 @@ func _on_equipment_changed(_slot_id: String, _item_id: String) -> void:
 	_update_equipment_visual()
 	stats_changed.emit(health, max_health, stamina, max_stamina)
 
-func _try_use_published_purrian() -> void:
-	if not is_instance_valid(KostkaDB) or KostkaDB.project.is_empty():
-		return
-	var models: Variant = KostkaDB.project.get("assets", {}).get("models", [])
-	if not models is Array:
-		return
-	var selected: Dictionary = {}
-	for raw_asset in models:
-		if not raw_asset is Dictionary:
-			continue
-		var character: Dictionary = raw_asset.get("character", {})
-		if str(raw_asset.get("id", "")) == "purrianin_baza":
-			selected = raw_asset
-			break
-		if str(raw_asset.get("category", "")) == "character" and str(character.get("race_id", "")) == "purrianie" and str(character.get("part_type", "")) == "complete":
-			selected = raw_asset
-	if selected.is_empty():
-		return
-	var mesh: ArrayMesh = KostkaDB.build_voxel_mesh(selected)
-	if mesh.get_surface_count() == 0:
-		return
-	var published_root := Node3D.new()
-	published_root.name = "PublishedPurrianModel"
-	published_root.rotation.y = PI
-	add_child(published_root)
-	var instance := MeshInstance3D.new()
-	instance.name = str(selected.get("name", "Purrian"))
-	instance.mesh = mesh
-	published_root.add_child(instance)
-	_visual.visible = false
+func _build_character_visual() -> void:
+	if is_instance_valid(KostkaDB) and not KostkaDB.project.is_empty():
+		var race_id := str(KostkaDB.project.get("settings", {}).get("player_race", "purrianie"))
+		var rig: Dictionary = KostkaDB.find_character_rig(race_id, "male", "body_type_1")
+		if not rig.is_empty():
+			_visual = KostkaDB.create_character_rig_model(str(rig.get("id", "")))
+			var body_visual := _visual.get_node_or_null("body/Visual")
+			var head_visual := _visual.get_node_or_null("head/Visual")
+			if body_visual is MeshInstance3D and head_visual is MeshInstance3D:
+				_visual.name = "PurrianAvatar"
+				_visual.set_meta("runtime_character_source", "cubeforge_rig")
+				add_child(_visual)
+				_authored_rig_active = true
+				_sword = _visual.get_node_or_null("weapon") as Node3D
+				_update_equipment_visual()
+				return
+			_visual.free()
+			_visual = null
+	_build_purrian_placeholder()
 
 func _build_collision() -> void:
 	var shape_node := CollisionShape3D.new()
@@ -816,6 +805,9 @@ func _update_class_visual() -> void:
 	_update_equipment_visual()
 
 func _update_equipment_visual() -> void:
+	if _authored_rig_active:
+		_rebuild_authored_rig_equipment()
+		return
 	var weapon_id := str(GameState.equipped.get("weapon", ""))
 	var weapon: Dictionary = KostkaDB.get_entry("items", weapon_id) if is_instance_valid(KostkaDB) and not weapon_id.is_empty() else {}
 	var is_staff := str(weapon.get("weapon_skill", "")) == "kostury"
@@ -826,6 +818,33 @@ func _update_equipment_visual() -> void:
 	if is_instance_valid(_amulet_visual):
 		_amulet_visual.visible = str(GameState.equipped.get("amulet", "")) == "amulet_straznika_gaju"
 	_rebuild_wearables()
+
+
+func _rebuild_authored_rig_equipment() -> void:
+	if not is_instance_valid(_visual) or not is_instance_valid(KostkaDB):
+		return
+	for socket_name in KostkaDB.EQUIPMENT_SOCKET_PARENTS.keys():
+		var socket := _visual.find_child(str(socket_name), true, false) as Node3D
+		if socket == null:
+			continue
+		for child in socket.get_children():
+			if child.has_meta("equipment_slot"):
+				socket.remove_child(child)
+				child.queue_free()
+	_sword = _visual.get_node_or_null("weapon") as Node3D
+	for game_slot in GameState.EQUIPMENT_SLOTS:
+		var item_id := str(GameState.equipped.get(game_slot, ""))
+		if item_id.is_empty():
+			continue
+		var item: Dictionary = KostkaDB.get_entry("items", item_id)
+		if item.is_empty():
+			continue
+		var authored_slot := str(item.get("slot", ""))
+		if game_slot == "weapon" and authored_slot not in ["main_hand", "two_hand"]:
+			authored_slot = "main_hand"
+		elif game_slot in ["ring_1", "ring_2"]:
+			authored_slot = "ring"
+		KostkaDB.attach_item_to_character_rig(_visual, item_id, authored_slot)
 
 
 func _rebuild_wearables() -> void:
@@ -953,12 +972,12 @@ func _animate_movement(delta: float) -> void:
 	_visual.position.y = lerpf(_visual.position.y, (0.01 if _climbing else (0.025 if moving else 0.012)) * sin(phase), minf(1.0, delta * 10.0))
 	var swing := sin(phase) * (0.56 if _climbing else (0.48 if moving else 0.03))
 	var body := _visual.get_node_or_null("Body")
-	if body == null:
+	var left_leg := body.get_node_or_null("LeftLeg") as Node3D if body != null else _visual.get_node_or_null("leg_l") as Node3D
+	var right_leg := body.get_node_or_null("RightLeg") as Node3D if body != null else _visual.get_node_or_null("leg_r") as Node3D
+	var left_arm := body.get_node_or_null("LeftUpperArm") as Node3D if body != null else _visual.get_node_or_null("arm_l") as Node3D
+	var right_arm := body.get_node_or_null("RightUpperArm") as Node3D if body != null else _visual.get_node_or_null("arm_r") as Node3D
+	if left_leg == null and right_leg == null and left_arm == null and right_arm == null:
 		return
-	var left_leg := body.get_node_or_null("LeftLeg") as Node3D
-	var right_leg := body.get_node_or_null("RightLeg") as Node3D
-	var left_arm := body.get_node_or_null("LeftUpperArm") as Node3D
-	var right_arm := body.get_node_or_null("RightUpperArm") as Node3D
 	if _climbing:
 		if left_leg: left_leg.rotation.x = -swing * 0.7
 		if right_leg: right_leg.rotation.x = swing * 0.7
