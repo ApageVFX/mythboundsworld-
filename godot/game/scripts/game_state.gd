@@ -1,6 +1,7 @@
 extends Node
 
 const Text = preload("res://scripts/localization/game_text.gd")
+const DungeonRuns = preload("res://scripts/world/dungeon_run_state.gd")
 
 signal state_changed
 signal message_requested(text: String)
@@ -72,6 +73,7 @@ var world_state: Dictionary = {
 	"placed_camps": {},
 	"rest_encounters": {},
 	"regional_resources": {},
+	"dungeon_runs": {},
 }
 var player_position := Vector3.ZERO
 var _database: Node
@@ -169,6 +171,45 @@ func mark_boss_defeated(boss_id: String) -> bool:
 func is_boss_defeated(boss_id: String) -> bool:
 	var defeated: Dictionary = world_state.get("defeated_bosses", {})
 	return bool(defeated.get(boss_id, false))
+
+
+func ensure_dungeon_run(dungeon_id: String, region_context: Dictionary,
+		dungeon_index: int = 0) -> Dictionary:
+	return DungeonRuns.ensure_run(world_state, dungeon_id, region_context, dungeon_index)
+
+
+func enter_dungeon_run(dungeon_id: String, region_context: Dictionary = {},
+		dungeon_index: int = 0) -> Dictionary:
+	var day := int((world_state.get("world_time", {}) as Dictionary).get("day", 1))
+	var run := DungeonRuns.enter_run(world_state, dungeon_id, day, region_context, dungeon_index)
+	if not run.is_empty():
+		state_changed.emit()
+	return run
+
+
+func leave_dungeon_run(dungeon_id: String) -> bool:
+	var day := int((world_state.get("world_time", {}) as Dictionary).get("day", 1))
+	if not DungeonRuns.leave_run(world_state, dungeon_id, day):
+		return false
+	state_changed.emit()
+	autosave()
+	return true
+
+
+func mark_dungeon_spawn_killed(dungeon_id: String, spawn_id: String) -> bool:
+	if not DungeonRuns.mark_spawn_killed(world_state, dungeon_id, spawn_id):
+		return false
+	state_changed.emit()
+	return true
+
+
+func complete_dungeon_run(dungeon_id: String) -> bool:
+	if not DungeonRuns.mark_cleared(world_state, dungeon_id):
+		return false
+	state_changed.emit()
+	autosave()
+	return true
+
 
 func consume_item(item_id: String) -> bool:
 	if int(inventory.get(item_id, 0)) <= 0:
@@ -463,6 +504,7 @@ func import_state(payload: Dictionary) -> bool:
 		"placed_camps": {},
 		"rest_encounters": {},
 		"regional_resources": {},
+		"dungeon_runs": {},
 	}).duplicate(true)
 	var position: Array = parsed.get("player_position", [0.0, 0.0, 0.0])
 	if position.size() >= 3:
@@ -517,6 +559,7 @@ func reset_progress() -> void:
 		"placed_camps": {},
 		"rest_encounters": {},
 		"regional_resources": {},
+		"dungeon_runs": {},
 	}
 	player_position = Vector3.ZERO
 	if player_class != previous_class or specialization != previous_specialization:
@@ -557,6 +600,8 @@ func _migrate_save_payload(payload: Dictionary) -> Dictionary:
 		migrated_world["rest_encounters"] = {}
 	if not migrated_world.has("regional_resources"):
 		migrated_world["regional_resources"] = {}
+	if not migrated_world.has("dungeon_runs"):
+		migrated_world["dungeon_runs"] = {}
 	migrated["world_state"] = migrated_world
 	var migrated_equipped := _normalize_equipped(migrated.get("equipped", {}))
 	if source_version < 6:
