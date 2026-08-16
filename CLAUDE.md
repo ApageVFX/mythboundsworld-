@@ -3,8 +3,9 @@
 Zanim zmienisz jakikolwiek plik, przeczytaj:
 
 1. `AI_COLLABORATION.md`
-2. `docs/HANDOFF_2026_07_20.md`
-3. jeśli pracujesz przez bridge: `docs/AI_BRIDGE.md`
+2. `docs/HANDOFF_DLA_CLAUDE.md` — aktualny stan projektu i kolejny bezpieczny krok
+3. `docs/HANDOFF_2026_07_20.md` — starszy kontekst historyczny
+4. jeśli pracujesz przez bridge: `docs/AI_BRIDGE.md`
 
 Najważniejsze zasady:
 
