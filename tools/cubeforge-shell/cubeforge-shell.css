@@ -451,6 +451,19 @@ body.sidebar-collapsed .sidebar {
   color: var(--green2);
   font-size: 27px;
 }
+/* Pusta biblioteka to inny stan niz pusty wynik filtra. Tam gracz coz odfiltrowal
+   i chce wrocic; tutaj nie ma jeszcze nic wlasnego, wiec dajemy wiecej oddechu
+   i mocniejsze wezwanie do dzialania. Bez tej reguly modyfikator nic nie robil. */
+.asset-empty-onboarding {
+  min-height: 296px;
+  gap: 22px;
+  background: linear-gradient(160deg, var(--panel2), var(--panel));
+  border-color: #35e5d329;
+}
+.asset-empty-onboarding .asset-empty-icon {
+  border-color: #35e5d370;
+  background: #35e5d316;
+}
 .asset-empty p { margin: 4px 0; color: var(--muted); }
 .asset-category-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
 .asset-category-chips span {

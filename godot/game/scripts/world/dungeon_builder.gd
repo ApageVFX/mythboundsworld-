@@ -6,6 +6,7 @@ extends RefCounted
 
 const Layout := preload("res://scripts/world/dungeon_layout.gd")
 const Cells := preload("res://scripts/world/dungeon_cells.gd")
+const Landmarks := preload("res://scripts/world/dungeon_landmarks.gd")
 const VoxelMaterials := preload("res://scripts/materials/voxel_material_library.gd")
 
 const CELL := 1.0
@@ -25,6 +26,10 @@ static func build(parent: Node3D, layout_seed: int, tier: int,
 	var layout := Layout.generate(layout_seed, tier, int(options.get("budget_override", 0)))
 	var cell_data := Cells.from_layout(layout)
 	var cells: Dictionary = cell_data.get("cells", {})
+	# Komnaty-landmarki wycinaja ksztalt wnetrza (filary, zapadnia, wneki,
+	# podest) ZANIM policzymy podloge, sufit i sciany. Sama topologia nasyca sie
+	# szybko - bez tego trzydziesci lochow czyta sie jak trzy.
+	var landmarks := Landmarks.apply(layout, cells)
 	var floor_y := float(options.get("floor_y", 0.0))
 	var root := Node3D.new()
 	root.name = str(options.get("node_name", "ProceduralDungeon_%d" % layout_seed))
@@ -35,6 +40,8 @@ static func build(parent: Node3D, layout_seed: int, tier: int,
 	root.set_meta("segment_count", (layout.get("segments", []) as Array).size())
 	root.set_meta("cell_count", cells.size())
 	root.set_meta("doorway_count", (cell_data.get("doorways", []) as Array).size())
+	root.set_meta("landmark_count", landmarks.size())
+	root.set_meta("landmark_kinds", landmarks.map(func(entry): return entry["kind"]))
 	root.set_meta("layout", layout.duplicate(true))
 	if parent != null:
 		parent.add_child(root)

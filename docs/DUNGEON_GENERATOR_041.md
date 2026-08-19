@@ -186,9 +186,20 @@ To jest też miejsce na twoją pracę ręczną w Modelerze — Codex dodał już
 konstrukcyjne (`dungeon_room`, `dungeon_corridor`, `dungeon_stairs`) i wyposażenie.
 Im więcej autorskich komnat wrzucisz do puli, tym później pojawi się powtarzalność.
 
-Kroki 1–3 dowożą oś „topologia”. Pozostałe osie to bloki po nich — i szczerze:
-**bez nich lochy będą się powtarzać.** Sam generator grafu to konieczne minimum,
-nie rozwiązanie problemu unikatowości.
+### Stan osi
+
+- **Topologia** — zrobione (`dungeon_layout.gd`).
+- **Komnaty-landmarki** — zrobione (`dungeon_landmarks.gd`). Cztery wzory
+  stemplowane na komnatach: `pillar_hall`, `monolith_hall`, `octagon_hall`,
+  `inner_sanctum`. Nie wymagają żadnych nowych modeli, bo zmieniają sam kształt
+  wnętrza; assety mogą dojść później jako dekoracja.
+  Liczba per tier: 1 / 1 / 2 / 3.
+- **Motyw i paleta per biom** — do zrobienia, największy pozostały zysk.
+- **Poziomy pionowe** (`dungeon_stairs`) — do zrobienia.
+
+Uwaga na kierunek działania wzorów: usunięcie komórki z `cells` **nie robi dziury
+w podłodze**, tylko zostawia lity kamień, bo ściany generują się wokół każdej
+pustki. Dlatego wzory nazywają się tym, czym faktycznie są.
 
 ## 8. Potwory proceduralne — interfejs, nie implementacja
 
