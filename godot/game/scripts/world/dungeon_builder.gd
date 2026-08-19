@@ -7,6 +7,8 @@ extends RefCounted
 const Layout := preload("res://scripts/world/dungeon_layout.gd")
 const Cells := preload("res://scripts/world/dungeon_cells.gd")
 const Landmarks := preload("res://scripts/world/dungeon_landmarks.gd")
+const Themes := preload("res://scripts/world/dungeon_themes.gd")
+const Props := preload("res://scripts/world/dungeon_props.gd")
 const VoxelMaterials := preload("res://scripts/materials/voxel_material_library.gd")
 
 const CELL := 1.0
@@ -26,10 +28,13 @@ static func build(parent: Node3D, layout_seed: int, tier: int,
 	var layout := Layout.generate(layout_seed, tier, int(options.get("budget_override", 0)))
 	var cell_data := Cells.from_layout(layout)
 	var cells: Dictionary = cell_data.get("cells", {})
-	# Komnaty-landmarki wycinaja ksztalt wnetrza (filary, zapadnia, wneki,
-	# podest) ZANIM policzymy podloge, sufit i sciany. Sama topologia nasyca sie
-	# szybko - bez tego trzydziesci lochow czyta sie jak trzy.
+	# Komnaty-landmarki wycinaja ksztalt wnetrza ZANIM policzymy podloge, sufit
+	# i sciany. Sama topologia nasyca sie szybko - bez tego trzydziesci lochow
+	# czyta sie jak trzy.
 	var landmarks := Landmarks.apply(layout, cells)
+	# Motyw zmienia wylacznie kolory i rodzine tekstury, wiec dziala na gotowej
+	# geometrii. Wedlug kontraktu to najmocniejsza os roznorodnosci.
+	var theme := Themes.pick(layout_seed, str(options.get("biome_id", "")))
 	var floor_y := float(options.get("floor_y", 0.0))
 	var root := Node3D.new()
 	root.name = str(options.get("node_name", "ProceduralDungeon_%d" % layout_seed))
@@ -40,6 +45,8 @@ static func build(parent: Node3D, layout_seed: int, tier: int,
 	root.set_meta("segment_count", (layout.get("segments", []) as Array).size())
 	root.set_meta("cell_count", cells.size())
 	root.set_meta("doorway_count", (cell_data.get("doorways", []) as Array).size())
+	root.set_meta("theme_id", str(theme.get("id", "")))
+	root.set_meta("theme_name", str(theme.get("name", "")))
 	root.set_meta("landmark_count", landmarks.size())
 	root.set_meta("landmark_kinds", landmarks.map(func(entry): return entry["kind"]))
 	root.set_meta("layout", layout.duplicate(true))
@@ -51,13 +58,27 @@ static func build(parent: Node3D, layout_seed: int, tier: int,
 	var wall_transforms := _wall_transforms(cells, floor_y)
 	var torch_transforms := _torch_transforms(layout, cells, floor_y)
 	_add_multimesh(root, "FloorTiles", Vector3(CELL, FLOOR_THICKNESS, CELL),
-		VoxelMaterials.create_material("stone", Color("#817d76"), 8), floor_transforms)
+		_theme_material(theme, "floor"), floor_transforms)
 	_add_multimesh(root, "CeilingTiles", Vector3(CELL, CEILING_THICKNESS, CELL),
-		VoxelMaterials.create_material("stone", Color("#595a5d"), 8), ceiling_transforms)
+		_theme_material(theme, "ceiling"), ceiling_transforms)
 	_add_multimesh(root, "WallTiles", Vector3(WALL_THICKNESS, ROOM_HEIGHT, WALL_THICKNESS),
-		VoxelMaterials.create_material("stone", Color("#6c6965"), 8), wall_transforms)
+		_theme_material(theme, "wall"), wall_transforms)
 	_add_multimesh(root, "TorchEmbers", Vector3(0.24, 0.42, 0.24),
-		VoxelMaterials.create_material("ore", Color("#f5a442"), 8), torch_transforms)
+		_theme_material(theme, "ember"), torch_transforms)
+
+	# Wykonczenie: skrzynie, kosci i gruz. Bez kolizji i bez usuwania komorek,
+	# wiec nie rusza ani budzetu fizyki, ani przejezdnosci.
+	var props := Props.place(layout, cells, str(theme.get("id", "")), floor_y)
+	var prop_colors := Props.colors(str(theme.get("id", "")))
+	_add_multimesh(root, "PropChests", Props.CHEST_SIZE,
+		VoxelMaterials.create_material("wood", Color(str(prop_colors["chest"])), 8),
+		props["chests"])
+	_add_multimesh(root, "PropBones", Props.BONE_SIZE,
+		VoxelMaterials.create_material("fabric", Color(str(prop_colors["bone"])), 8),
+		props["bones"])
+	_add_multimesh(root, "PropDebris", Props.DEBRIS_SIZE,
+		VoxelMaterials.create_material("stone", Color(str(prop_colors["debris"])), 8),
+		props["debris"])
 
 	var collision_body := _add_collisions(root, layout, cell_data, cells, floor_y)
 	var markers := _add_markers(root, layout, floor_y)
@@ -68,12 +89,23 @@ static func build(parent: Node3D, layout_seed: int, tier: int,
 	root.set_meta("ceiling_instance_count", ceiling_transforms.size())
 	root.set_meta("wall_instance_count", wall_transforms.size())
 	root.set_meta("torch_instance_count", torch_transforms.size())
-	root.set_meta("draw_group_count", 4)
+	root.set_meta("chest_count", (props["chests"] as Array).size())
+	root.set_meta("prop_instance_count", (props["bones"] as Array).size() + (props["debris"] as Array).size())
+	root.set_meta("chest_positions", props["chest_positions"])
+	root.set_meta("draw_group_count", 7)
 	root.set_meta("collision_shape_count", collision_body.get_child_count())
 	root.set_meta("real_light_count", light_count)
 	root.set_meta("spawn_marker_count", int(markers.get("spawn_count", 0)))
 	root.set_meta("layout_fingerprint", _fingerprint(layout, torch_transforms))
 	return root
+
+
+## Material powierzchni wprost z motywu. Rodzina wskazuje teksture, kolor ja
+## przebarwia - dlatego jeden motyw wystarczy, zeby loch czytal sie inaczej.
+static func _theme_material(theme: Dictionary, key: String) -> StandardMaterial3D:
+	var surface: Dictionary = Themes.surface(theme, key)
+	return VoxelMaterials.create_material(
+		str(surface.get("family", "stone")), Color(str(surface.get("color", "#817d76"))), 8)
 
 
 static func clear(parent: Node3D, dungeon_id: String) -> void:

@@ -24,6 +24,8 @@ const DEFAULT_VIEW_RADIUS_CHUNKS := 0
 const DEFAULT_DETAIL_RADIUS_CHUNKS := 0
 const DEFAULT_DECORATIONS_PER_CHUNK := 32
 const DEFAULT_BUILD_BUDGET := 2
+const VoxelLod := preload("res://scripts/world/voxel_lod.gd")
+
 const DEFAULT_TREE_MODEL_REF := "cubeforge://models/drzewo_bazowe"
 const DEFAULT_TREE_SCALE_MIN := 1.35
 const DEFAULT_TREE_SCALE_MAX := 1.70
@@ -355,6 +357,7 @@ func _add_chunk_detail(coord: Vector2i, chunk: Node3D, chunk_seed: int) -> void:
 	var fingerprint_parts := PackedStringArray()
 	var decoration_instances := 0
 	var multimesh_groups := 0
+	var decoration_lod := VoxelLod.level_for_ring(_terrain_ring(coord))
 	var group_names := ["grass", "flowers", "stones", "trees", "trunks", "crowns"]
 	for variant_index in range(_tree_variant_count):
 		group_names.append("trees_%d" % variant_index)
@@ -362,7 +365,7 @@ func _add_chunk_detail(coord: Vector2i, chunk: Node3D, chunk_seed: int) -> void:
 		var transforms: Array[Transform3D] = decoration_data.get(group_name, [] as Array[Transform3D])
 		if transforms.is_empty():
 			continue
-		_add_multimesh(detail, group_name, transforms)
+		_add_multimesh(detail, group_name, transforms, decoration_lod)
 		if group_name in ["trees", "trunks"] or group_name.begins_with("trees_"):
 			_add_tree_colliders(chunk, transforms)
 		decoration_instances += transforms.size()
@@ -639,19 +642,30 @@ func _is_decoration_excluded(local_position: Vector3, coord: Vector2i) -> bool:
 	return false
 
 
-func _add_multimesh(chunk: Node3D, group_name: String, transforms: Array[Transform3D]) -> void:
+## `lod` wybiera grubsza siatke dla dalszych pierscieni. Sonda wydajnosci
+## pokazala, ze drzewa to okolo 95% prymitywow otwartego swiata, wiec to
+## najwazniejsze miejsce w calym streamingu.
+func _add_multimesh(chunk: Node3D, group_name: String, transforms: Array[Transform3D],
+		lod: int = 0) -> void:
+	var mesh_key := group_name
+	if lod > 0 and _shared_meshes.has("%s_lod%d" % [group_name, lod]):
+		mesh_key = "%s_lod%d" % [group_name, lod]
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = _shared_meshes[group_name]
+	multimesh.mesh = _shared_meshes[mesh_key]
 	multimesh.instance_count = transforms.size()
 	for index in range(transforms.size()):
 		multimesh.set_instance_transform(index, transforms[index])
 	var instance := MultiMeshInstance3D.new()
 	instance.name = group_name.capitalize()
 	instance.multimesh = multimesh
+	# Cien kosztuje drugi przebieg po calej geometrii. Przy drzewie po 4700
+	# trojkatow to podwojenie rachunku, a cienia z 30 metrow i tak nie widac.
+	var casts_shadow := (group_name in ["trees", "trunks", "crowns"]
+		or group_name.begins_with("trees_")) and lod <= 1
 	instance.cast_shadow = (
 		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if group_name in ["trees", "trunks", "crowns"] or group_name.begins_with("trees_")
+		if casts_shadow
 		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	)
 	chunk.add_child(instance)
@@ -678,10 +692,22 @@ func _create_shared_resources() -> void:
 				continue
 			var tree_mesh: ArrayMesh = database.build_voxel_mesh(tree_asset)
 			if tree_mesh.get_surface_count() > 0:
-				_shared_meshes["trees_%d" % _tree_variant_count] = tree_mesh
+				var group := "trees_%d" % _tree_variant_count
+				_shared_meshes[group] = tree_mesh
+				# Grubsze warianty tego samego drzewa dla dalszych pierscieni.
+				# Budowane raz przy starcie, wiec streaming ich nie kosztuje.
+				for level in range(1, VoxelLod.FACTORS.size()):
+					var reduced := VoxelLod.reduce(tree_asset, level)
+					var reduced_mesh: ArrayMesh = database.build_voxel_mesh(reduced)
+					if reduced_mesh.get_surface_count() > 0:
+						_shared_meshes["%s_lod%d" % [group, level]] = reduced_mesh
 				_tree_variant_count += 1
 	if _tree_variant_count > 0:
 		_shared_meshes["trees"] = _shared_meshes["trees_0"]
+		for level in range(1, VoxelLod.FACTORS.size()):
+			var key := "trees_0_lod%d" % level
+			if _shared_meshes.has(key):
+				_shared_meshes["trees_lod%d" % level] = _shared_meshes[key]
 	# Roznice na poziomie pojedynczych kratek sa w vertex colors terenu. Palety
 	# chunkow pozostaja niemal identyczne, zeby nie bylo widac kwadratowych szwow.
 	for color in GROUND_COLORS:

@@ -194,8 +194,20 @@ Im więcej autorskich komnat wrzucisz do puli, tym później pojawi się powtarz
   `inner_sanctum`. Nie wymagają żadnych nowych modeli, bo zmieniają sam kształt
   wnętrza; assety mogą dojść później jako dekoracja.
   Liczba per tier: 1 / 1 / 2 / 3.
-- **Motyw i paleta per biom** — do zrobienia, największy pozostały zysk.
-- **Poziomy pionowe** (`dungeon_stairs`) — do zrobienia.
+- **Motyw i paleta per biom** — zrobione (`dungeon_themes.gd`). Sześć motywów:
+  `quarry`, `ossuary`, `flooded`, `overgrown`, `emberforge`, `timbered`.
+  Każdy opisuje cztery powierzchnie (podłoga, sufit, ściana, żar pochodni)
+  rodziną tekstury i kolorem, więc działa na gotowej geometrii bez nowych
+  modeli. Biom zawęża pulę — w łąki nie trafi zarzewie. Wybór deterministyczny
+  z `layout_seed`, osobnym strumieniem losowym niż układ i landmarki.
+- **Obsada i propsy** — wykończenie zrobione (`dungeon_props.gd`): skrzynie,
+  kości i gruz, wszystko sterowane motywem. Skrzynia w sali bossa jest
+  gwarantowana (D-053), ukryte pokoje dostają własną. Propsy **nie usuwają
+  komórek i nie dostają kolizji** — dlatego nie mogą odciąć trasy ani rozdać
+  fizyce nowych kształtów; wąskim gardłem lochu są kolizje, nie rysowanie.
+  Obsada przeciwników per motyw — do zrobienia.
+- **Poziomy pionowe** (`dungeon_stairs`) — do zrobienia. To jedyna oś, która
+  wymaga przejścia komórek z `Vector2i` na model 3D, więc jest najdroższa.
 
 Uwaga na kierunek działania wzorów: usunięcie komórki z `cells` **nie robi dziury
 w podłodze**, tylko zostawia lity kamień, bo ściany generują się wokół każdej
