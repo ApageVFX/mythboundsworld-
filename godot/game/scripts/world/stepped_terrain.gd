@@ -41,7 +41,12 @@ var world_seed: int
 var chunk_size: int
 var cell_size: float
 var _flatten_regions: Array = []
+var _carve_regions: Array = []
 var _level_cache: Dictionary = {}
+var _carve_cache: Dictionary = {}
+
+## Wartownik w cache wyciec: komorka istnieje i ma normalna powierzchnie.
+const NOT_CARVED := -2147483648
 
 ## Szerokosc obwodki, na ktorej plaski plac przechodzi w naturalny teren.
 const FLATTEN_APRON := 6.0
@@ -87,11 +92,73 @@ func set_flatten_regions(regions: Array) -> void:
 			"apron": maxf(apron, 0.0),
 		})
 	_level_cache.clear()
+	_carve_cache.clear()
 	# Poziom docelowy liczymy PO wyczyszczeniu cache, korzystajac z terenu
 	# naturalnego - stad osobna petla.
 	for region in _flatten_regions:
 		if int(region["level"]) == 2147483647:
 			region["level"] = _median_natural_level(region["rect"])
+
+
+## Wyciecia terenu: kolumny, ktore znikaja, bo ta przestrzen nalezy juz do
+## czegos innego - dzis do lochu.
+##
+## Teren jest POWIERZCHNIA z kolizja, nie brylą. Kiedy powierzchnia przechodzi
+## przez wnetrze sali, gracz dostaje w srodku niewidzialna sciane, a rampa
+## wejsciowa konczy sie w litym zboczu. Nie da sie usunac "tylko tej czesci
+## ziemi" - kolumne mozna albo zostawic, albo zdjac w calosci. Zdjeta kolumna
+## odslania to, co jest pod nia: dach lochu ma wlasna kolizje, wiec gracz staje
+## na kamieniu zamiast wpasc w dziure.
+##
+## Przyjmuje `{"rect": Rect2, "min_y": float, "floor_y": float}`:
+##   min_y   - kolumna znika, gdy jej powierzchnia lezy PONIZEJ tej wysokosci.
+##             Nad komorami podajemy poziom sufitu, wiec wycina sie wylacznie
+##             to, co i tak nie miescilo sie pod ziemia - las nad lochem
+##             zostaje nietkniety. Bardzo duze min_y wycina bezwarunkowo,
+##             i tak kopiemy row przed wejsciem.
+##   floor_y - dokad schodza sciany wykopu. Bez tego wyciecie byloby dziura
+##             bez krawedzi, widoczna z boku jako nieskonczenie cienka kartka.
+func set_carve_regions(regions: Array) -> void:
+	_carve_regions.clear()
+	for entry in regions:
+		if not (entry is Dictionary):
+			continue
+		var rect: Rect2 = entry.get("rect", Rect2())
+		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			continue
+		_carve_regions.append({
+			"rect": rect,
+			"min_y": float(entry.get("min_y", -1.0e9)),
+			"floor_y": float(entry.get("floor_y", -1.0e9)),
+		})
+	_carve_cache.clear()
+
+
+## Poziom dna wykopu dla wycietej komorki albo NOT_CARVED, gdy kolumna zostaje.
+##
+## Przy pustej liscie wyciec wychodzi natychmiast - swiaty bez lochow nie placa
+## za ten mechanizm ani jednego porownania.
+func carve_floor_level(global_cell: Vector2i) -> int:
+	if _carve_regions.is_empty():
+		return NOT_CARVED
+	if _carve_cache.has(global_cell):
+		return _carve_cache[global_cell]
+	var sample := Vector2(
+		(global_cell.x + 0.5) * cell_size,
+		(global_cell.y + 0.5) * cell_size
+	)
+	var height := float(get_level_for_cell(global_cell)) * STEP_HEIGHT
+	var result := NOT_CARVED
+	for region in _carve_regions:
+		var rect: Rect2 = region["rect"]
+		if not rect.has_point(sample):
+			continue
+		if height >= float(region["min_y"]):
+			continue
+		result = int(floor(float(region["floor_y"]) / STEP_HEIGHT))
+		break
+	_carve_cache[global_cell] = result
+	return result
 
 
 ## Mediana naturalnych poziomow w prostokacie - odporna na pojedyncza kolumne
@@ -520,6 +587,13 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 
 	for local_z in range(CELLS_PER_CHUNK):
 		for local_x in range(CELLS_PER_CHUNK):
+			var global_cell := chunk_coord * CELLS_PER_CHUNK + Vector2i(local_x, local_z)
+			# Kolumna wycieta nie dostaje ani gornej scianki, ani wlasnych scian
+			# bocznych. Znika razem z kolizja, bo kolizja terenu powstaje z tej
+			# samej siatki - to wlasnie otwiera row wejsciowy i zdejmuje
+			# niewidzialna sciane z wnetrza lochu.
+			if carve_floor_level(global_cell) != NOT_CARVED:
+				continue
 			var level := levels[local_z * CELLS_PER_CHUNK + local_x]
 			min_level = mini(min_level, level)
 			max_level = maxi(max_level, level)
@@ -528,7 +602,6 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 			var x1 := x0 + cell_size
 			var z0 := local_z * cell_size
 			var z1 := z0 + cell_size
-			var global_cell := chunk_coord * CELLS_PER_CHUNK + Vector2i(local_x, local_z)
 			var slope := get_slope_steps(global_cell)
 			var jitter := _cell_jitter(global_cell)
 			var wx := (global_cell.x + 0.5) * cell_size
@@ -556,7 +629,14 @@ func build_chunk(chunk_coord: Vector2i) -> Dictionary:
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	# Chunk w calosci wyciety nie ma ani jednego wierzcholka, a dodanie pustej
+	# powierzchni jest bledem w Godocie. Zwracamy pusta siatke - kolizja tez
+	# z niej powstaje, wiec w tym miejscu po prostu nie ma terenu.
+	if not vertices.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	else:
+		min_level = 0
+		max_level = 0
 	return {
 		"mesh": mesh,
 		"levels": levels,
@@ -578,7 +658,11 @@ func _add_step_wall(
 	x0: float, x1: float, z0: float, z1: float,
 	height: float, level: int, jitter: float, tint: float
 ) -> void:
-	var neighbor_level := get_level_for_cell(global_cell + direction)
+	var neighbour := global_cell + direction
+	# Sasiad wyciety nie ma juz powierzchni, wiec sciana schodzi do dna wykopu.
+	# Bez tego row wejsciowy bylby dziura o zerowej grubosci krawedzi.
+	var carved := carve_floor_level(neighbour)
+	var neighbor_level := carved if carved != NOT_CARVED else get_level_for_cell(neighbour)
 	if neighbor_level >= level:
 		return
 	var neighbor_height := float(neighbor_level) * STEP_HEIGHT

@@ -43,7 +43,15 @@ func _run() -> void:
 	await process_frame
 	_check(paused and menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "opening pauses the world and releases the mouse")
 	var panel: Rect2 = menu.get_panel_rect()
-	_check(panel.position.x >= 0.0 and panel.position.y >= 0.0 and panel.end.x <= 1280.0 and panel.end.y <= 720.0, "1120x640 panel fits the base viewport")
+	# Granice bierzemy z rzeczywistego obszaru rysowania, nie ze stalej 1280x720.
+	# Po wprowadzeniu window/stretch/scale baza w jednostkach canvas jest wieksza
+	# od rozmiaru okna, wiec zaszyta liczba przestala opisywac ekran. Regula sie
+	# nie zmienia - panel ma sie miescic w widocznym obszarze - zmienia sie tylko
+	# sposob, w jaki ten obszar poznajemy.
+	var canvas: Vector2 = root.get_visible_rect().size
+	_check(panel.position.x >= 0.0 and panel.position.y >= 0.0
+		and panel.end.x <= canvas.x and panel.end.y <= canvas.y,
+		"panel fits the visible canvas (%.0fx%.0f)" % [canvas.x, canvas.y])
 	_check(menu.get_visible_profession_ids() == PackedStringArray(["mining", "herbalism", "fishing", "first_aid", "alchemy", "blacksmithing"]), "menu exposes six professions in a stable player-facing order")
 	var first_aid: Dictionary = menu.get_selected_profession_snapshot()
 	_check(str(first_aid.id) == "first_aid" and str(first_aid.display_name) == "First Aid", "First Aid is the default English profession")

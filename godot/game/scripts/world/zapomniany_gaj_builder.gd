@@ -24,12 +24,26 @@ const DEFAULT_SEED := 200731
 
 ## Rozmiar komorki ukladu w metrach.
 const CELL := 1.0
-## Jak gleboko pod powierzchnia lezy posadzka lochu.
-const DEPTH := 9.0
 ## Wysokosc wnetrza od posadzki do sufitu.
-const ROOM_HEIGHT := 5.0
+## Ta sama wysokosc co w lochach proceduralnych - tutorial nie moze byc
+## ciasniejszy od tego, co gracz zobaczy pozniej.
+const ROOM_HEIGHT := 9.0
 const WALL_THICKNESS := 1.0
 const CEILING_THICKNESS := 1.0
+## Ile litej skaly zostaje MIEDZY sufitem lochu a powierzchnia terenu.
+##
+## To jedyny margines, ktory trzyma loch pod ziemia. Teren nie jest bryla,
+## tylko powierzchnia z kolizja: gdy sufit wyjdzie ponad nia, powierzchnia
+## przechodzi przez wnetrze sali i gracz ma w srodku niewidzialna sciane.
+## Dokladnie to sie stalo przy podniesieniu ROOM_HEIGHT z 5 na 9 m - caly
+## trzymetrowy zapas zostal zjedzony i loch "wypelnil sie terenem".
+const ROCK_ABOVE_CEILING := 3.0
+## Jak gleboko pod powierzchnia lezy posadzka lochu.
+##
+## LICZONA, nie wpisana. Wpisana liczba byla cicha pulapka: wystarczylo podniesc
+## sufit i loch przestawal byc pod ziemia, a nic w kodzie o tym nie mowilo.
+## Teraz glebokosc podaza za wysokoscia sal sama.
+const DEPTH := ROOM_HEIGHT + CEILING_THICKNESS + ROCK_ABOVE_CEILING
 
 ## Uklad jest 2x wiekszy niz w wersji 1.
 ## v1: arena 13 x 13, korytarz 5 szeroki na 15 dlugi.
@@ -89,6 +103,7 @@ static func build(parent: Node3D, seed_value: int = DEFAULT_SEED) -> Node3D:
 	var floor_body := _add_floor_collision(root, cells)
 	var shell_body := _add_shell_collision(root, cells, ceiling_transforms)
 	var ruins_body := _add_ruins_collision(root, stone_transforms)
+	_add_ramp_collision(root, ramp_transforms)
 	_add_public_markers(root)
 	_add_discovery_area(root)
 
@@ -137,6 +152,31 @@ static func _layout_cells() -> Dictionary:
 			cells[Vector2i(x, z)] = true
 			cells[Vector2i(-x, z)] = true
 	return cells
+
+
+## Gorna krawedz sufitu wzgledem punktu zaczepienia lochu.
+## Powyzej tej wysokosci teren moze zostac - nie wchodzi juz do wnetrza.
+static func ceiling_top_offset() -> float:
+	return -DEPTH + ROOM_HEIGHT + CEILING_THICKNESS
+
+
+## Posadzka wzgledem punktu zaczepienia lochu.
+static func floor_offset() -> float:
+	return -DEPTH
+
+
+## Obrys rowu, ktory musi zostac wykopany przed wejsciem, wzgledem punktu
+## zaczepienia lochu.
+##
+## Rampa idzie wzdluz osi Z od konca korytarza w gore: 1 m do przodu na kazde
+## 0.5 m wzniosu, wiec jej dlugosc to dokladnie dwie glebokosci. Trzy metry
+## zapasu na koncu, zeby wylot nie stykal sie ze sciana wykopu.
+static func entrance_trench_rect() -> Rect2:
+	var half := float(PORTAL_HALF) * CELL + WALL_THICKNESS + 1.0
+	return Rect2(
+		Vector2(-half, float(CORRIDOR_END) * CELL),
+		Vector2(half * 2.0, DEPTH * 2.0 + 3.0)
+	)
 
 
 static func _floor_y() -> float:
@@ -363,6 +403,23 @@ static func _add_ruins_collision(root: Node3D, props: Array[Transform3D]) -> Sta
 	# Kolizje dostaja tylko kolumny (pierwsze cztery bryly) - glazy sa dekoracja.
 	for i in range(mini(4, props.size())):
 		_add_box(body, Vector3(2.2, ROOM_HEIGHT, 2.2), props[i].origin)
+	return body
+
+
+## Kolizja rampy wejsciowej i jej barierek.
+##
+## Rampa byla RYSOWANA, ale nie trafiala do zadnej funkcji kolizji - stopnie
+## istnialy tylko wizualnie i gracz przez nie przelatywal. Bryly bierzemy wprost
+## z transformat siatki, zeby to, co widac, i to, po czym da sie chodzic, nie
+## mogly sie rozjechac przy kolejnej zmianie ksztaltu rampy.
+static func _add_ramp_collision(root: Node3D, ramp: Array[Transform3D]) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "RampCollision"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	root.add_child(body)
+	for transform in ramp:
+		_add_box(body, transform.basis.get_scale(), transform.origin)
 	return body
 
 

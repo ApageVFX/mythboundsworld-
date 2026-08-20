@@ -69,8 +69,9 @@ static func place(layout: Dictionary, cells: Dictionary, theme_id: String,
 		# jako nagrode za znalezienie.
 		if kind == Layout.KIND_BOSS or kind == Layout.KIND_HIDDEN:
 			var spot := _corner_cell(cells, rect, rng)
-			if spot != null:
-				var position := Vector3(float(spot.x), floor_y + CHEST_SIZE.y * 0.5, float(spot.y))
+			if not spot.is_empty():
+				var cell: Vector2i = spot[0]
+				var position := Vector3(float(cell.x), floor_y + CHEST_SIZE.y * 0.5, float(cell.y))
 				chests.append(Transform3D(Basis.IDENTITY, position))
 				chest_positions.append(position)
 
@@ -112,7 +113,7 @@ static func colors(theme_id: String) -> Dictionary:
 ## sie w glab komnaty loch tieru 4 potrafilby zostac bez skrzyni, czyli bez
 ## nagrody z D-053. Dlatego od kazdego naroza schodzimy po przekatnej do
 ## srodka, az trafimy na podloge.
-static func _corner_cell(cells: Dictionary, rect: Rect2i, rng: Array):
+static func _corner_cell(cells: Dictionary, rect: Rect2i, rng: Array) -> Array[Vector2i]:
 	var inset := 1
 	var far := rect.position + rect.size - Vector2i.ONE
 	var corners := [
@@ -129,9 +130,9 @@ static func _corner_cell(cells: Dictionary, rect: Rect2i, rng: Array):
 		var step: Vector2i = corner["step"]
 		for i in range(depth):
 			if cells.has(candidate):
-				return candidate
+				return [candidate] as Array[Vector2i]
 			candidate += step
-	return null
+	return [] as Array[Vector2i]
 
 
 ## Rozsypuje `count` propsow po komnacie. `near_wall` trzyma je przy krawedzi,

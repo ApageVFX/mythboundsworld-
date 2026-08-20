@@ -15,7 +15,14 @@ const CELL := 1.0
 const FLOOR_THICKNESS := 0.5
 const CEILING_THICKNESS := 0.5
 const WALL_THICKNESS := 0.5
-const ROOM_HEIGHT := 5.0
+## Wysokosc wnetrza od podlogi do sufitu. Sciany i kolumny rosna razem z nia,
+## bo uzywaja tej samej stalej.
+##
+## Pochodnie NIE sa do niej przywiazane - wisza na stalej wysokosci
+## floor_y + 2.35, czyli na wysokosci glowy. Dzieki temu podniesienie sufitu
+## nie unosi zrodel swiatla pod sklepienie. Przy zasiegu 8.5 m swiatlo nadal
+## siega gory, ale juz slabo - i o to chodzi: wysokie sale maja ginac w mroku.
+const ROOM_HEIGHT := 9.0
 const SIDE_DIRS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 ]

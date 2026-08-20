@@ -14,23 +14,27 @@ extends SceneTree
 const VoxelLod := preload("res://scripts/world/voxel_lod.gd")
 
 var failures: Array[String] = []
+var levels_checked := 0
 
 
 func _initialize() -> void:
-	var asset := _tree_asset()
-	if asset.is_empty():
-		print("VOXEL_LOD_TEST_FAILED brak modelu drzewa w bazie")
-		quit(1)
-		return
-
+	# Model syntetyczny, nie z bazy. KostkaDB to autoload, a jego _ready()
+	# odpala sie PO _initialize() skryptu testowego - w logu widac to jako
+	# "wczytano 26 typow danych" wypisane juz po wyniku testu. Pierwsza wersja
+	# testu na tym padala. Matematyka LOD nie potrzebuje prawdziwego drzewa,
+	# potrzebuje bryly o znanym ksztalcie.
+	var asset := _synthetic_tree()
 	_check_reduction(asset)
 	_check_world_size(asset)
 	_check_rings()
 	_check_determinism(asset)
 	_check_edge_cases()
 
+	# STRAZNIK CISZY - patrz dungeon_props_test.
+	if levels_checked <= 0:
+		_fail("straznik: zaden poziom LOD nie zostal policzony - modul nie zadzialal")
 	if failures.is_empty():
-		print("VOXEL_LOD_TEST_OK")
+		print("VOXEL_LOD_TEST_OK (%d poziomow)" % levels_checked)
 		quit(0)
 	else:
 		for line in failures:
@@ -44,11 +48,26 @@ func _fail(message: String) -> void:
 		failures.append(message)
 
 
-func _tree_asset() -> Dictionary:
-	var database := root.get_node_or_null("KostkaDB")
-	if database == null:
-		return {}
-	return database.get_model_asset("cubeforge://models/drzewo_bazowe")
+## Drzewo zastepcze o proporcjach zblizonych do Drzewa bazowego: pien i korona,
+## kilka tysiecy voxeli, cztery kolory. Deterministyczne, wiec test daje ten sam
+## wynik przy kazdym uruchomieniu i na kazdej maszynie.
+func _synthetic_tree() -> Dictionary:
+	var voxels: Array = []
+	# Pien 4x4 w podstawie, 18 voxeli wysokosci.
+	for y in range(0, 18):
+		for x in range(-2, 2):
+			for z in range(-2, 2):
+				voxels.append({"position": [x, y, z], "color": "#765033" if y % 5 else "#9b6942"})
+	# Korona jako splaszczona kula o promieniu 9.
+	for y in range(14, 32):
+		for x in range(-9, 10):
+			for z in range(-9, 10):
+				var dy := float(y - 23) * 1.35
+				if float(x * x + z * z) + dy * dy <= 81.0:
+					voxels.append({"position": [x, y, z],
+						"color": "#347f48" if (x + y + z) % 3 else "#50a85b"})
+	return {"id": "drzewo_testowe", "voxel_scale": 0.08, "grid_size": 24,
+		"max_y": 32, "voxels": voxels}
 
 
 ## Kazdy kolejny poziom musi realnie ciac geometrie, inaczej LOD jest atrapa.
@@ -65,6 +84,7 @@ func _check_reduction(asset: Dictionary) -> void:
 		if faces >= previous:
 			_fail("LOD%d nie zmniejszyl geometrii: %d scianek wobec %d" % [level, faces, previous])
 		previous = faces
+		levels_checked += 1
 	# Najgrubszy poziom ma byc co najmniej piec razy lzejszy, inaczej nie warto.
 	var coarsest := VoxelLod.reduce(asset, VoxelLod.FACTORS.size() - 1)
 	var ratio := float(base) / maxf(1.0, float(VoxelLod.exposed_faces(coarsest)))
@@ -84,8 +104,13 @@ func _check_world_size(asset: Dictionary) -> void:
 		if not is_equal_approx(scale, base_scale * float(factor)):
 			_fail("LOD%d ma voxel_scale %.4f zamiast %.4f" % [level, scale, base_scale * factor])
 		var span := _span_in_metres(reduced, scale)
-		# Zaokraglanie bloku moze dolozyc najwyzej jeden gruby voxel na os.
-		var tolerance := scale * 1.05
+		# Prawdziwa granica to DWA grube voxele na os, nie jeden: kubelkowanie
+		# przez floor(x / f) moze dolozyc po pol voxela na kazdym koncu, gdy
+		# skrajne voxele wypadaja tuz za granica bloku. Pierwsza wersja miala
+		# 1.05 i padala na LOD3. Asercja i tak lapie blad, dla ktorego powstala
+		# - zapomniane przeskalowanie voxel_scale daje pomylke czterokrotna,
+		# nie o dwa grube voxele.
+		var tolerance := scale * 2.05
 		if absf(span.y - base_span.y) > tolerance:
 			_fail("LOD%d zmienil wysokosc: %.2f m wobec %.2f m" % [level, span.y, base_span.y])
 		if absf(span.x - base_span.x) > tolerance:

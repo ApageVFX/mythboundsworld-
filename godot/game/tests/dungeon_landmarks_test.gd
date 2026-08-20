@@ -34,6 +34,14 @@ func _initialize() -> void:
 	_check_rollback()
 
 	print("Landmarkow razem: %d w %d z %d lochow" % [total_landmarks, dungeons_with_landmark, checked])
+
+	# STRAZNIK CISZY: test, ktory przerwal sie na bledzie skryptu, ma zero
+	# zebranych bledow i raportowalby sukces. Sprawdzamy, czy w ogole cokolwiek
+	# policzyl.
+	if checked <= 0:
+		_fail("straznik", "zaden loch nie zostal sprawdzony")
+	if total_landmarks <= 0:
+		_fail("straznik", "zero landmarkow - modul nie zadzialal")
 	for kind in kind_counts:
 		print("  %-16s %d" % [kind, kind_counts[kind]])
 

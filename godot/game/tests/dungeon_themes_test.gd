@@ -24,6 +24,9 @@ func _initialize() -> void:
 	_check_biome_pools()
 	_check_materials_build()
 
+	# STRAZNIK CISZY - patrz dungeon_props_test.
+	if Themes.THEMES.size() <= 0:
+		_fail("straznik: katalog motywow jest pusty - modul nie zadzialal")
 	if failures.is_empty():
 		print("DUNGEON_THEMES_TEST_OK (%d motywow)" % Themes.THEMES.size())
 		quit(0)

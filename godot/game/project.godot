@@ -22,6 +22,10 @@ window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
+; Interfejs jest projektowany w bazie 1280x720 i rozciagany na okno, wiec na
+; ekranie 1080p wszystko roslo o polowe. Skala 0.65 zmniejsza SAM interfejs -
+; widok 3D pozostaje nietkniety, bo stretch dotyczy tylko canvas_items.
+window/stretch/scale=0.65
 
 [input]
 

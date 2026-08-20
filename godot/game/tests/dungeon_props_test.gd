@@ -35,6 +35,18 @@ func _initialize() -> void:
 	_check_determinism()
 
 	print("Skrzyn: %d, propsow dekoracyjnych: %d w %d lochach" % [chests_total, props_total, checked])
+
+	# STRAZNIK CISZY. Bez tego test raportuje sukces nawet wtedy, gdy modul
+	# w ogole sie nie skompilowal: kazde _check() przerywa sie na pierwszym
+	# bledzie skryptu, do asercji nigdy nie dochodzi i lista bledow zostaje
+	# pusta. Zdarzylo sie naprawde - "Skrzyn: 0 ... TEST_OK".
+	if checked <= 0:
+		_fail("straznik", "zaden loch nie zostal sprawdzony")
+	if chests_total <= 0:
+		_fail("straznik", "zero skrzyn we wszystkich lochach - modul nie zadzialal")
+	if props_total <= 0:
+		_fail("straznik", "zero propsow dekoracyjnych - modul nie zadzialal")
+
 	if failures.is_empty():
 		print("DUNGEON_PROPS_TEST_OK (%d lochow)" % checked)
 		quit(0)

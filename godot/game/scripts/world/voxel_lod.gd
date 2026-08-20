@@ -26,6 +26,13 @@ extends RefCounted
 ## Wspolczynnik laczenia dla kolejnych poziomow. LOD0 to oryginal.
 const FACTORS := [1, 2, 3, 4]
 
+## Wylacznik do pomiarow A/B. Sonda ustawia go przed zbudowaniem swiata, zeby
+## dalo sie zmierzyc ten sam swiat z LOD i bez, na tej samej maszynie i w tej
+## samej sesji. Bez takiego porownania nie da sie stwierdzic, czy optymalizacja
+## dziala - przekonalismy sie o tym bolesnie, porownujac przebiegi mierzone
+## roznymi wersjami sondy.
+static var enabled := true
+
 
 ## Zwraca kopie assetu w podanym poziomie szczegolowosci.
 ## `level` 0 oddaje oryginal bez kopiowania voxeli.
@@ -80,6 +87,8 @@ static func reduce(asset: Dictionary, level: int) -> Dictionary:
 ## Chunk gracza dostaje pelny model, pierwszy pierscien grubszy, drugi jeszcze
 ## grubszy. Voxelowego LOD nie widac juz z kilkunastu metrow.
 static func level_for_ring(ring: int) -> int:
+	if not enabled:
+		return 0
 	if ring <= 0:
 		return 0
 	if ring == 1:

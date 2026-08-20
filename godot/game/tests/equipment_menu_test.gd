@@ -49,7 +49,12 @@ func _run() -> void:
 	await process_frame
 	_check(paused and menu.is_open() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "opening pauses the world and releases the mouse")
 	var panel: Rect2 = menu.get_panel_rect()
-	_check(panel.position.x >= 0.0 and panel.position.y >= 0.0 and panel.end.x <= 1280.0 and panel.end.y <= 720.0, "1200x670 equipment panel fits the base viewport")
+	# Patrz komentarz w adventure_menu_test: granica pochodzi z widocznego
+	# obszaru, bo window/stretch/scale zmienia baze canvas niezaleznie od okna.
+	var canvas: Vector2 = root.get_visible_rect().size
+	_check(panel.position.x >= 0.0 and panel.position.y >= 0.0
+		and panel.end.x <= canvas.x and panel.end.y <= canvas.y,
+		"equipment panel fits the visible canvas (%.0fx%.0f)" % [canvas.x, canvas.y])
 	_check((menu.get("_slot_buttons") as Dictionary).size() == 10, "all ten canonical equipment slots are visible")
 
 	_check(menu.select_slot("head"), "head slot can be selected")

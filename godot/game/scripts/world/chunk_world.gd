@@ -24,6 +24,15 @@ const DEFAULT_VIEW_RADIUS_CHUNKS := 0
 const DEFAULT_DETAIL_RADIUS_CHUNKS := 0
 const DEFAULT_DECORATIONS_PER_CHUNK := 32
 const DEFAULT_BUILD_BUDGET := 2
+## Ile chunkow moze DOSTAC szczegoly i kolizje w jednej klatce.
+##
+## Budowanie chunka bylo budzetowane od zawsze, ale doszywanie szczegolow przy
+## przekroczeniu granicy chunka - juz nie: `_reconcile_chunk_details` robilo
+## cala prace naraz. Sonda w trybie BIEG pokazala 25 zaciec na 1140 klatek
+## (do 83 ms), czyli szarpniecie co trzy czwarte sekundy. Kazde takie
+## szarpniecie to byla jedna klatka, w ktorej powstawaly nowe siatki MultiMesh,
+## kolidery pni i ksztalt trimesh terenu - wszystko na raz.
+const DEFAULT_DETAIL_BUDGET := 1
 const VoxelLod := preload("res://scripts/world/voxel_lod.gd")
 
 const DEFAULT_TREE_MODEL_REF := "cubeforge://models/drzewo_bazowe"
@@ -57,6 +66,7 @@ var view_radius_chunks: int = DEFAULT_VIEW_RADIUS_CHUNKS
 var detail_radius_chunks: int = DEFAULT_DETAIL_RADIUS_CHUNKS
 var decorations_per_chunk: int = DEFAULT_DECORATIONS_PER_CHUNK
 var build_budget_per_frame: int = DEFAULT_BUILD_BUDGET
+var detail_budget_per_frame: int = DEFAULT_DETAIL_BUDGET
 var decoration_exclusion_rects: Array[Rect2] = []
 var tree_model_ref: String = DEFAULT_TREE_MODEL_REF
 var tree_model_refs: Array = []
@@ -68,6 +78,16 @@ var _follow_target: Node3D
 var _center_chunk := Vector2i(2147483647, 2147483647)
 var _active_chunks: Dictionary = {}
 var _pending_chunks: Array[Vector2i] = []
+## Chunki czekajace na szczegoly i kolizje. Osobna kolejka od `_pending_chunks`,
+## bo chunk moze juz istniec (teren, material), a dopiero awansowac do promienia
+## szczegolu przy ruchu gracza.
+var _pending_detail: Array[Vector2i] = []
+## Docelowe chunki jako slownik - sprawdzanie przynaleznosci w czasie stalym.
+var _desired_lookup: Dictionary = {}
+var _desired_count := 0
+## Rosnie przy KAZDEJ zmianie stanu chunkow. Pozwala stwierdzic "nic sie nie
+## zmienilo" bez przeliczania calej statystyki.
+var _state_serial := 0
 var _shared_meshes: Dictionary = {}
 var _shared_ground_materials: Array[StandardMaterial3D] = []
 var _shared_far_ground_materials: Dictionary = {}
@@ -112,6 +132,7 @@ func configure(seed_value: int = DEFAULT_WORLD_SEED, options: Dictionary = {}) -
 		MAX_DECORATIONS_PER_CHUNK
 	)
 	build_budget_per_frame = clampi(int(options.get("build_budget", DEFAULT_BUILD_BUDGET)), 1, 4)
+	detail_budget_per_frame = clampi(int(options.get("detail_budget", DEFAULT_DETAIL_BUDGET)), 1, 8)
 	tree_model_ref = str(options.get("tree_model_ref", DEFAULT_TREE_MODEL_REF))
 	tree_model_refs = options.get("tree_model_refs", [])
 	if tree_model_refs.is_empty():
@@ -135,12 +156,37 @@ func configure(seed_value: int = DEFAULT_WORLD_SEED, options: Dictionary = {}) -
 			if region is Rect2 or region is Dictionary:
 				flatten_regions.append(region)
 	_terrain.set_flatten_regions(flatten_regions)
+	var carve_regions: Array = []
+	var carve_options: Variant = options.get("terrain_carve_regions", [])
+	if carve_options is Array:
+		for region in carve_options:
+			if region is Dictionary:
+				carve_regions.append(region)
+	_terrain.set_carve_regions(carve_regions)
 	_create_shared_resources()
+
+
+## Wyciecia terenu ustawione PO starcie swiata.
+##
+## Loch poznaje swoja wysokosc dopiero wtedy, gdy teren juz istnieje - dopiero
+## wtedy wiadomo, na jakiej wysokosci wyladuje jego sufit. Dlatego wyciecia
+## musza dac sie dolozyc pozniej, a juz zbudowane chunki trzeba przeliczyc:
+## trzymaja siatke i kolizje sprzed wyciecia.
+func set_terrain_carve_regions(regions: Array) -> void:
+	if _terrain == null:
+		return
+	_terrain.set_carve_regions(regions)
+	if _center_chunk.x == 2147483647:
+		return
+	var centre := Vector3(
+		float(_center_chunk.x * chunk_size), 0.0, float(_center_chunk.y * chunk_size))
+	clear()
+	update_streaming(centre, true)
 
 
 func set_follow_target(target: Node3D) -> void:
 	_follow_target = target
-	set_process(is_instance_valid(_follow_target) or not _pending_chunks.is_empty())
+	_wake_process()
 
 
 func update_streaming(world_position: Vector3, force: bool = false) -> void:
@@ -150,10 +196,19 @@ func update_streaming(world_position: Vector3, force: bool = false) -> void:
 	_center_chunk = requested_center
 	var desired := _get_desired_coords(requested_center)
 
+	# Slownik zamiast Array.has(). Przy promieniu 10 chunkow lista `desired` ma
+	# 221 pozycji, a `_active_chunks` tyle samo - liniowe szukanie dawalo blisko
+	# 49 000 porownan w JEDNEJ klatce, dokladnie tej, w ktorej gracz przekracza
+	# granice chunka. Czyli w tej, ktora i tak jest najciezsza.
+	_desired_lookup.clear()
+	for coord in desired:
+		_desired_lookup[coord] = true
+	_desired_count = desired.size()
+
 	var active_coords: Array = _active_chunks.keys()
 	for coord_variant in active_coords:
 		var coord: Vector2i = coord_variant
-		if not desired.has(coord):
+		if not _desired_lookup.has(coord):
 			_unload_chunk(coord)
 
 	_pending_chunks.clear()
@@ -161,7 +216,7 @@ func update_streaming(world_position: Vector3, force: bool = false) -> void:
 		if not _active_chunks.has(coord):
 			_pending_chunks.append(coord)
 	_reconcile_chunk_details()
-	set_process(is_instance_valid(_follow_target) or not _pending_chunks.is_empty())
+	_wake_process()
 	_emit_stats_if_changed()
 
 
@@ -173,13 +228,44 @@ func process_pending(max_builds: int = -1) -> int:
 		if not _active_chunks.has(coord):
 			_build_chunk(coord)
 			built += 1
-	set_process(is_instance_valid(_follow_target) or not _pending_chunks.is_empty())
+	# Jawny limit oznacza wywolanie z testu albo z ladowania swiata: tam nie ma
+	# gracza, ktory poczulby zacieicie, a kod wolajacy oczekuje, ze po powrocie
+	# swiat jest KOMPLETNY (testy sprawdzaja detail_chunks == 13 zaraz po petli).
+	# Budzetujemy wylacznie sciezke klatkowa - tylko ona ma cokolwiek wspolnego
+	# z plynnoscia.
+	_process_pending_detail(_pending_detail.size() if max_builds >= 0 else detail_budget_per_frame)
+	_wake_process()
 	_emit_stats_if_changed()
 	return built
 
 
+## Doszywanie szczegolow i kolizji, po kilka chunkow na klatke.
+func _process_pending_detail(limit: int) -> void:
+	var done := 0
+	while done < limit and not _pending_detail.is_empty():
+		var coord: Vector2i = _pending_detail.pop_front()
+		if not _active_chunks.has(coord):
+			continue
+		# Chunk mogl w miedzyczasie wypasc z promienia szczegolu - gracz zawrocil.
+		if not _should_have_detail(coord):
+			continue
+		var chunk: Node3D = _active_chunks[coord]
+		_set_ground_collision(chunk, true)
+		_add_chunk_detail(coord, chunk, int(chunk.get_meta("chunk_seed", _seed_for_chunk(coord))))
+		done += 1
+
+
+func _wake_process() -> void:
+	set_process(is_instance_valid(_follow_target)
+		or not _pending_chunks.is_empty()
+		or not _pending_detail.is_empty())
+
+
 func clear() -> void:
 	_pending_chunks.clear()
+	_pending_detail.clear()
+	_desired_lookup.clear()
+	_desired_count = 0
 	var coords: Array = _active_chunks.keys()
 	for coord_variant in coords:
 		_unload_chunk(coord_variant)
@@ -260,7 +346,11 @@ func get_stats() -> Dictionary:
 		"center_chunk": _center_chunk,
 		"active_chunks": _active_chunks.size(),
 		"pending_chunks": _pending_chunks.size(),
-		"target_chunks": _get_desired_coords(_center_chunk).size() if _center_chunk.x != 2147483647 else 0,
+		"pending_detail": _pending_detail.size(),
+		# Liczba z cache. Wczesniej bylo tu _get_desired_coords(...).size(), czyli
+		# zbudowanie i POSORTOWANIE 221-elementowej listy lambda z GDScriptu -
+		# przy kazdym odczycie statystyk, tylko po to, zeby poznac jej dlugosc.
+		"target_chunks": _desired_count,
 		"detail_chunks": detail_chunks,
 		"collision_chunks": collision_chunks,
 		"view_radius_chunks": view_radius_chunks,
@@ -382,6 +472,7 @@ func _add_chunk_detail(coord: Vector2i, chunk: Node3D, chunk_seed: int) -> void:
 	chunk.set_meta("multimesh_groups", multimesh_groups)
 	chunk.set_meta("fingerprint", ",".join(fingerprint_parts))
 	chunk.set_meta("detail_loaded", true)
+	_state_serial += 1
 	chunk_detail_loaded.emit(coord)
 
 
@@ -397,19 +488,39 @@ func _remove_chunk_detail(coord: Vector2i, chunk: Node3D) -> void:
 	chunk.set_meta("multimesh_groups", 0)
 	chunk.set_meta("fingerprint", "")
 	chunk.set_meta("detail_loaded", false)
+	_state_serial += 1
 	chunk_detail_unloaded.emit(coord)
 
 
+## Wywolywane przy KAZDYM przekroczeniu granicy chunka, wiec musi byc tanie.
+##
+## Podzial pracy wedlug kosztu:
+##   natychmiast - podmiana materialu (gotowe zasoby, sam przypis) i ZDEJMOWANIE
+##                 szczegolow (usuniecie wezla to nic),
+##   do kolejki  - DOKLADANIE szczegolow i kolizji, bo to budowa siatek
+##                 MultiMesh, koliderow pni i ksztaltu trimesh terenu.
+##
+## Wyjatkiem jest chunk pod graczem: jego kolizja musi istniec w tej samej
+## klatce, inaczej gracz przelecialby przez teren. W praktyce ten chunk ma juz
+## kolizje z poprzedniej pozycji, ale nie opieramy na tym bezpieczenstwa.
 func _reconcile_chunk_details() -> void:
+	_pending_detail.clear()
 	for coord_variant in _active_chunks.keys():
 		var coord: Vector2i = coord_variant
 		var chunk: Node3D = _active_chunks[coord]
 		_set_ground_material(chunk, coord)
-		_set_ground_collision(chunk, _should_have_detail(coord))
-		if _should_have_detail(coord):
+		if not _should_have_detail(coord):
+			_set_ground_collision(chunk, false)
+			_remove_chunk_detail(coord, chunk)
+			continue
+		if bool(chunk.get_meta("detail_loaded", false)):
+			_set_ground_collision(chunk, true)
+			continue
+		if coord == _center_chunk:
+			_set_ground_collision(chunk, true)
 			_add_chunk_detail(coord, chunk, int(chunk.get_meta("chunk_seed", _seed_for_chunk(coord))))
 		else:
-			_remove_chunk_detail(coord, chunk)
+			_pending_detail.append(coord)
 
 
 func _should_have_detail(coord: Vector2i) -> bool:
@@ -435,6 +546,7 @@ func _unload_chunk(coord: Vector2i) -> void:
 	_active_chunks.erase(coord)
 	if is_instance_valid(chunk):
 		chunk.queue_free()
+	_state_serial += 1
 	chunk_unloaded.emit(coord)
 
 
@@ -463,6 +575,10 @@ func _set_ground_collision(chunk: Node3D, enabled: bool) -> void:
 			return
 		var visual := chunk.get_node_or_null("GroundVisual") as MeshInstance3D
 		if visual == null or visual.mesh == null:
+			return
+		# Chunk w calosci wyciety pod loch nie ma powierzchni, wiec nie ma tez
+		# z czego zbudowac ksztaltu kolizji.
+		if visual.mesh.get_surface_count() == 0:
 			return
 		var body := StaticBody3D.new()
 		body.name = "Ground"
@@ -756,19 +872,25 @@ func _coord_key(coord: Vector2i) -> String:
 	return "%d,%d" % [coord.x, coord.y]
 
 
+## Odcisk liczymy z licznikow, ktore juz mamy - NIE z pelnej statystyki.
+##
+## Wczesniej ta funkcja wolala get_stats() przy kazdym wywolaniu, a wolana jest
+## z process_pending(), czyli CO KLATKE. get_stats obchodzi wszystkie 221 chunkow
+## i czyta z kazdego po szesc metadanych, a na koniec budowala jeszcze
+## posortowana liste docelowych chunkow. Wynik byl porownywany z poprzednim
+## i w zdecydowanej wiekszosci klatek wyrzucany. Cala ta praca sluzyla wylacznie
+## stwierdzeniu, ze nie byla potrzebna.
 func _emit_stats_if_changed() -> void:
-	var stats := get_stats()
-	var fingerprint := "%d:%d:%d:%d:%d" % [
-		stats.active_chunks,
-		stats.pending_chunks,
-		stats.decoration_instances,
-		stats.multimesh_groups,
-		stats.generation_serial,
+	var fingerprint := "%d:%d:%d:%d" % [
+		_state_serial,
+		_generation_serial,
+		_pending_chunks.size(),
+		_pending_detail.size(),
 	]
 	if fingerprint == _last_stats_fingerprint:
 		return
 	_last_stats_fingerprint = fingerprint
-	stats_changed.emit(stats)
+	stats_changed.emit(get_stats())
 
 
 func _add_tree_colliders(chunk: Node3D, transforms: Array[Transform3D]) -> void:

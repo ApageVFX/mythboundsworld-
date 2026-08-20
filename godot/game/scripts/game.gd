@@ -50,12 +50,19 @@ const SHRINE_ID := "stare_sanktuarium"
 const DUNGEON_ID := "zapomniany_gaj"
 const DUNGEON_BOSS_ID := "pradawny_straznik"
 const DUNGEON_ORIGIN := Vector3(38.0, 0.0, -14.0)
-## Loch v2 jest 2x wiekszy liniowo i siega 9 m pod ziemie, wiec obrys musial
-## urosnac z 18 x 32 m na 48 x 80 m - inaczej las rosnie nad komorami lochu.
-const DUNGEON_DECORATION_EXCLUSION := Rect2(Vector2(14.0, -42.0), Vector2(48.0, 80.0))
+## Loch v2 jest 2x wiekszy liniowo i siega 13 m pod ziemie, wiec obrys musial
+## urosnac z 18 x 32 m na 48 x 88 m - inaczej las rosnie nad komorami lochu.
+##
+## Zakres w osi Z rosl razem z glebokoscia: rampa wyjsciowa ma dlugosc rowna
+## podwojonej glebokosci (krok 0.5 m w gore na 1 m w przod), wiec przy 13 m
+## siega 26 m dalej niz koniec korytarza.
+const DUNGEON_DECORATION_EXCLUSION := Rect2(Vector2(14.0, -42.0), Vector2(48.0, 88.0))
 ## Loch jest PODZIEMNY, wiec terenu nad nim NIE wyrownujemy - to zrobiloby
 ## z lasu kwadratowy plaskowyz. Wyrownujemy tylko placyk przed wejsciem.
-const DUNGEON_ENTRANCE_PAD := Rect2(Vector2(29.0, 26.0), Vector2(18.0, 18.0))
+##
+## Placyk musi obejmowac WYLOT rampy, inaczej rampa konczy sie w zboczu.
+## Przy glebokosci 13 m wylot wypada na z = 42, wiec pas siega do z = 50.
+const DUNGEON_ENTRANCE_PAD := Rect2(Vector2(29.0, 26.0), Vector2(18.0, 24.0))
 const DUNGEON_GOLD_REWARD := 40
 const FIRST_SETTLEMENT_ID := "first_hearth"
 
@@ -561,6 +568,7 @@ func _setup_chunk_world() -> void:
 		"decoration_exclusions": [DUNGEON_DECORATION_EXCLUSION, village_footprint],
 		"terrain_flatten_regions": [DUNGEON_ENTRANCE_PAD, village_footprint],
 	})
+	_apply_dungeon_terrain_carve()
 	if not settlement_instance_data.is_empty():
 		var encoded_position: Array = settlement_instance_data.get("world_position", settlement_instance_data.get("position", [0.0, 0.0, 0.0]))
 		var position := Vector3(float(encoded_position[0]), float(encoded_position[1]), float(encoded_position[2]))
@@ -973,6 +981,40 @@ func _on_profession_level_up(profession_id: String, _old_level: int, new_level: 
 
 func _on_profession_unlock(_profession_id: String, unlock: Dictionary) -> void:
 	GameState.message_requested.emit("New recipe or action: %s" % Text.unlock_name(unlock))
+
+
+## Zdejmuje teren tam, gdzie zajmuje go loch.
+##
+## Musi polecieć PO utworzeniu chunk_worlda: wysokosc sufitu wynika z wysokosci
+## terenu w miejscu lochu, a ta jest znana dopiero, gdy teren istnieje.
+## Kolejnosc regionow ma znaczenie - teren dopasowuje sie do PIERWSZEGO
+## pasujacego, a row wejsciowy musi wygrac z regula obowiazujaca nad komorami.
+func _apply_dungeon_terrain_carve() -> void:
+	if not is_instance_valid(chunk_world):
+		return
+	var anchor := _grounded_position(DUNGEON_ORIGIN)
+	var ceiling_top: float = anchor.y + ZapomnianyGajBuilder.ceiling_top_offset()
+	var trench: Rect2 = ZapomnianyGajBuilder.entrance_trench_rect()
+	trench.position += Vector2(anchor.x, anchor.z)
+	chunk_world.set_terrain_carve_regions([
+		# Row przed wejsciem kopiemy BEZWARUNKOWO. Rampa wznosi sie do poziomu
+		# gruntu, ale sama z siebie niczego nie usuwa - bez rowu konczy sie
+		# w litym zboczu i do lochu po prostu nie da sie wejsc.
+		{
+			"rect": trench,
+			"min_y": 1.0e9,
+			"floor_y": anchor.y + ZapomnianyGajBuilder.floor_offset(),
+		},
+		# Nad komorami zdejmujemy WYLACZNIE to, co weszloby do srodka. Tam,
+		# gdzie grunt lezy wyzej niz sufit, las zostaje nietkniety - dlatego
+		# to nie jest prostokatna dziura w lesie, tylko wychodnia w miejscu,
+		# gdzie zbocze i tak opada ponizej dachu lochu.
+		{
+			"rect": DUNGEON_DECORATION_EXCLUSION,
+			"min_y": ceiling_top,
+			"floor_y": ceiling_top,
+		},
+	])
 
 
 func _grounded_position(position: Vector3) -> Vector3:

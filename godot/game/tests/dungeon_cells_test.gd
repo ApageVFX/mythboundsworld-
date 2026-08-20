@@ -29,6 +29,14 @@ func _initialize() -> void:
 			_check_layout(Layout.generate(layout_seed, tier), layout_seed, tier)
 
 	print("Najciezszy zmierzony loch: %d instancji (podloga + sufit + sciany)" % worst_instances)
+
+	# STRAZNIK CISZY: test, ktory przerwal sie na bledzie skryptu, ma zero
+	# zebranych bledow i raportowalby sukces. Sprawdzamy, czy w ogole cokolwiek
+	# policzyl.
+	if checked <= 0:
+		_fail("straznik", "zaden uklad nie zostal sprawdzony")
+	if worst_instances <= 0:
+		_fail("straznik", "zero zmierzonych instancji - modul nie zadzialal")
 	if failures.is_empty():
 		print("DUNGEON_CELLS_TEST_OK (%d ukladow)" % checked)
 		quit(0)
